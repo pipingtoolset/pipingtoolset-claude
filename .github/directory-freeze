@@ -1,0 +1,5 @@
+d8fadf408208f6f55d57bffd4711890efbc55356
+The first line is the commit the `directory` branch is frozen at. While this file exists the
+release job does not rebuild or push that branch (see .github/workflows/ci.yml). Frozen
+2026-12-03 while the directory listing is in review. Delete this file in a pull request to
+lift the freeze; the next push to main then rebuilds the branch from main.

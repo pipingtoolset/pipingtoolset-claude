@@ -141,8 +141,24 @@ jobs:
       # with the method text and no scripts (tools/build_directory_edition.py). It is rebuilt
       # from main on every push to main and committed only when it changed. The branch has no
       # workflow files, and a push made with GITHUB_TOKEN starts no workflow run.
+      #
+      # Freeze (owner, 2026-12-03): while the file .github/directory-freeze exists, the branch
+      # is not rebuilt and not pushed, so a listing under review keeps the commit it was
+      # submitted at whatever merges to main. The file's first line is that commit. The freeze
+      # is lifted by deleting the file in a pull request, on the owner's word only.
+      - name: Directory edition is frozen (verify the branch has not moved)
+        if: github.ref == 'refs/heads/main' && hashFiles('.github/directory-freeze') != ''
+        run: |
+          set -euo pipefail
+          WANT="$(head -n 1 .github/directory-freeze | tr -d '[:space:]')"
+          HAVE="$(git ls-remote origin refs/heads/directory | cut -f1)"
+          if [ "$HAVE" != "$WANT" ]; then
+            echo "::error::directory branch is at ${HAVE}, the freeze file says ${WANT}"
+            exit 1
+          fi
+          echo "directory edition frozen at ${WANT}; not rebuilt, not pushed"
       - name: Publish the directory edition to the directory branch
-        if: github.ref == 'refs/heads/main'
+        if: github.ref == 'refs/heads/main' && hashFiles('.github/directory-freeze') == ''
         env:
           TAG: ${{ steps.ver.outputs.tag }}
         run: |
