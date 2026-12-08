@@ -15,6 +15,7 @@ from typing import Dict, List, Optional
 
 from .aisc import OMEGA, PHI
 from .baseplate import aci_label
+from .holds import hold_summary
 from .optimizer import MANUAL_CHECK, asd_wind_guard_text
 
 
@@ -78,8 +79,14 @@ def cli_verdict(doc: dict) -> str:
     g = _first_guard(env)
     if env["status"] == MANUAL_CHECK and g:
         line = f"{guard_headline(env)} - {g['stage']} / {g['check']} = {g['ratio']} ({g['combo']})"
-        if crit:
+        if env.get("holds"):
+            line += f"; also held: {hold_summary(env['holds'])}"
+        elif crit:
             line += f"; plus {crit} critical finding(s)"
+    elif env["status"] == MANUAL_CHECK and env.get("holds"):
+        line = (f"NOT ISSUABLE - {MANUAL_CHECK}: {hold_summary(env['holds'])}; highest ratio "
+                f"{env['governingStage']} / {env['governingCheck']} = {env['governingRatio']} "
+                f"({env['governingCombo']})")
     else:
         head = _verdict_label(env["status"] == "pass")
         if head == "PASS" and held:
@@ -211,9 +218,14 @@ def markdown(doc: dict) -> str:
         line = (f"> **{guard_headline(env)}** - held: {guard_held_text(g)} ({MANUAL_CHECK}); highest ratio: "
                 f"{env['governingStage']} / "
                 f"{env['governingCheck']} = **{_n(env['governingRatio'])}** ({run_txt})")
-        if crit:
+        if env.get("holds"):
+            line += f"; also held: {hold_summary(env['holds'])}"
+        elif crit:
             line += f"; plus {crit} critical review finding(s)"
         L += [line, ""]
+    elif env["status"] == MANUAL_CHECK and env.get("holds"):
+        L += [f"> **NOT ISSUABLE - {MANUAL_CHECK}** - held: {hold_summary(env['holds'])}; highest ratio: "
+              f"{env['governingStage']} / {env['governingCheck']} = **{_n(env['governingRatio'])}** ({run_txt})", ""]
     else:
         L += [f"> **{verdict}** - governing: {env['governingStage']} / {env['governingCheck']} = "
               f"**{_n(env['governingRatio'])}** ({run_txt})", ""]
@@ -233,6 +245,12 @@ def markdown(doc: dict) -> str:
               + "; ".join(f"{guard_held_text(x)} [{x.get('trigger', 'governing')}]"
                           for x in env.get("guards") or []) + ".", ""]
 
+    if env.get("holds"):
+        L += ["**Verdict holds.** A hold changes no ratio. It marks a stage whose strength rows pass as "
+              f"\"{MANUAL_CHECK}\" because something the rows do not cover carries a demand, or the layout "
+              "entered cannot be built. No PASS is printed and no alternative is ranked until each is resolved.", ""]
+        L += [f"- **{h['title']}** ({', '.join(h.get('stages') or []) or 'assembly'}): {h['detail']} "
+              f"Basis: {h['basis']}. To clear: {h['remedy']}" for h in env["holds"]] + [""]
     if doc.get("_basis_section"):
         L += [doc["_basis_section"].rstrip("\n"), ""]
     L += ["## Design basis", ""]
@@ -321,6 +339,10 @@ def markdown(doc: dict) -> str:
             sg = st["asdWindGuard"]
             L += [f"Held by the ASD wind-anchorage guard: engine status {sg['engineStatus']} at the fixed 1/1.5 "
                   f"conversion; {guard_held_text(sg)} - {MANUAL_CHECK} (code-basis item 10).", ""]
+        if st.get("holds"):
+            L += [f"Held ({MANUAL_CHECK}); engine status {st.get('engineStatus', '-')}: "
+                  + "; ".join(h["title"] for h in env.get("holds") or [] if st["stage"] in (h.get("stages") or []))
+                  + ". See Verdict holds above.", ""]
         L += _table(["Limit state", "Demand", "Capacity", "Unit", "Ratio", "Clause"],
                     [[c["label"] + (" (advisory)" if c.get("advisory") else ""), _n(c["demand"]),
                       _n(c["capacity"]), unit(c["label"], st["component"]), _n(c["ratio"]),

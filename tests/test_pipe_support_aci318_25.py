@@ -181,7 +181,9 @@ class AnchorCategoryFinding(unittest.TestCase):
         doc = support_calc.run(s, optimize=False)
         self.assertEqual(_category_findings(doc), [])
         st = [x for x in doc["envelope"]["stages"] if x["component"] == "anchorage"][0]
-        self.assertEqual((st["status"], st["ratio"]), ("pass", 0.7423))
+        # the engine's word and ratio; the stage itself is held on the preset layout and tau_uncr (0.10.3)
+        self.assertEqual((st["engineStatus"], st["ratio"]), ("pass", 0.7423))
+        self.assertEqual(st["status"], "manual check required")
 
     def test_passing_anchorage_gives_an_info_finding(self):
         with open(os.path.join(SCRIPTS, "examples", "ps-101-factored.json"), encoding="utf-8") as fh:

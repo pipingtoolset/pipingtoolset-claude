@@ -114,6 +114,8 @@ def review(design: dict, env: dict, spec: dict, opt: Optional[dict] = None) -> L
     out += _j10_flange_weld_note(env)
     out += _anchor_category(design, env)
     out += _asd_wind_anchorage(design, env, spec)
+    for h in env.get("holds") or []:
+        out.append(_f("critical", f"HELD - {h['title']}", h["detail"], h["basis"], h["remedy"], "hold"))
     for f in DT.constructability({**design, "connections": spec.get("fabrication")}):
         out.append(_f("minor" if f["severity"] != "violation" else "major",
                       f"Detailing - {f['severity']}", f["message"], f["clause"]))

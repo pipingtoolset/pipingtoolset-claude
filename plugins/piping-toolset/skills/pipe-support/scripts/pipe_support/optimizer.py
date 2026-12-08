@@ -37,6 +37,7 @@ import copy
 import itertools
 from typing import Callable, Dict, List, Optional, Sequence, Tuple
 
+from . import holds as H
 from . import loads as L
 from .aisc import find_shape, shapes_by_family
 from .assembly import analyze_assembly
@@ -248,10 +249,12 @@ def envelope(design: dict, sets: Sequence[dict], spec: dict,
         if st["stage"] in wind_rows and not L.asd_wind_combo(st["combo"]):
             st["asdWind"] = dict(wind_rows[st["stage"]])   # the wind row the reviewer re-checks
     guards = _asd_wind_guard(design, stages, spec, wind_rows)
+    holds = H.apply_holds(stages, H.find_holds(design, runs))   # after the guard: it reads pass / fail
     return {"stages": stages,
             "warnings": list(dict.fromkeys(warnings)),
-            "status": _env_status(stages),
+            "status": MANUAL_CHECK if holds and _env_status(stages) == "pass" else _env_status(stages),
             "guards": guards,
+            "holds": holds,
             "governingRatio": gov["ratio"] if gov else 0.0,
             "governingStage": gov["stage"] if gov else "-",
             "governingCheck": gov["governing"] if gov else "-",
@@ -341,6 +344,18 @@ def optimize(design: dict, spec: dict) -> dict:
                       "every finalist re-checked against all of them, J2.2b weld limits included."]
     has_column = design.get("type") != "cantilever"
     candidates: List[dict] = []
+    weights_out = {"objectives": weights, "maxRatio": limit}
+    try:                                   # holds the search cannot remove: say so and stop (0.10.3)
+        fixed = [h for h in envelope(design, all_sets, spec, _service(spec, design)).get("holds") or []
+                 if h["id"] not in H.SEARCHABLE]
+    except (InputError, ValueError, ZeroDivisionError):
+        fixed = []
+    if fixed:
+        log.append("No alternative is ranked and the as-drawn design is not offered: the search changes "
+                   "member shapes, fillet size, plate thickness and anchor diameter, and none of these "
+                   f"removes a hold that stands on the loads or inputs ({MANUAL_CHECK}): "
+                   f"{H.hold_summary(fixed)}.")
+        return {**weights_out, "log": log, "alternatives": [], "evaluated": 0}
 
     def set_arms(d, label):
         for a in d["arms"]:
@@ -389,7 +404,10 @@ def optimize(design: dict, spec: dict) -> dict:
         if env0["status"] == "pass" and _key(env0["governingRatio"]) <= limit and _weld_ok(env0, limit):
             candidates.append({"design": copy.deepcopy(design), "envelope": env0, "families": ("as drawn", ""),
                                "asDrawn": True})
-        elif env0.get("guards"):
+        if env0.get("holds"):
+            log.append(f"As-drawn design not offered: held ({MANUAL_CHECK}): "
+                       f"{H.hold_summary(env0['holds'])}.")
+        if env0.get("guards"):
             log.append("As-drawn design not offered: ASD anchorage governed by wind combination "
                        f"{', '.join(dict.fromkeys(g['combo'] for g in env0['guards']))} "
                        f"({MANUAL_CHECK}, code-basis item 10).")
@@ -400,7 +418,7 @@ def optimize(design: dict, spec: dict) -> dict:
     _score(candidates, weights)
     candidates.sort(key=lambda c: c["score"])
     top = int(opt.get("top", 5))
-    return {"objectives": weights, "maxRatio": limit, "log": log,
+    return {**weights_out, "log": log,
             "alternatives": [_summary(i + 1, c) for i, c in enumerate(candidates[:top])],
             "evaluated": len(candidates)}
 

@@ -37,8 +37,8 @@
       }
     ],
     "baseplate": {
-      "plateLength": 12,
-      "plateWidth": 12,
+      "plateLength": 18,
+      "plateWidth": 18,
       "plateThickness": 1.25,
       "plateFy": 36,
       "fc": 4000,
@@ -52,7 +52,8 @@
       "anchorSpacingLength": 15,
       "anchorSpacingWidth": 15,
       "anchorEdgeDistance": 4.5,
-      "bondStrength": 800
+      "bondStrength": 800,
+      "bondStrengthUncracked": 1600
     },
     "pier": {
       "pierLength": 24,

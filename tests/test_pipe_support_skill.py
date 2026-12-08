@@ -49,6 +49,18 @@ def _esr_category(s, name):
     return s
 
 
+def unheld(s):
+    """ps-201 completed so that no 0.10.3 verdict hold stands (tests/test_pipe_support_holds.py): the
+    plate as detailed instead of the preset's, tau_uncr from the anchor product's report, and no
+    pipe-axis load. The optimizer ranks nothing while a hold that its search cannot remove stands."""
+    s = copy.deepcopy(s)
+    s["design"]["baseplate"].update({"plateLength": 18, "plateWidth": 18, "bondStrengthUncracked": 1600})
+    for p in s["pipes"]:
+        c = p["loads"]["cases"]
+        c["OPE"] = [0] + list(c["OPE"][1:])
+    return s
+
+
 # ------------------------------------------------------------------ loads
 
 class Loads(unittest.TestCase):
@@ -205,6 +217,14 @@ class EndToEnd(unittest.TestCase):
     def setUpClass(cls):
         cls.spec = load("ps-201-caesar.json")
         cls.doc = support_calc.run(cls.spec)
+        cls.clean = unheld(cls.spec)
+        cls.clean_doc = support_calc.run(cls.clean)
+
+    def test_the_example_as_shipped_is_held_and_ranks_nothing(self):
+        opt = self.doc["optimizer"]                       # 0.10.3: the hold reaches the optimizer
+        self.assertEqual(opt["alternatives"], [])
+        self.assertIn("No alternative is ranked and the as-drawn design is not offered", " ".join(opt["log"]))
+        self.assertIn("Column torsion not checked (AISC 360-22 H3)", " ".join(opt["log"]))
 
     def test_envelope_is_the_worst_combination(self):
         env = self.doc["envelope"]
@@ -215,7 +235,7 @@ class EndToEnd(unittest.TestCase):
         self.assertEqual(env["combosRun"], len(sets))
 
     def test_every_alternative_passes_and_is_ranked(self):
-        alts = self.doc["optimizer"]["alternatives"]
+        alts = self.clean_doc["optimizer"]["alternatives"]
         self.assertGreaterEqual(len(alts), 3)
         for a in alts:
             self.assertLessEqual(a["governingRatio"], 1.0)
@@ -223,20 +243,21 @@ class EndToEnd(unittest.TestCase):
         self.assertEqual(sorted(a["score"] for a in alts), [a["score"] for a in alts])
 
     def test_optimizer_max_ratio_is_respected(self):
-        spec = copy.deepcopy(self.spec)
+        spec = copy.deepcopy(self.clean)
         spec["optimize"] = {**spec["optimize"], "maxRatio": 0.8}
         alts = support_calc.run(spec)["optimizer"]["alternatives"]
         self.assertTrue(alts)
         self.assertTrue(all(a["governingRatio"] <= 0.8 for a in alts))
 
     def test_alternatives_respect_weld_limits_and_seed_as_drawn(self):
-        alts = self.doc["optimizer"]["alternatives"]
+        alts = self.clean_doc["optimizer"]["alternatives"]
+        self.assertTrue(alts)
         for a in alts:
             self.assertNotIn("as drawn", a["governingStage"])
         # as drawn (1/4 in fillet on a 0.23 in web) breaks J2.2b, so it must NOT be offered...
         self.assertFalse(any(a["asDrawn"] for a in alts))
         # ...but a compliant as-drawn design competes with the searched alternatives
-        spec = copy.deepcopy(self.spec)
+        spec = copy.deepcopy(self.clean)
         spec["design"]["weldSize"] = 0.1875
         spec["optimize"] = {"includeDesigns": True, "top": 30}
         out = support_calc.run(spec)["optimizer"]["alternatives"]

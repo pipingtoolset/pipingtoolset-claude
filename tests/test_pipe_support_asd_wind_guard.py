@@ -79,12 +79,32 @@ def factored(method, **extra):
     with open(os.path.join(SCRIPTS, "examples", "ps-101-factored.json"), encoding="utf-8") as fh:
         spec = json.load(fh)
     spec["design"]["method"] = method
+    # ps-101 carries tau_uncr since 0.10.3 so the group bond equation runs; at the example's value the
+    # ASD anchorage on these factored loads fails, and the subject here is a passing stage being held.
+    spec["design"]["baseplate"]["bondStrengthUncracked"] = 1000
     spec.update(extra)
     return spec
 
 
 def anchorage(doc):
     return [s for s in doc["envelope"]["stages"] if s["component"] == "anchorage"][0]
+
+
+def engine(st):
+    """The engine's own word for a stage. ps-201 runs on the CSA preset plate and anchor pattern,
+    without tau_uncr and with a pipe-axis load, so since 0.10.3 its stages also carry verdict holds
+    (tests/test_pipe_support_holds.py); the guard scenarios keep that geometry so their numbers stand."""
+    return st.get("engineStatus", st["status"])
+
+
+def unheld(s):
+    """ps-201 as an engineer would complete it so that no 0.10.3 hold stands: the plate as detailed,
+    tau_uncr from the product report, no pipe-axis load. Anchorage numbers differ from the cases above."""
+    s["design"]["baseplate"].update({"plateLength": 18, "plateWidth": 18, "bondStrengthUncracked": 1600})
+    for p in s["pipes"]:
+        c = p["loads"]["cases"]
+        c["OPE"] = [0] + list(c["OPE"][1:])
+    return s
 
 
 def cli(spec, *extra):
@@ -121,7 +141,7 @@ class GuardFires(unittest.TestCase):
         self.assertEqual([g["stage"] for g in env["guards"]], ["Anchorage"])
         self.assertEqual(env["guards"][0]["check"], "Tension-shear interaction")
         others = [s for s in env["stages"] if s["component"] != "anchorage"]
-        self.assertTrue(all(s["status"] == "pass" for s in others))   # only the guard holds it
+        self.assertTrue(all(engine(s) == "pass" for s in others))     # no stage fails on its ratio
 
     def test_cli_verdict_names_the_stage_and_exits_3_without_pass(self):
         code, line = cli(self.spec)
@@ -187,15 +207,17 @@ class GuardDoesNotFire(unittest.TestCase):
     def test_same_case_in_lrfd_passes_on_its_ratio(self):
         doc = support_calc.run(case("LRFD"), optimize=False)
         st = anchorage(doc)
-        self.assertEqual((st["combo"], st["status"]), ("LRFD-4a-+T", "pass"))
+        self.assertEqual((st["combo"], engine(st)), ("LRFD-4a-+T", "pass"))
         self.assertAlmostEqual(st["ratio"], 0.6276, places=4)
         self.assertEqual(doc["envelope"]["guards"], [])
-        self.assertEqual(doc["envelope"]["status"], "pass")
+        self.assertNotIn("asdWindGuard", st)
         code, line = cli(case("LRFD"))
-        # the guard does not fire; ps-201's ASSUMED item and CSA preset anchor values still hold the banner
+        # the guard does not fire; ps-201's preset geometry and pipe-axis load still hold the verdict (0.10.3)
         self.assertEqual(code, 3)
-        self.assertTrue(line.startswith("MANUAL CHECK REQUIRED - "), line)
-        self.assertNotIn("NOT ISSUABLE", line)
+        self.assertTrue(line.startswith("NOT ISSUABLE - manual check required: "), line)
+        self.assertNotIn("ASD anchorage", line)
+        clean = support_calc.run(unheld(case("LRFD")), optimize=False)
+        self.assertEqual((clean["envelope"]["status"], clean["envelope"]["holds"]), ("pass", []))
 
     def test_lrfd_still_fails_on_its_ratio(self):
         doc = support_calc.run(case("LRFD", wind=9), optimize=False)
@@ -210,21 +232,21 @@ class GuardDoesNotFire(unittest.TestCase):
         st = anchorage(doc)
         self.assertFalse(LD.asd_wind_combo(st["combo"]), st["combo"])
         self.assertTrue(st["combo"].startswith("ASD-1a"), st["combo"])
-        self.assertEqual(st["status"], "pass")
-        self.assertNotIn("engineStatus", st)
-        self.assertEqual(doc["envelope"]["status"], "pass")
+        self.assertEqual(engine(st), "pass")
+        self.assertNotIn("asdWindGuard", st)
         self.assertEqual(doc["envelope"]["guards"], [])
         self.assertFalse([f for f in doc["findings"] if "ASD anchorage" in f["title"]])
         code, line = cli(case("ASD", wind=None))
-        self.assertEqual(code, 3)                     # held by the ASSUMED item and the preset values only
-        self.assertTrue(line.startswith("MANUAL CHECK REQUIRED - "), line)
-        self.assertNotIn("NOT ISSUABLE", line)
+        self.assertEqual(code, 3)                     # held by the 0.10.3 holds, not by the guard
+        self.assertTrue(line.startswith("NOT ISSUABLE - manual check required: "), line)
+        self.assertNotIn("ASD anchorage", line)
 
     def test_asd_seismic_governed_anchorage_is_not_guarded(self):
         doc = support_calc.run(case("ASD", wind=1.0, eq=True), optimize=False)
         st = anchorage(doc)
         self.assertEqual(st["combo"], "ASD-8-+T")                     # 0.7E: implied 1/0.7 < 1.5
-        self.assertEqual(st["status"], "pass")
+        self.assertEqual(engine(st), "pass")
+        self.assertNotIn("asdWindGuard", st)
         self.assertEqual(doc["envelope"]["guards"], [])
 
 
@@ -232,7 +254,7 @@ class OptimizerHonoursTheGuard(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
-        cls.spec = case("ASD", optimize=True)
+        cls.spec = unheld(case("ASD", optimize=True))   # only the guard in question (0.10.3)
         cls.spec["optimize"] = {"includeDesigns": True, "top": 30}
         cls.opt = support_calc.run(cls.spec)["optimizer"]
 
@@ -255,7 +277,7 @@ class OptimizerHonoursTheGuard(unittest.TestCase):
         self.assertTrue(OP._stage_ok({"stages": [dict(st, status="pass")]}, "anchorage"))
 
     def test_lrfd_alternatives_are_still_offered(self):
-        spec = case("LRFD", optimize=True)
+        spec = unheld(case("LRFD", optimize=True))
         self.assertTrue(support_calc.run(spec)["optimizer"]["alternatives"])
 
 
@@ -326,7 +348,7 @@ class NearGoverningWind(unittest.TestCase):
         self.assertEqual(st["asdWind"]["combo"], "ASD-5a-+T")
         env = self.doc["envelope"]
         self.assertEqual(env["status"], GUARD)
-        self.assertTrue(all(s["status"] == "pass" for s in env["stages"] if s["component"] != "anchorage"))
+        self.assertTrue(all(engine(s) == "pass" for s in env["stages"] if s["component"] != "anchorage"))
 
     def test_cli_and_report_say_not_issuable(self):
         code, line = cli(self.spec)
@@ -349,7 +371,7 @@ class NearGoverningWind(unittest.TestCase):
     def test_same_case_in_lrfd_is_not_guarded(self):
         doc = support_calc.run(case("LRFD", wind=2.2, eq=1.6, arm="W6X20"), optimize=False)
         self.assertEqual(doc["envelope"]["guards"], [])
-        self.assertEqual(anchorage(doc)["status"], "pass")
+        self.assertEqual(engine(anchorage(doc)), "pass")
         self.assertNotIn("asdWind", anchorage(doc))
 
     def test_seismic_clear_of_the_margin_is_not_guarded(self):
@@ -357,7 +379,8 @@ class NearGoverningWind(unittest.TestCase):
         st = anchorage(doc)
         self.assertEqual(st["combo"], "ASD-8-+T")
         self.assertEqual(st["asdWind"]["ratio"], 0.6841)            # 0.6841 x 1.111 = 0.760 < 0.9713
-        self.assertEqual(st["status"], "pass")
+        self.assertEqual(engine(st), "pass")
+        self.assertNotIn("asdWindGuard", st)
         self.assertEqual(doc["envelope"]["guards"], [])
 
 
