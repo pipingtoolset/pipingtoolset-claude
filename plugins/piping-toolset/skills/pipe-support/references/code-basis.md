@@ -163,7 +163,8 @@ verdict.
       entered* - **major** when the anchorage fails or is within 10 % (the Category may decide the
       verdict), info otherwise. The CSA presets and the ps-201 example leave it unset on purpose:
       it is an ESR value and a P.E. decision. ps-201 therefore FAILS anchorage at 1.1356 (LRFD,
-      concrete interaction) as shipped and passes at 0.7423 with Category 1.
+      concrete interaction) as shipped; with Category 1 the ratio is 0.7423, and the stage is then
+      held on the preset layout and the missing tau_uncr (item 17).
     - ψcm,N (17.6.2.7) is an opt-in credit (`applyCompressionField`), taken only with every edge
       ≥ 1.5·hef, no net uplift and C/T > 0.8 from the bearing solve; never used in pryout, and
       the result says why when it is not applied.
@@ -175,7 +176,8 @@ verdict.
     blowout (1 + ca2/ca1)/4 and Nsbg for the edge row; adhesive pryout on min(Nag, Ncbg); ANc ≤
     n·ANco; ψc,N 1.4 for post-installed anchors (item 3); group bond 17.6.5.1b with
     `bondStrengthUncracked` (without it the single-anchor check warns that it may be
-    unconservative, which the reviewer grades major); punching λs (22.5.5.1.3) and λ; clause
+    unconservative, which the reviewer grades major and, since 0.10.3, holds the verdict when the
+    anchors carry tension, item 17); punching λs (22.5.5.1.3) and λ; clause
     labels 17.6.2.1.4, 17.6.2.2.1, 17.7.2.1.3, 17.6.5.2.1, Table 22.8.3.2.
 15. **AISC 360-22 conformance - FIXED (engine 2026-11-01; plugin 0.9.0, UNCONSERVATIVE-FIX).**
     - *Welds.* kds = 1.0 (J2.4(a), "all other conditions"); the Eq. J2-5 increase only with the
@@ -207,12 +209,38 @@ verdict.
     the 318-25 limits and minima (f′c caps, da ≤ 4 in., Table 17.9.2, SDC C-F x 0.75); ψh,V;
     shear lugs; G5-2a; F10-5b; the J2.4(b) Eq. J2-6 concentric form and an instantaneous-centre
     weld solver (kds stays 1.0, the conservative side).
+17. **Verdict holds - FIXED (plugin 0.10.3, UNCONSERVATIVE-FIX).** Four conditions printed PASS in
+    0.10.2 and earlier although the strength rows did not cover them. Each now holds the verdict:
+    the stage reads *manual check required* with the engine's word kept in `engineStatus`, the
+    envelope cannot pass, the review raises a critical finding, `support_calc.py` exits 3 and the
+    optimizer does not rank the design. A hold changes no ratio, and a stage that fails still
+    reads fail.
+    - *Anchor layout.* The anchor pattern (`anchorSpacingLength` x `anchorSpacingWidth`, centred)
+      must fit the plate and the pier: anchor centres inside the plate edge, a hole
+      (`anchorHoleDiameter`, or the anchor diameter when it is not given) that does not break the
+      plate edge, the edge distance the spec gives as `plateEdgeDistanceMin` when it gives one
+      (the engineer reads it from the governing table or project standard; none is built in),
+      plate and anchors inside the pier, and an `anchorEdgeDistance` no larger than the pier and
+      spacing leave. Held on the base plate and anchorage stages. Optimizer alternatives are
+      checked the same way. **The CSA presets carry a 12 in plate with a 15 in anchor pattern, so
+      a run on preset geometry is always held** until the plate and anchor dimensions are
+      entered as detailed.
+    - *Group bond.* Adhesive anchors in tension with no `bondStrengthUncracked`: the bond row is
+      the single-anchor Nba without the group terms of 17.6.5.1 (item 14), which may be
+      unconservative. Held on the anchorage stage. With no anchor tension there is no hold.
+    - *Column torsion.* Any torsion on the column (a pipe-axis load at an offset on the arm):
+      AISC 360-22 H3 is not in the cascade. Held on the column stage.
+    - *Weak-axis moment at an arm-to-column weld.* The weld group carries strong-axis moment and
+      direct shear only. Held on that weld stage.
+    With no demand on it, column torsion stays a *not checked* row and does not hold the verdict.
 
 ## Not generated - supply by hand when they apply
 
 - **Seismic overstrength combinations** (Em with Ω0, ASCE 7-22 2.3.6 / 2.4.5 second sets),
   needed for some anchorage designs. Map a case scaled by Ω0 as `Eh` and re-run.
-- **Torsion** (H3) of the column under longitudinal pipe loads: reported, not checked.
+- **Torsion** (H3) of the column under longitudinal pipe loads, and the weak-axis moment those
+  loads put on the arm-to-column weld: reported, not checked, and since 0.10.3 either one holds
+  the verdict whenever it is not zero (item 17). Check both by hand and record the check.
 
 Report item 11 to the user whenever the design is close to a limit in that element. Report
 item 10 whenever the method is ASD and anchorage is in the model: the guard holds the verdict

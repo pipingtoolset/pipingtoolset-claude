@@ -66,8 +66,21 @@ def ps201(**edit):
     if edit.get("own_anchor") or edit.get("clean"):
         s["design"]["baseplate"] = {"bondStrength": 800, "anchorFuta": 58, "anchorType": "post-installed-adhesive",
                                     "anchorEmbedment": 8, "fc": 4000, "anchorCategory": 1}
+        unheld(s)
     if edit.get("clean"):
         s.pop("assumed")                 # no ASSUMED item and no preset value: nothing to confirm
+    return s
+
+
+def unheld(s):
+    """0.10.3: what an engineer enters so that no verdict hold stands on ps-201. The plate as
+    detailed (the preset's 12 in plate does not take its own 15 in anchor pattern), tau_uncr from
+    the anchor product's report so the group bond equation runs, and no longitudinal (pipe-axis)
+    load, which would put torsion on the column and a weak-axis moment on the arm weld."""
+    s["design"]["baseplate"].update({"plateLength": 18, "plateWidth": 18, "bondStrengthUncracked": 1600})
+    for p in s["pipes"]:
+        c = p["loads"]["cases"]
+        c["OPE"] = [0] + list(c["OPE"][1:])
     return s
 
 
@@ -139,7 +152,7 @@ class Shape(unittest.TestCase):
         self.assertEqual((doc["envelope"]["status"], round(doc["envelope"]["governingRatio"], 4)), ("pass", 0.8314))
         g = run(asd_wind())
         self.assertEqual(g["envelope"]["status"], "manual check required")
-        self.assertEqual([s["status"] for s in g["envelope"]["stages"]].count("manual check required"), 1)
+        self.assertEqual(len([s for s in g["envelope"]["stages"] if s.get("asdWindGuard")]), 1)
 
     def test_status_line_sits_under_the_title(self):
         for spec in (ps201(), asd_wind(), ps201(sds="asce7-22-sds")):
@@ -179,13 +192,19 @@ class Calculated(unittest.TestCase):
 class NotChecked(unittest.TestCase):
 
     def test_known_limits_are_listed(self):
-        doc = run(ps201())
+        doc = run(ps201(clean=True))
         names = [c["name"] for c in doc["envelope"]["checks"] if c["result_status"] == "not checked"]
         self.assertEqual(names, ["Column torsion (AISC 360-22 H3)",
                                  "Seismic overstrength combinations (ASCE 7-22 Em with Omega0)",
                                  "Snow, rain, ice and flood loads (ASCE 7-22 Lr, S, R, Fa, Di, Wi)",
                                  "AWS D1.1 prequalified joints, WPS, filler metal, inspection"])
         self.assertTrue(all(by_name(doc, n)["status"] == "na" for n in names))
+
+    def test_column_torsion_with_a_demand_is_a_hold_not_a_not_checked_row(self):
+        doc = run(ps201())                     # OPE carries a pipe-axis load: torsion on the column (0.10.3)
+        names = [c["name"] for c in doc["envelope"]["checks"] if c["result_status"] == "not checked"]
+        self.assertNotIn("Column torsion (AISC 360-22 H3)", names)
+        self.assertIn("column-torsion", [h["id"] for h in doc["envelope"]["holds"]])
 
     def test_not_checked_never_blocks(self):
         doc = run(load("ps-101-factored.json"))
@@ -207,9 +226,12 @@ class PresetAndAssumedInputs(unittest.TestCase):
     def test_preset_anchor_values_give_one_preset_inputs_row(self):
         doc = run(ps201())
         a = stage_check(doc, "anchorage")
-        self.assertEqual((a["result_status"], a["status"]), ("calculated", "pass"))
+        # 0.10.3: the preset's plate and pattern, and the missing tau_uncr, hold the stage; the engine word stays
+        self.assertEqual((a["result_status"], a["status"]), ("manual check required", "pass"))
+        self.assertTrue(a["note"].startswith("held: Anchor layout does not fit the base plate or pier; "
+                                             "Adhesive anchor group bond terms not applied (no tau_uncr); "), a["note"])
         self.assertIn("bondStrength, anchorFuta, anchorType, anchorEmbedment, fc from the csa-type-1 preset", a["note"])
-        self.assertEqual(stage_check(doc, "baseplate")["result_status"], "calculated")
+        self.assertEqual(stage_check(doc, "baseplate")["result_status"], "manual check required")
         rows = [c for c in doc["envelope"]["checks"] if c["name"] == "preset inputs"]
         self.assertEqual(len(rows), 1)
         self.assertEqual((rows[0]["result_status"], rows[0]["status"]), ("manual check required", "na"))
@@ -231,6 +253,22 @@ class PresetAndAssumedInputs(unittest.TestCase):
         self.assertIn("ASSUMED inputs (" + ASSUMED_NOTE + ")", doc["_status"]["why"])
         self.assertIn("preset inputs (confirm before issue: bondStrength = 800", doc["_status"]["why"])
         code, line, _ = cli(ps201())
+        self.assertEqual(code, 3)
+        self.assertTrue(line.startswith(
+            "NOT ISSUABLE - manual check required: Anchor layout does not fit the base plate or pier; "), line)
+        self.assertNotIn("PASS", line)
+        banner = banners(R.markdown(doc))[0]
+        self.assertTrue(banner.startswith(
+            "> **NOT ISSUABLE - manual check required** - held: Anchor layout does not fit the base plate or pier; "),
+            banner)
+        self.assertNotIn("PASS", banner)
+
+    def test_preset_and_assumed_rows_alone_keep_the_0_9_1_banner(self):
+        """ps-201 with the plate, tau_uncr and loads that clear every hold, still on preset anchor values."""
+        s = unheld(ps201())
+        doc = run(s)
+        self.assertEqual(doc["envelope"]["holds"], [])
+        code, line, _ = cli(s)
         self.assertEqual(code, 3)
         self.assertTrue(line.startswith("MANUAL CHECK REQUIRED - "), line)
         self.assertNotIn("PASS", line)
@@ -289,12 +327,12 @@ class ManualCheckRequired(unittest.TestCase):
             "not issuable until resolved**"))
 
     def test_a_seismic_case_without_sds_maps_to_manual_check_required(self):
-        doc = run(ps201(sds=None))
+        doc = run(ps201(sds=None, clean=True))
         ev = by_name(doc, "Vertical seismic Ev = 0.2 SDS D (ASCE 7-22 12.4.2.2)")
         self.assertEqual(ev["result_status"], "manual check required")
         self.assertIn("SDS not given for 6-P-1201, 6-P-1202: Ev taken as zero", ev["note"])
         self.assertEqual(doc["envelope"]["status"], "pass")             # status word unchanged
-        code, line, _ = cli(ps201(sds=None))
+        code, line, _ = cli(ps201(sds=None, clean=True))
         self.assertEqual(code, 3)
         self.assertTrue(line.startswith("MANUAL CHECK REQUIRED - "), line)
 

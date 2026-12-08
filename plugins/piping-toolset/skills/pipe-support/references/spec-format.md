@@ -46,7 +46,7 @@ are counted twice.
 | `arms` | `[{shape, elevation, projection, pipes, weldSize?, deflectionLimit? (default 240), stemOrientation? ("down" \| "up", WT arms only; default "down" = flange up, pipes on the flange — stem in compression on a cantilever arm, in tension on a header)}]` |
 | `material` | `{Fy, Fu, E?}` |
 | `weldSize`, `weldFEXX` | Default fillet (in), electrode (ksi) |
-| `baseplate` | `{plateLength, plateWidth, plateThickness, plateFy, fc, pierLength, pierWidth, anchorType ("cast-in" \| "post-installed-adhesive" \| "post-installed-mechanical"), anchorCount, anchorDiameter, anchorEmbedment, anchorFuta, anchorSpacingLength, anchorSpacingWidth, anchorEdgeDistance, bondStrength (psi, ESR), cracked? (default true — cracked concrete at service load), cac? (in, ESR critical edge distance for ACI 17.6.2.6 psi_cp,N; post-installed anchors in uncracked concrete only; omitted = Table 17.9.5 default 2·hef adhesive / 4·hef mechanical, with a warning), aciEdition? ("318-25" default = ACI CODE-318-25 \| "318-19"; also cited by the pier stage), anchorCategory? (1 \| 2 \| 3, the ACI 355.2 / 355.4 Category from the ESR; post-installed anchors on 318-25; omitted = Category 3, the lowest psi_a, with a REVIEW warning and a review finding), anchorageRedundancy? ("nonredundant" default \| "redundant", Table 21.2.1 concrete-tension phi 0.65 / 0.75; 318-25), supplementaryReinforcement? (default false; the Table 17.5.4.1 column), anchorFya? (ksi; caps futa at min(1.9·fya, 125 ksi), omitted = the 125 ksi cap only, with a warning), groutPad? (default false; Vsa x 0.80), bondStrengthUncracked? (psi, ESR tau_uncr; runs the 17.6.5.1b group bond equation, omitted = single-anchor Nba with a may-be-unconservative warning), applyCompressionField? (default false; opt-in psi_cm,N, 17.6.2.7, 318-25, never in pryout), ductile?, lambda?, ...}` |
+| `baseplate` | `{plateLength, plateWidth, plateThickness, plateFy, fc, pierLength, pierWidth, anchorType ("cast-in" \| "post-installed-adhesive" \| "post-installed-mechanical"), anchorCount, anchorDiameter, anchorEmbedment, anchorFuta, anchorSpacingLength, anchorSpacingWidth, anchorEdgeDistance, bondStrength (psi, ESR), cracked? (default true — cracked concrete at service load), cac? (in, ESR critical edge distance for ACI 17.6.2.6 psi_cp,N; post-installed anchors in uncracked concrete only; omitted = Table 17.9.5 default 2·hef adhesive / 4·hef mechanical, with a warning), aciEdition? ("318-25" default = ACI CODE-318-25 \| "318-19"; also cited by the pier stage), anchorCategory? (1 \| 2 \| 3, the ACI 355.2 / 355.4 Category from the ESR; post-installed anchors on 318-25; omitted = Category 3, the lowest psi_a, with a REVIEW warning and a review finding), anchorageRedundancy? ("nonredundant" default \| "redundant", Table 21.2.1 concrete-tension phi 0.65 / 0.75; 318-25), supplementaryReinforcement? (default false; the Table 17.5.4.1 column), anchorFya? (ksi; caps futa at min(1.9·fya, 125 ksi), omitted = the 125 ksi cap only, with a warning), groutPad? (default false; Vsa x 0.80), bondStrengthUncracked? (psi, ESR tau_uncr; runs the 17.6.5.1b group bond equation, omitted = single-anchor Nba with a may-be-unconservative warning, and a verdict hold when the anchors carry tension), anchorHoleDiameter? (in; the hole in the plate, used by the layout check; omitted = the anchor diameter), plateEdgeDistanceMin? (in; the minimum hole-centre to plate-edge distance you read from the governing table or project standard; omitted = only the hole breaking the edge is checked), applyCompressionField? (default false; opt-in psi_cm,N, 17.6.2.7, 318-25, never in pryout), ductile?, lambda?, ...}` |
 | `pier` | `{pierLength, pierWidth, pierHeight, fc, restraint ("anchored" \| "gravity"), footingLength, footingWidth, footingThickness, allowableBearing (ksf), frictionCoefficient, ...}` |
 
 Factored mode: put `{tag, offset, vertical (+ down), transverse, longitudinal}` (kip) on
@@ -73,7 +73,11 @@ value is a spec error (exit 1). LRFD ignores it.
   none applied. A guarded stage also carries `engineStatus` (the engine's own pass / fail)
   and `asdWindGuard` (the same object). An ASD anchorage stage whose governing combination
   is not a wind combination carries `asdWind` `{combo, ratio, governing, status}`, its worst
-  wind row, when one was run. Today's one guard is ASD anchorage under wind (code-basis
+  wind row, when one was run. `envelope.holds` (0.10.3) lists every verdict hold, as `{id,
+  title, detail, basis, remedy, components, stagePrefix, combo, stages}` (`id`: `anchor-layout`,
+  `group-bond`, `column-torsion` or `weld-weak-axis`; code-basis item 17); it is `[]` when none
+  stands. A held stage carries `engineStatus` and `holds` (the ids), and the envelope status is
+  `"manual check required"` while its ratios are within limits. Today's one guard is ASD anchorage under wind (code-basis
   item 10). One spec key is new: `factored_wind` (above).
 - `envelope.result_status` is one of `calculated`, `screening`, `manual check required`,
   `assumed`, `pointer only` or `not checked`: the worst word among the checks performed in `envelope.checks`
@@ -85,19 +89,20 @@ value is a spec error (exit 1). LRFD ignores it.
   | Check | Result status |
   |---|---|
   | A stage held by the ASD wind guard (its `status` is the engine's pass / fail) | manual check required |
+  | A stage under a verdict hold (anchor layout, group bond, column torsion, weak-axis moment at an arm weld; its `status` is the engine's pass / fail and its note starts `held:`) | manual check required |
   | A critical review finding the model cannot carry (pipe moments) | manual check required |
   | A seismic case (`EQ`) with no `SDS` on a pipe: Ev taken as zero | manual check required |
   | `SDS` given only as a pointer, a string such as the `get_pointer` id: Ev does not run | pointer only |
   | `ASSUMED inputs`: one row for every `assumed` item (the record's ASSUMED items join that list), note `confirm before issue: <items>` | assumed (0.9.1; manual check required before; outranked by a manual check required row, which then names it too) |
   | `preset inputs`: one row for the CSA preset anchor or concrete values the run uses (`bondStrength`, `anchorFuta`, `anchorType`, `anchorEmbedment`, `fc`); the stages on them read calculated and name the preset | manual check required |
   | A stage with no demand (`na`) | not checked |
-  | Column torsion (H3), seismic overstrength (Em with Omega0), a goalpost / trapeze header without `columnSpacing`, deflection not run, snow / rain / ice / flood loads, AWS D1.1 WPS and inspection | not checked (listed, never the envelope word) |
+  | Column torsion (H3) with no torsion on the column in the run (with any, it is a hold), seismic overstrength (Em with Omega0), a goalpost / trapeze header without `columnSpacing`, deflection not run, snow / rain / ice / flood loads, AWS D1.1 WPS and inspection | not checked (listed, never the envelope word) |
   | Every other stage, the load combinations, Ev with SDS given | calculated |
 
   Any other `code_values` slot given as a string (a pointer with no value) exits 2: nothing
   that uses it can run.
 - Banner rule: while `result_status` is manual check required, assumed or pointer only, the verdict
-  line and the report banner print that word in capitals (or the guard's NOT ISSUABLE line),
+  line and the report banner print that word in capitals (or the NOT ISSUABLE line of a guard or a hold),
   never PASS, a passing stage heading reads RATIO WITHIN LIMITS, and the CLI exits 3. Exit
   codes: 0 issuable pass; 3 not issuable although no limit state fails (critical finding,
   guard, or that result status); 2 a limit state fails, or `code_values` / `project_basis`

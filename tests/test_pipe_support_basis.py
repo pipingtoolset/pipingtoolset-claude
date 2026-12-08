@@ -266,8 +266,8 @@ class Conflicts(unittest.TestCase):
         spec = caesar()
         spec["project_basis"] = record()
         code, out, err = main(spec, record())
-        self.assertEqual((code, err), (3, ""))               # ps-201's ASSUMED item and preset values hold it
-        self.assertTrue(out.startswith("MANUAL CHECK REQUIRED - "), out)
+        self.assertEqual((code, err), (3, ""))               # ps-201 is held (0.10.3 holds; ASSUMED and preset rows)
+        self.assertTrue(out.startswith("NOT ISSUABLE - manual check required: "), out)
 
     def test_the_file_alone_fills_like_the_key(self):
         spec = bare()

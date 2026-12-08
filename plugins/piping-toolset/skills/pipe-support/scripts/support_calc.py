@@ -76,6 +76,7 @@ from decimal import Decimal
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
+from pipe_support import holds as H  # noqa: E402
 from pipe_support import loads as L  # noqa: E402
 from pipe_support import optimizer as O  # noqa: E402
 from pipe_support import report as R  # noqa: E402
@@ -957,6 +958,12 @@ _PRESET_COMPONENTS = {"fc": ("baseplate", "anchorage")}      # every other prese
 def _stage_check(st: dict, preset_keys: list, preset) -> dict:
     status, ratio = st["status"], st.get("ratio")
     where = f"max UR {R._n(ratio)}" + (f" under {st['combo']}" if st.get("combo") else "")
+    if status == O.MANUAL_CHECK and not st.get("asdWindGuard"):
+        keys = [k for k in preset_keys if st["component"] in _PRESET_COMPONENTS.get(k, ("anchorage",))]
+        return make_check(st["stage"], "manual check required", st.get("engineStatus", "na"),
+                          "held: " + "; ".join(H.TITLES[h] for h in st.get("holds") or []) + f"; engine status "
+                          f"{st.get('engineStatus', '-')} at {where}"
+                          + (f"; on {', '.join(keys)} from the {preset} preset (see preset inputs)" if keys else ""))
     if status == O.MANUAL_CHECK:
         g = st.get("asdWindGuard") or {}
         return make_check(st["stage"], "manual check required", st.get("engineStatus", "na"),
@@ -1028,13 +1035,17 @@ def result_checks(doc: dict, spec: dict, sds: dict) -> list:
             checks.append(make_check(name, "calculated", "na", "SDS = " + ", ".join(
                 f"{R._n(v)} ({t})" for t, v in sds["given"])))
     for f in doc["findings"]:
+        if f.get("source") == "hold" and any(
+                st["status"] == O.MANUAL_CHECK and st.get("holds") for st in env["stages"]):
+            continue                      # graded on the stage row it holds
         if f["severity"] == "critical" and not f["title"].startswith("FAILS"):
             checks.append(make_check(f["title"], "manual check required", "na",
                                      f.get("remedy") or f.get("basis") or "critical review finding"))
     checks += [c for c in (assumed_check(spec), preset_inputs_check(spec)) if c is not None]
     nc = []
-    if design.get("columnShape"):
-        nc.append(("Column torsion (AISC 360-22 H3)", "torsion is reported at the base, not checked"))
+    if design.get("columnShape") and not any(h["id"] == "column-torsion" for h in env.get("holds") or []):
+        nc.append(("Column torsion (AISC 360-22 H3)",
+                   "not in the cascade; no torsion on the column in this run, so it does not hold the verdict"))
     if seismic:
         nc.append(("Seismic overstrength combinations (ASCE 7-22 Em with Omega0)",
                    "not generated; map a case scaled by Omega0 as Eh and re-run where the anchorage needs it"))

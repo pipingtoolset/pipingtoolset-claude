@@ -8,6 +8,30 @@ keep a defect until the plugin is updated, so each such entry names the skill, t
 affected inputs and the release that fixed it. GitHub Releases carry the same
 label and are the recall channel.
 
+## [0.10.3] — 2026-12-08
+
+**UNCONSERVATIVE-FIX: pipe-support printed PASS in three situations its strength rows did not cover.** Skill: `pipe-support`. Affected: 0.10.2 and earlier, any support check with a base plate and anchors, or with a pipe-axis (longitudinal) load. Re-run saved support checks. No ratio changes: the release changes which results may be called a pass. A release smoke test of 0.10.2 found the three cases; no other skill is touched.
+
+### Fixed
+- **Anchor layout that does not fit the plate or pier (UNCONSERVATIVE-FIX).** The shipped `ps-101-factored.json` example had a 12 in plate with anchors at 15 in centres and printed PASS. The anchor pattern is now checked against the base plate and the pier: anchor centres inside the plate edge, a hole that does not break the plate edge, plate and anchors inside the pier, and an `anchorEdgeDistance` no larger than the pier and spacing leave. A layout that does not fit holds the base plate and anchorage stages. Affected inputs: any spec whose anchor spacing is not smaller than the plate, or whose plate or pattern is larger than the pier, including every run on CSA preset geometry.
+- **Adhesive anchors in tension with no tau_uncr (UNCONSERVATIVE-FIX).** Without `bondStrengthUncracked` the bond row is the single-anchor strength without the group terms of ACI CODE-318-25 17.6.5.1; the engine warned that this may be unconservative and still printed PASS. It now holds the anchorage stage until tau_uncr is entered from the anchor product's evaluation report. Affected inputs: post-installed adhesive anchors with any anchor tension and no `bondStrengthUncracked`.
+- **Load paths the cascade does not check (UNCONSERVATIVE-FIX).** A pipe-axis load puts torsion on the column (AISC 360-22 H3) and a weak-axis moment on the arm-to-column weld. Both were reported and neither is checked, yet the run printed PASS. Any nonzero torsion now holds the column stage and any nonzero weak-axis moment holds that weld stage, until the engineer checks them by hand. With no demand, column torsion stays a not-checked row and does not block. Affected inputs: any pipe with a longitudinal load, including CAESAR II-mode cases with a pipe-axis component.
+- **The optimizer inherits the holds.** It ranks no alternative and does not offer the as-drawn design while a hold stands that its search cannot remove, and says so in its log. Each alternative's anchor layout is checked like the as-drawn one.
+
+### Changed
+- A held stage reads `manual check required` and keeps the engine's word in `engineStatus`; `envelope.holds` lists each hold with its detail, basis and remedy; the review raises one critical finding per hold; the verdict line and report banner read `NOT ISSUABLE - manual check required: <holds>`, and `support_calc.py` exits 3. A stage that fails still reads fail and exits 2.
+- `ps-101-factored.json` now has an 18 in plate and enters `bondStrengthUncracked`, so it fits and passes (exit 0). Its anchorage ratio is 0.6823 on the group bond equation (it was 0.4497 on the 12 in plate without it). The PiperSTR report it came from is still reproduced value for value by `tests/test_pipe_support_ps101.py` on the report's own input.
+- `ps-201-caesar.json` is unchanged. As shipped it still fails anchorage (exit 2). With the Anchor Category entered it now reads NOT ISSUABLE (exit 3) instead of MANUAL CHECK REQUIRED: it runs on CSA preset geometry, has no tau_uncr and its OPE case carries a pipe-axis load. The optimizer ranks nothing for it until those are resolved.
+- The CSA presets are unchanged (12 in plate, 15 in anchor pattern). A run on preset geometry is held until the plate and anchor dimensions are entered as detailed.
+
+### Added
+- Optional baseplate keys for the layout check: `anchorHoleDiameter` (the hole in the plate; the anchor diameter is used without it) and `plateEdgeDistanceMin` (the minimum hole-centre to plate-edge distance the engineer reads from the governing table or project standard; no table value is built in).
+- `references/code-basis.md` item 17 and the `envelope.holds` entry in `references/spec-format.md`.
+
+### Tests
+- `tests/test_pipe_support_holds.py`: the three smoke-test cases (the 0.10.2 example held on its layout, no tau_uncr held, a small pipe-axis load held), what the layout check reads, that a hold changes no ratio, that a failing stage still fails, and that the optimizer ranks nothing under a hold and only alternatives whose anchors fit the plate.
+- Existing pipe-support tests that ran ps-201 now state the held outcome or complete the example (plate as detailed, tau_uncr, no pipe-axis load) where their subject needs a result with no hold.
+
 ## [0.10.2] — 2026-11-11
 
 **Icon and a directory edition.** The plugin installed from GitHub, Cowork or Codex is unchanged apart from its icon: no skill, script, calculation or output changes. This is not an UNCONSERVATIVE-FIX release.
