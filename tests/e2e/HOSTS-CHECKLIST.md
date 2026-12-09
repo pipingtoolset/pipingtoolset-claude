@@ -65,7 +65,7 @@ Expect three matches: the hero button, the launcher tier heading and the ChatGPT
 ## 1. Local validation on this PC
 
 ```powershell
-cd C:\dev\projects\pipingtoolset-claude
+cd <this repo>
 git fetch origin
 git checkout main
 git pull

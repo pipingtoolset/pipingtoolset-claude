@@ -10,12 +10,13 @@ ChatGPT / Codex demo: no voice, every step carries a burned-in caption that is a
 Captures are 1918x1078 light-theme Cowork and browser windows, padded to 1920x1080 without
 scaling; the long waits run at 8x with a tag; prompts, answers and report pages play in real time.
 """
+import os
 import pathlib
 import shutil
 import subprocess
 
-FF = r"C:\Users\matth\AppData\Local\Microsoft\WinGet\Packages\Gyan.FFmpeg_Microsoft.Winget.Source_8wekyb3d8bbwe\ffmpeg-9.0.2-full_build\bin\ffmpeg.exe"
-SRC = pathlib.Path(r"C:\dev\projects\pipingtoolset-claude\docs\demo")
+FF = os.environ.get("FFMPEG") or shutil.which("ffmpeg") or "ffmpeg"   # set FFMPEG if ffmpeg is not on PATH
+SRC = pathlib.Path(__file__).resolve().parent.parent
 OUT = SRC / "edit-work-claude-silent-r2"                  # intermediates (gitignored); r2 = the 2026-11-02 cut
 OUT.mkdir(exist_ok=True)
 RELEASE = SRC / "rerender-2026-11-02"                      # the two upload-ready MP4s + SRTs (gitignored)

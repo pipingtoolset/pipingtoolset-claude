@@ -16,9 +16,9 @@ folder that is a direct child of a pipecalcpro checkout. `regen.py` does the cop
 and cleanup:
 
 ```powershell
-cd C:\dev\projects\pipingtoolset-claude
-python tools\goldens\regen.py --src C:\dev\projects\pipecalcpro          # rewrite the goldens
-python tools\goldens\regen.py --src C:\dev\projects\pipecalcpro --check  # exit 1 on drift
+cd <this repo>
+python tools\goldens\regen.py --src <path-to-pipecalcpro>          # rewrite the goldens
+python tools\goldens\regen.py --src <path-to-pipecalcpro> --check  # exit 1 on drift
 ```
 
 Requirements: Node.js (`npx`) on PATH and a pipecalcpro checkout with `node_modules`

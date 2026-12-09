@@ -17,8 +17,8 @@ written byte for byte as the generators emit them (LF line endings, no trailing 
 
 Usage (from this repository's root; ``--src`` is a pipecalcpro checkout with node_modules):
 
-    python tools/goldens/regen.py --src C:\\dev\\projects\\pipecalcpro          # rewrite the goldens
-    python tools/goldens/regen.py --src C:\\dev\\projects\\pipecalcpro --check  # exit 1 on drift
+    python tools/goldens/regen.py --src <path-to-pipecalcpro>          # rewrite the goldens
+    python tools/goldens/regen.py --src <path-to-pipecalcpro> --check  # exit 1 on drift
 
 After a rewrite, run the parity tests and commit the goldens with the engine change that
 motivated them (CHANGELOG entries say "parity goldens regenerated from the fixed engine").

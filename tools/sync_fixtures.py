@@ -6,8 +6,8 @@ This copies only what the parity tests need - module, inputs, expected outputs,
 status and tolerance - and DROPS every case name and description, so no material
 or table annotation from the private repo lands in this (eventually public) one.
 
-    python tools/sync_fixtures.py --src C:\\dev\\projects\\pipecalcpro          # write snapshot
-    python tools/sync_fixtures.py --src C:\\dev\\projects\\pipecalcpro --check  # drift check
+    python tools/sync_fixtures.py --src <path-to-pipecalcpro>          # write snapshot
+    python tools/sync_fixtures.py --src <path-to-pipecalcpro> --check  # drift check
 
 Not shipped with the plugin (repo tooling only).
 """

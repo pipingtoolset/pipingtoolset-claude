@@ -116,7 +116,7 @@ Other competition found: a handful of one-star hobby repos (a B31.3 wall-thickne
 
 Phase 0, before anything public (this week):
 1. Decide the repository visibility question. Public is required for every route above; the roadmap's "squash history before first public push" item is the gating task.
-2. Pull the stale main checkout (`C:\dev\projects\pipingtoolset-claude` is on an old `main` at 0.1.0 with three skills; the worktrees are current).
+2. Pull the stale main checkout (the local main checkout is on an old `main` at 0.1.0 with three skills; the worktrees are current).
 
 Phase 1, packaging (one day of work, no skill content changes):
 1. Add root `plugins/piping-toolset/plugin.json` in the Agent Plugins shape; keep `.claude-plugin/plugin.json`.
