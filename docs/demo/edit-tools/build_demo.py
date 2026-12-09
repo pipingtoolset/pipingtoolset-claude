@@ -11,13 +11,12 @@ Voiced clips keep their audio (loudness-normalised); silent clips get a silent t
 concat stays in sync. Text is passed through textfile= so no shell/filter escaping of the
 caption bodies is needed.
 """
-import os, subprocess, sys, pathlib, json
+import os, shutil, subprocess, sys, pathlib, json
 
-FF = r"C:\Users\matth\AppData\Local\Microsoft\WinGet\Packages\Gyan.FFmpeg_Microsoft.Winget.Source_8wekyb3d8bbwe\ffmpeg-9.0.2-full_build\bin\ffmpeg.exe"
+FF = os.environ.get("FFMPEG") or shutil.which("ffmpeg") or "ffmpeg"   # set FFMPEG if ffmpeg is not on PATH
 SRC = pathlib.Path(__file__).resolve().parent.parent          # docs/demo: the step recordings
 OUT = SRC / "edit-work"                                        # intermediates (gitignored)
 OUT.mkdir(exist_ok=True)
-import shutil
 for f in ("arial.ttf", "arialbd.ttf"):
     if not (OUT / f).exists():
         shutil.copy(pathlib.Path(r"C:/Windows/Fonts") / f, OUT / f)

@@ -11,12 +11,13 @@ the SRT. The recordings are 1916x1078 / 1918x1028 window captures; each is padde
 without scaling, so no pixel is resampled. Waiting stretches run at 8x with a tag; every prompt,
 answer and report page plays in real time. Audio is a silent AAC track so the concat stays in sync.
 """
+import os
 import pathlib
 import shutil
 import subprocess
 
-FF = r"C:\Users\matth\AppData\Local\Microsoft\WinGet\Packages\Gyan.FFmpeg_Microsoft.Winget.Source_8wekyb3d8bbwe\ffmpeg-9.0.2-full_build\bin\ffmpeg.exe"
-SRC = pathlib.Path(r"C:\dev\projects\pipingtoolset-claude\docs\demo")   # the recordings (gitignored)
+FF = os.environ.get("FFMPEG") or shutil.which("ffmpeg") or "ffmpeg"   # set FFMPEG if ffmpeg is not on PATH
+SRC = pathlib.Path(__file__).resolve().parent.parent   # the recordings (gitignored)
 OUT = SRC / "edit-work-codex-r2"                                        # intermediates (gitignored); r2 = the 2026-11-02 cut
 OUT.mkdir(exist_ok=True)
 RELEASE = SRC / "rerender-2026-11-02"                                   # the two upload-ready MP4s + SRTs (gitignored)
