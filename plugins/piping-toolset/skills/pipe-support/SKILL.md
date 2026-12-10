@@ -49,8 +49,8 @@ capacity, ratio or alternative itself.** Every number in a response comes from a
 | `scripts/support_calc.py` | One spec in → envelope, review findings, optimizer, Markdown report, JSON |
 | `scripts/pipe_support/` | Engine: `aisc` (D/E/F/G/H), `weld`, `bolts` (J3/J4), `detailing` (J2 + D1.1 items), `baseplate` (DG1 + ACI 17), `pier`, `assembly` (cascade), `loads` (ASCE 7-22), `optimizer`, `review`, `report` |
 | `scripts/pipe_support/data/aisc_shapes.json` | Index of the 1,506 AISC shapes (AISC Shapes Database v16 + computed L/HSS/Pipe), with attribution; the rows are in four family-group parts under `data/aisc_shapes/` |
-| `scripts/examples/ps-201-caesar.json` | CAESAR II-mode example (SUS/OPE/WIN/EQ, optimizer on). It enters no Anchor Category, so on the ACI CODE-318-25 default the anchorage takes Category 3 and FAILS (exit 2) with a major review finding; with the ESR Category entered (Category 1: 0.742) its CSA preset anchor values and one ASSUMED item make it read MANUAL CHECK REQUIRED and exit 3 until confirmed |
-| `scripts/examples/ps-101-factored.json` | Factored-mode example; reproduces the PS-101 PiperSTR report |
+| `scripts/examples/ps-201-caesar.json` | CAESAR II-mode example (SUS/OPE/WIN/EQ, optimizer on). It enters no Anchor Category, so on the ACI CODE-318-25 default the anchorage takes Category 3 and FAILS (exit 2) with a major review finding; with the ESR Category entered (Category 1: 0.742) it reads NOT ISSUABLE and exits 3: the CSA preset plate does not take the preset anchor pattern, no tau_uncr is entered, and the OPE case carries a pipe-axis load (verdict holds, `references/code-basis.md` item 17); its preset anchor values and one ASSUMED item also wait to be confirmed. The optimizer ranks nothing while those holds stand |
+| `scripts/examples/ps-101-factored.json` | Factored-mode example on the PS-101 support with an 18 in plate and tau_uncr entered: PASS, exit 0. The test suite reproduces the PS-101 PiperSTR report on the report's own input |
 | `references/spec-format.md` | Every spec key |
 | `references/review-protocol.md` | How to review a support, a drawing or a calc package; finding severities |
 | `references/code-basis.md` | Editions, what is embedded vs supplied, engine limits and known deviations |
@@ -91,7 +91,9 @@ capacity, ratio or alternative itself.** Every number in a response comes from a
      result status is not manual check required, assumed or pointer only.
    - **Exit 3:** not issuable although no limit state fails: a critical finding (pipe
      moments the model cannot carry), the ASD wind-anchorage guard (`references/code-basis.md`
-     item 10), or a result status of manual check required, assumed or pointer only
+     item 10), a verdict hold (item 17: an anchor layout that does not fit the plate or pier,
+     adhesive anchors in tension with no tau_uncr, torsion on the column, a weak-axis moment at
+     an arm-to-column weld), or a result status of manual check required, assumed or pointer only
      ([outputs](references/spec-format.md#outputs)). The verdict line reads NOT ISSUABLE or
      the status word, never PASS. Never present exit 3 as a clean pass.
    - **Exit 2:** a limit state fails.
@@ -129,6 +131,12 @@ capacity, ratio or alternative itself.** Every number in a response comes from a
   `result_status` and `checks[]` (calculated, screening, manual check required, assumed, pointer
   only, not checked). Report a held stage or check with its reason, never as a pass. For the ASD
   wind guard, recommend the LRFD re-run.
+- **Verdict holds.** `envelope.holds` lists what holds a verdict whose ratios are within limits
+  (`references/code-basis.md` item 17). A hold changes no ratio. Give the user each hold's
+  detail and its remedy: enter the plate and anchor dimensions as detailed, enter tau_uncr from
+  the anchor product's evaluation report, or check the column torsion and the weld's biaxial
+  moment by hand and record that check. Do not call the support adequate while a hold stands,
+  and do not offer an optimizer alternative as a way round one.
 - **Service versus strength.** Soil bearing, overturning and sliding are service-level
   checks. With LRFD and a gravity pier, the envelope runs those checks on the ASD
   combinations automatically. Tell the user.
