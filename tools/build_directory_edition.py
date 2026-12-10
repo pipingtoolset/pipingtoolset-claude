@@ -1,18 +1,20 @@
 """Build the directory edition of the plugin: method and review guidance, no scripts.
 
 The Anthropic plugin directory accepts, from an organization that is not Verified, only
-Markdown, text, JSON, YAML and PNG / JPEG / GIF / WebP / ICO files, none of which may begin
-with the two-character interpreter marker. The full plugin ships Python scripts, so it is
-refused there (v0.10.1, 2026-11-11). This tool writes a second tree that meets the rule:
+Markdown, text, JSON and YAML files, none of which may begin with the two-character
+interpreter marker. The full plugin ships Python scripts, so it is refused there (v0.10.1,
+2026-11-11). Its automated review also cannot check an image or a font, and refuses a first
+version that holds one (v0.10.2, 2026-12-09, for ``assets/icon.png``). This tool writes a
+second tree that meets both rules:
 
     <out>/README.md, LICENSE, NOTICE
     <out>/plugins/piping-toolset/        the plugin folder the directory reads
         .claude-plugin/plugin.json       edition description, same version as the full plugin
-        .mcp.json, assets/icon.png, README.md, LICENSE
+        .mcp.json, README.md, LICENSE    no ``icon`` key, no ``assets`` folder
         skills/<name>/SKILL.md           with the edition notice after the frontmatter
         skills/<name>/references/*.md    unchanged
 
-Every ``scripts/`` folder, the SVG icon and the Agent Plugins manifest are left out. The
+Every ``scripts/`` folder, both icon files and the Agent Plugins manifest are left out. The
 tree is committed to the ``directory`` branch by the release job; ``main`` is never changed
 by it. GitHub, Cowork and Codex installs keep the full plugin.
 
@@ -36,7 +38,7 @@ PLUGIN_REL = Path("plugins") / "piping-toolset"
 SOURCE = ROOT / PLUGIN_REL
 REPO_URL = "https://github.com/pipingtoolset/pipingtoolset-claude"
 
-ALLOWED_EXT = {".md", ".txt", ".json", ".yaml", ".yml", ".png", ".jpg", ".jpeg", ".gif", ".webp", ".ico"}
+ALLOWED_EXT = {".md", ".txt", ".json", ".yaml", ".yml"}
 ALLOWED_BARE = {"LICENSE", "NOTICE"}
 TEXT_EXT = {".md", ".txt", ".json", ".yaml", ".yml"}
 MAX_BYTES = 256 * 1024
@@ -156,12 +158,11 @@ def build(out: Path) -> List[Path]:
     dest = out / PLUGIN_REL
     manifest = json.loads((SOURCE / ".claude-plugin" / "plugin.json").read_text(encoding="utf-8"))
     manifest["description"] = DESCRIPTION
+    manifest.pop("icon", None)  # the edition ships no image, so the manifest names none
     (dest / ".claude-plugin").mkdir(parents=True)
     _write(dest / ".claude-plugin" / "plugin.json", json.dumps(manifest, indent=2, ensure_ascii=False) + "\n")
 
     shutil.copyfile(SOURCE / ".mcp.json", dest / ".mcp.json")
-    (dest / "assets").mkdir()
-    shutil.copyfile(SOURCE / "assets" / "icon.png", dest / "assets" / "icon.png")
 
     skills = _skill_names()
     for name in skills:
@@ -218,9 +219,8 @@ def violations(out: Path) -> List[str]:
         found.append("plugin.json description is %d characters, over %d" % (len(desc), MAX_DESCRIPTION))
     if not desc.startswith(MARKER):
         found.append("plugin.json description does not open with the edition marker")
-    icon = manifest.get("icon", "")
-    if icon and not (dest / icon).is_file():
-        found.append("plugin.json icon %s is not in the tree" % icon)
+    if "icon" in manifest:
+        found.append("plugin.json names an icon; the edition ships no image")
     skill_files = sorted((dest / "skills").glob("*/SKILL.md"))
     if not skill_files:
         found.append("no SKILL.md in the tree")
@@ -250,7 +250,7 @@ def main(argv: List[str] = None) -> int:
             print("  violation: " + line)
         if bad:
             return 1
-        print("check ok: allowed file types only, no scripts, notice in every SKILL.md")
+        print("check ok: text file types only, no scripts, no images or fonts, notice in every SKILL.md")
     return 0
 
 
