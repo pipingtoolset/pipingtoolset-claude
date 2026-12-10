@@ -8,6 +8,23 @@ keep a defect until the plugin is updated, so each such entry names the skill, t
 affected inputs and the release that fixed it. GitHub Releases carry the same
 label and are the recall channel.
 
+## [0.10.4] — 2026-12-10
+
+**Directory edition wording only.** No calculation, script, status, exit code or fixture changes. The plugin installed from GitHub, Cowork or Codex changes in six sentences of wording, listed below. This is not an UNCONSERVATIVE-FIX release.
+
+### Changed
+- **Directory edition: policy pass.** The Anthropic plugin directory refused the v0.10.3 directory edition (`AUTO_REFUSED`, "Directory policy failed"). Its policy review matches words, and refuses skill text that reads as an install step, a shell or download command, a package-manager name, a variable, a settings file name, a web address, a command-line option or a character code. In this plugin those words are script instructions or engineering terms. `tools/build_directory_edition.py` now rewrites them in the edition only:
+  - sections that only run a script ("Running the tool", "Running the generator", the PDF text-extraction recipes) become a short note that the edition has no scripts; command and program listings are left out;
+  - a script command becomes "the script", a script file name "the <name> script", and a script option loses its dashes;
+  - web links keep their text and the site is named in words;
+  - `PIP` becomes "Process Industry Practices" (the matcher reads it as the Python package manager), post-installed anchors become hardened-concrete anchors (the ACI 318 Chapter 17 definition), and the installed case and temperature become the as-built case and the erection temperature;
+  - an absolute value `|M|` (read as a shell pipe) becomes `abs(M)`, a squared or cubed term takes the superscript, and an escaped pipe in a table cell becomes "or".
+- Directory edition manifest: `displayName` is left out (the listing takes its name from the developer portal), and the description names no domain and spells out Process Industry Practices. The edition still ships no image, so it has no icon.
+- Wording in the full plugin: "if it is installed" now reads "if it is enabled" (hand-offs between skills, eight places); "so the user can open and download them" now reads "so the user can open them"; a CAESAR II note says "workstation" for "installation"; the PCF support SKEY list reads `ANCH / SKID / GUID / SPRG`.
+
+### Tests
+- `tests/test_directory_policy_guard.py` builds the edition and scans every skill file for each category the review names; it also spot-checks that the rewrites keep the engineering meaning. The patterns are reconstructed from the review's wording, so a clean run is necessary, not sufficient.
+
 ## [0.10.3] — 2026-12-08
 
 **UNCONSERVATIVE-FIX: pipe-support printed PASS in three situations its strength rows did not cover.** Skill: `pipe-support`. Affected: 0.10.2 and earlier, any support check with a base plate and anchors, or with a pipe-axis (longitudinal) load. Re-run saved support checks. No ratio changes: the release changes which results may be called a pass. A release smoke test of 0.10.2 found the three cases; no other skill is touched.

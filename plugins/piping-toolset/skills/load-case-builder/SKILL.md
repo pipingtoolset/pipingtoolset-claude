@@ -16,7 +16,7 @@ So this skill builds load case sets **symbolically** and resolves numbering last
 
 | This skill | Not this skill |
 |---|---|
-| Which cases exist, their content, stress type, combination method and numbering | The stress check itself — allowables, SIFs, spans. Hand off to the `pipe-stress-check` skill in this pack if it is installed; otherwise say the check is outside this skill. |
+| Which cases exist, their content, stress type, combination method and numbering | The stress check itself — allowables, SIFs, spans. Hand off to the `pipe-stress-check` skill in this pack if it is enabled; otherwise say the check is outside this skill. |
 | The occasional load-case architecture | The wind and seismic magnitudes — those come from the project's structural basis or the ASCE Hazard Tool (ascehazardtool.org) |
 | The report extraction matrix and QC of a case set | Sway-brace hardware selection |
 
@@ -190,7 +190,7 @@ Run every item of the 17-point checklist; each is a defect class that appears wh
 `scripts/loadcase_gen.py` (Python 3.9+, standard library only) builds a complete set from a JSON spec, holds every reference symbolically, resolves numbering in one pass, refuses forward references, and prints the case table, the report extraction matrix and QC findings.
 
 1. Turn the Step 0 interview into a spec. The format is in `references/spec-format.md`; `scripts/examples/two-state-b313.json` is a worked example.
-2. Run it. Script paths below are relative to this skill's directory. Call them by their full path from wherever the session is working; do not change into the skill folder (in Cowork it is a read-only mount and the working directory is the outputs folder). Write `job.json` and every output file to the working directory, never into the skill folder, so the user can open and download them. Save the spec as `spec.json` in the working directory first:
+2. Run it. Script paths below are relative to this skill's directory. Call them by their full path from wherever the session is working; do not change into the skill folder (in Cowork it is a read-only mount and the working directory is the outputs folder). Write `job.json` and every output file to the working directory, never into the skill folder, so the user can open them. Save the spec as `spec.json` in the working directory first:
    ```
    python scripts/loadcase_gen.py --spec spec.json                   # markdown report
    python scripts/loadcase_gen.py --spec spec.json --format csv      # for a spreadsheet

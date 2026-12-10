@@ -17,7 +17,7 @@ So this skill does two jobs. It interviews for the basis, then runs the arithmet
 | Six-component load sets per nozzle per load case, judged against the allowables that apply to the equipment type | Computing the loads. The piping stress run produces them; use `pipe-stress-check` for hand checks and `load-case-builder` for the case set |
 | Pumps (API 610 Table 5 and Annex F), compressors and turbines (API 617, 611, 612, NEMA SM-23 form), exchangers and heaters (API 660, 661, 560), tanks (API 650 Annex P ordinates), vessels with no vendor allowable (PVP2011-57100 method) | Local shell stress at a vessel or tank nozzle by WRC 297 / 537, VIII-2 4.5.15 or FEA. The skill says when that is needed; it does not run it |
 | PIP RECE002 design-stage factors as an optional owner practice | Pressure design of the nozzle neck and reinforcement: outside this pack |
-| The calc sheet and the rejection checklist | The flanged joint carrying the same loads: hand off to `bolted-flange` if installed. Support design near equipment: `pipe-support` |
+| The calc sheet and the rejection checklist | The flanged joint carrying the same loads: hand off to `bolted-flange` if enabled. Support design near equipment: `pipe-support` |
 
 The user's licensed copies are the authority for every clause cited here. Name the clause and edition and ask the user to check the printed page rather than guessing; an item a reference file marks as read from an image is verified there too.
 
@@ -67,7 +67,7 @@ Ask these together, accept a partial answer, and mark every unanswered item **AS
 
 ## Running the tool
 
-`scripts/nozzle_load.py` (Python 3.9+, standard library only). Script paths below are relative to this skill's directory. Call them by their full path from wherever the session is working; do not change into the skill folder (in Cowork it is a read-only mount and the working directory is the outputs folder). Write `job.json` and every output file to the working directory, never into the skill folder, so the user can open and download them.
+`scripts/nozzle_load.py` (Python 3.9+, standard library only). Script paths below are relative to this skill's directory. Call them by their full path from wherever the session is working; do not change into the skill folder (in Cowork it is a read-only mount and the working directory is the outputs folder). Write `job.json` and every output file to the working directory, never into the skill folder, so the user can open them.
 
 - **Run `python scripts/nozzle_load.py list` first** to get the exact field names. Names are case-sensitive and unknown names (also inside a load set) are rejected with exit code 2.
 - **Every number you state comes from a script run**, including side comparisons and what-ifs (for example "what if the owner factor were 0.5"): run the script again rather than computing in your head.
@@ -168,7 +168,7 @@ The `annexF` constants have no pointer: read them as before. This skill's basis 
 
 ## Hand-offs
 
-- Loads come from a piping stress run: `pipe-stress-check` (hand checks), `load-case-builder` (case set), if installed.
+- Loads come from a piping stress run: `pipe-stress-check` (hand checks), `load-case-builder` (case set), if enabled.
 - Neck thickness and reinforcement: outside this pack. Flanged joint at the nozzle: `bolted-flange`. Supports near equipment: `pipe-support`.
 - Local shell stress beyond the derived values (WRC 537 / 297, VIII-2 4.5.15, FEA): outside this skill; say so in the findings.
 

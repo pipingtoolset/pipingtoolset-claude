@@ -668,7 +668,7 @@ class SkillContent(unittest.TestCase):
     def test_hand_offs_name_only_pack_skills(self):
         self.assertIn("`load-case-builder`", self.text)
         self.assertIn("`stress-import`", self.text)
-        self.assertIn("if it is installed", self.text)
+        self.assertIn("if it is enabled", self.text)
 
     def test_copyright_boundary_and_disclaimer_present(self):
         self.assertIn("## Copyright boundary", self.text)

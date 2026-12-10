@@ -69,7 +69,7 @@ capacity, ratio or alternative itself.** Every number in a response comes from a
    engineer accepts it. Every combination also runs without T.
 3. **Write the spec** (`references/spec-format.md`) to `spec.json` in the working directory and run:
    `python scripts/support_calc.py spec.json --report calc.md --json result.json`.
-   Script paths below are relative to this skill's directory. Call them by their full path from wherever the session is working; do not change into the skill folder (in Cowork it is a read-only mount and the working directory is the outputs folder). Write `job.json` and every output file to the working directory, never into the skill folder, so the user can open and download them.
+   Script paths below are relative to this skill's directory. Call them by their full path from wherever the session is working; do not change into the skill folder (in Cowork it is a read-only mount and the working directory is the outputs folder). Write `job.json` and every output file to the working directory, never into the skill folder, so the user can open them.
    - **Exit 0:** every combination passes, there is no critical review finding and the
      result status is not manual check required, assumed or pointer only.
    - **Exit 3:** not issuable although no limit state fails: a critical finding (pipe

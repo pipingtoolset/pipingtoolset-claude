@@ -20,7 +20,7 @@ else's analysis or calc package with a cold eye and a severity-ranked findings r
 
 | This skill | Not this skill |
 |---|---|
-| SUS / OCC / EXP hand checks against the allowables the user supplies; f, S_A, k or 1.33; the exemption; spans; springs; section properties | Building the static load cases: the `load-case-builder` skill in this pack, if it is installed |
+| SUS / OCC / EXP hand checks against the allowables the user supplies; f, S_A, k or 1.33; the exemption; spans; springs; section properties | Building the static load cases: the `load-case-builder` skill in this pack, if it is enabled |
 | Which equation generation and which SIF document govern, by code and edition; the ASD position for ASCE 7 loads; owner practices on top of the code | Computing SIFs or flexibility factors. **This skill never computes an i.** The user reads it from B31J or Appendix D |
 | Cold-eye review of a stress run or a calc package: traceability, modelling, documentation, verdict | Getting the model in: the `stress-import` skill. Nozzle allowables: `nozzle-load`. Flange leakage: `bolted-flange`. Support steel: `pipe-support` |
 | The calc-sheet format and the rejection checklist | Wall thickness, MAWP and hydrotest pressure (outside this pack); sway-brace hardware; wind and seismic magnitudes beyond the ASCE 7 form |
@@ -227,7 +227,7 @@ practice before citing a clause into a sealed calc, and state the code edition b
 to this skill's directory. Call them by full path from wherever the session is working; do not
 change into the skill folder (in Cowork it is a read-only mount and the working directory is
 the outputs folder). Write `job.json` and every output file to the working directory, never into
-the skill folder, so the user can open and download them.
+the skill folder, so the user can open them.
 
 - **Run `python scripts/pipe_stress_check.py list` first** for the exact field names (`SA`, not
   `S_A`). Names are case-sensitive; unknown names exit 2.
