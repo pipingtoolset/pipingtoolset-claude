@@ -7,7 +7,7 @@ confirmed on data-hall and central-plant hydronic jobs against the Bentley PCF T
 
 ## What is wrong with a raw Revit PCF
 
-| Defect | Seen as | Fix (`pcf_prep.py` for AutoPIPE, `pcf2caesar.py` for CAESAR II) |
+| Defect | Seen as | Fix (the pcf_prep script for AutoPIPE, the pcf2caesar script for CAESAR II) |
 |---|---|---|
 | Elements exported in more than one system file | hundreds of elements duplicated across files | De-duplicate on `REVIT-ID` + type + end points |
 | Equipment bodies exported as piping | multi-port `UNDEFINED` chiller or pump bodies tying supply to return | Remove; their ports become equipment nozzles (anchors) |
@@ -30,8 +30,8 @@ confirmed on data-hall and central-plant hydronic jobs against the Bentley PCF T
 
 | Target | Script | Job file | Output |
 |---|---|---|---|
-| AutoPIPE (Bentley PCF Translator) | `scripts/pcf_prep.py job.json` | `scripts/examples/revit-to-autopipe.job.json` | one AutoPIPE-ready PCF per analysis model, support list, bridged-items list, report |
-| CAESAR II (APCF) | `scripts/pcf2caesar.py job.json` | `scripts/examples/revit-to-caesar.job.json` | one PCF per line plus a combined PCF in walk order, support list, report |
+| AutoPIPE (Bentley PCF Translator) | the pcf_prep script | `scripts/examples/revit-to-autopipe.job.json` | one AutoPIPE-ready PCF per analysis model, support list, bridged-items list, report |
+| CAESAR II (APCF) | the pcf2caesar script | `scripts/examples/revit-to-caesar.job.json` | one PCF per line plus a combined PCF in walk order, support list, report |
 
 Both are standard-library Python driven by one job JSON per analysis model. Both split pipes at
 support points so every support sits on a node, never move fitting geometry except by a logged

@@ -32,13 +32,13 @@ The B31.3 1.33 is a different clause from the ¶302.2.4(f) pressure/temperature 
 
 ```
 S_b = sqrt[(i_i·M_i)² + (i_o·M_o)²] / Z          S_t = i_t·M_t / (2Z)
-S_E = sqrt[(|S_a| + S_b)² + (2·S_t)²]            B31.3 ¶319.4.4 Eq. (17)
+S_E = sqrt[(abs(S_a) + S_b)² + (2·S_t)²]            B31.3 ¶319.4.4 Eq. (17)
 i_t = torsional SIF of the ¶319.4.4 nomenclature (B31J Table 1-1), an input like i_i and i_o
 ```
 
 `S_a` (axial stress range) is the extra term in the B31.3 form; for B31.1 leave it at 0 and confirm the printed equation of the edition. Seismic anchor movement and settlement are displacement loads: they belong in this check, not in the occasional check.
 
-Also run, and say whether you ran: the **installed (cold)** case for support liftoff and spring travel, and the **hydrotest** case for lines whose contents are lighter than water.
+Also run, and say whether you ran: the **as-built (cold)** case for support liftoff and spring travel, and the **hydrotest** case for lines whose contents are lighter than water.
 
 ---
 
@@ -74,7 +74,7 @@ Section properties for the sustained check are code-specific. **B31.3** (¶320.1
 
 ## Edition table
 
-The equation forms changed between editions. `python scripts/pipe_stress_check.py basis --code B31.3 --edition 2022` resolves the row for the edition of record; write that row into the Basis section of the calc sheet.
+The equation forms changed between editions. the script resolves the row for the edition of record; write that row into the Basis section of the calc sheet.
 
 | Code and edition | SIF source | f-factor form | Notes |
 |---|---|---|---|
@@ -88,4 +88,4 @@ The equation forms changed between editions. `python scripts/pipe_stress_check.p
 
 ## Owner practice examples
 
-Where PIP PNC00004 is invoked it sets a 16 mm (⅝ in.) sag limit (§3.2.11.1) and never credits cold spring in `S_E` (§3.2.14.3–.4). Open the practice before citing a clause into a sealed calc, and state the code edition beside it.
+Where Process Industry Practices PNC00004 is invoked it sets a 16 mm (⅝ in.) sag limit (§3.2.11.1) and never credits cold spring in `S_E` (§3.2.14.3–.4). Open the practice before citing a clause into a sealed calc, and state the code edition beside it.

@@ -23,9 +23,7 @@ Relocated verbatim from the "Running the tool" section of `SKILL.md`. The body k
 
 Each call prints a JSON envelope `{module, status, output, warnings, citation, inputs, user_supplied}` plus the fields described under Result status below; `user_supplied` lists the inputs that are code or project values the user must be able to cite. Exit code 2 means bad input. Illustrative call (every number below is a placeholder, not a code value):
 
-```
-python scripts/pipe_stress_check.py screen.support-span --input '{"w": 24, "E": 1.0e7, "S_allow": 3000, "delta_allow": 0.25, "OD": 6.625, "t": 0.28, "end_condition": "simple"}'
-```
+_This edition leaves out a command or program listing of the full plugin; see the edition notice._
 
 Present the output with its citation and warnings, and carry the `equation` string and any warning into the calc sheet. A `status` of `na` means the module reports a value with no pass/fail. The tool does not read tables and does not compute SIFs; every allowable, modulus and `i` in the inputs comes from the user's licensed copy.
 
@@ -97,26 +95,26 @@ Each module also lists its permanent limits as `not checked` on every run (the `
 | `piping.displacement-stress` | SIF source and tee orientation (every `i` is the caller's); liberal allowance Eq. (1b) (`S_A` here is the base form only) |
 | `piping.sustained-stress` | sustained index and section basis applied to `Sb`; occasional event and ASD position behind `Socc` |
 | `piping.fatigue-factor` | load ranges behind `N` |
-| `supports.spring-variability`, `supports.max-spring-rate` | installed (cold) case and constant-support deviation; the manufacturer's spring size |
+| `supports.spring-variability`, `supports.max-spring-rate` | as-built (cold) case and constant-support deviation; the manufacturer's spring size |
 | `screen.support-span` | wall basis of the section (plus the two span entries above) |
 | `screen.flexibility-exemption`, `noncode.pipe-section` | none beyond the entries in the table above (the section is geometry only) |
 
 A clean run of a module that performs its checks reads `calculated`; its listed limits stay in `checks` as `not checked` and the status line reads "<first check> calculated; not performed by this module: ...". `not checked` never sets the word and never blocks the banner.
 
-An ASSUMED item in a project basis record is an unconfirmed input: it adds one `ASSUMED inputs` check, graded `assumed` (0.9.1; `manual check required` before), with the note "confirm before issue: <items>". The envelope follows it and the banner prints ASSUMED instead of PASS until the item is confirmed; a `manual check required` row outranks it. The `basis` command prints the edition as the record or `--edition` gave it (the string "2022").
+An ASSUMED item in a project basis record is an unconfirmed input: it adds one `ASSUMED inputs` check, graded `assumed` (0.9.1; `manual check required` before), with the note "confirm before issue: <items>". The envelope follows it and the banner prints ASSUMED instead of PASS until the item is confirmed; a `manual check required` row outranks it. The `basis` command prints the edition as the record or `edition` option gave it (the string "2022").
 
 Pointer only does not occur in this skill. A pointer reply from the connector carries no value and is never passed to the script; the value stays a user-read input (see the connector section of `SKILL.md`). Screening never carries an unresolved reconstructed factor here: the span coefficients are derived in the tool source and every other factor is an input.
 
 ## Project basis fill map
 
-`--project-basis <file>` or a top-level `project_basis` object (the schema and the conflict rule are in [project-basis.md](project-basis.md)). A job file may hold `project_basis` beside its module sections. An input that is absent is filled; one that is present and different stops the run with exit code 2 and `project_basis.<path> conflicts with input <name>`.
+`project-basis` option or a top-level `project_basis` object (the schema and the conflict rule are in [project-basis.md](project-basis.md)). A job file may hold `project_basis` beside its module sections. An input that is absent is filled; one that is present and different stops the run with exit code 2 and `project_basis.<path> conflicts with input <name>`.
 
 | Input | Taken from the record | Notes |
 |---|---|---|
 | `equation` (`piping.fatigue-factor`) | `code.standard` and `code.edition`, resolved as `basis` does | skipped for a standard other than B31.1 and B31.3 |
 | `N` (`piping.fatigue-factor`) | `cycles` of the one state that carries it | not filled when `sets` is given, or when several states carry cycles (a warning says so) |
 | `code`, `edition` (`screen.flexibility-exemption`) | `code.standard` (B31.1 or B31.3 only), `code.edition` | an edition typed as a number stays a number |
-| `--code`, `--edition` (`basis`) | `code.standard`, `code.edition` | |
+| `code` option, `edition` option (`basis`) | `code.standard`, `code.edition` | |
 | none (sheet only) | `states`, `installation_T_F`, `owner_practice`, `code`, `units.system` | listed as noted in `project_basis_applied` |
 
 A record with `units.system` SI stops the run: the modules take psi, in, ft and lb. The envelope gains `project_basis_applied` and `basis_section` (markdown for section 1 of the sheet, ASSUMED items first). The `basis` command prints both too. Without a record nothing changes.

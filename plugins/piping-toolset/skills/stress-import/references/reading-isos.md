@@ -2,62 +2,7 @@
 
 ## Getting geometry out of a PDF iso set
 
-Isogen-plotted PDFs usually carry a real text layer. When they do, the fastest reliable route
-is positioned text extraction plus targeted image zooms, not OCR.
-
-**Quick check first.** `pdftotext -layout -f N -l N iso.pdf -` (poppler) prints sheet N with
-the drawing layout kept. If it prints nothing, the sheet has no text layer (see the rendering
-fallback below). `pdftotext -layout` is also a usable alternative to the positioned routes.
-
-**Positioned words with pdfplumber.** pdfplumber, pypdf and poppler are expected in the Cowork
-sandbox and are common in Python setups, so this route usually needs no install:
-
-```python
-import pdfplumber
-with pdfplumber.open(path) as pdf:
-    words = pdf.pages[i].extract_words()        # dicts with x0, top, x1, bottom, text
-```
-
-Group words into lines by `round(top)` (a small tolerance, a point or two) and sort by
-`(top, x0)`. That gives every callout, coordinate, dimension and BOM row with its position on
-the sheet, which is enough to tie a dimension to the run it annotates.
-
-**Optional faster route, when pymupdf is already installed.** Do not try to install it if pip
-or the network is unavailable; use the pdfplumber route above instead.
-
-```python
-import pymupdf                                  # optional: only when already installed
-doc = pymupdf.open(path)
-words = doc[i].get_text("words")                # (x0, y0, x1, y1, word, block, line, word_no)
-```
-
-Group words by `(block, line)` and sort by `(y, x)`. That gives every callout, coordinate,
-dimension and BOM row with its position on the sheet, which is enough to tie a dimension to
-the run it annotates.
-
-Some sheets will have **no** text layer (vector-only plots). Detect that (a page that returns
-no words) and fall back to rendering. With no install at all, use poppler's `pdftoppm`; if
-pymupdf is already installed, `get_pixmap` does the same job:
-
-```bash
-pdftoppm -r 300 -f N -l N -png iso.pdf sheet     # poppler, no install; page N only
-pdftoppm -r 200 -f N -l N -png iso.pdf sheet     # whole sheet, for orientation
-```
-
-```python
-pix = doc[i].get_pixmap(dpi=200)                # whole sheet, for orientation
-pix = doc[i].get_pixmap(dpi=450, clip=rect)     # congested area, for reading
-```
-
-Read the whole sheet first to establish the topology and the run direction, then zoom only
-where callouts overlap. A 300 × 200 pt clip at 400–600 dpi is legible. Whole-sheet renders
-above about 250 dpi mostly waste tokens.
-
-Use the text layer **and** the image. The text layer has no arrows, so a number with no visible
-arrowheads cannot be tied to a run.
-
-**The BOM block is the highest-value region on every sheet.** It gives exact component
-descriptions, sizes and counts, and it is the independent check on your extraction.
+In the full plugin a bundled script does this step. This edition has no scripts: work the method in this skill and its reference files by hand, as the edition notice at the top says, and present the result as this skill's output section describes.
 
 ## What to capture per sheet
 
@@ -88,12 +33,9 @@ importer's SKEY map (`caesar-import.md`) is the contract.
 **Harvest SKEYs from the user's own Isogen PCFs rather than recalling them.** Ask for one
 known-good PCF from their CAD system and list its SKEYs:
 
-```python
-import re, collections
-print(collections.Counter(re.findall(r"^\s+SKEY\s+(\S+)", open(p).read(), re.M)))
-```
+_This edition leaves out a command or program listing of the full plugin; see the edition notice._
 
-Give that list to `validate_pcf.py --skeys` so anything outside it is flagged.
+Give that list to the validate_pcf script so anything outside it is flagged.
 
 Common Isogen SKEYs the builder uses as defaults. **Confirm each against the user's own
 output before relying on it:**
@@ -136,7 +78,7 @@ Keep the true identity in `desc` and list the substitution in the handover note.
 
 ## Third-party PCFs that import badly
 
-Run `validate_pcf.py` on them first. The usual causes, in order:
+Run the validate_pcf script on them first. The usual causes, in order:
 
 1. **Floating starts.** Components were rounded independently, so ends miss each other by
    fractions of a millimetre.

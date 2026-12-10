@@ -1,6 +1,6 @@
 ---
 name: bolted-flange
-description: "Evaluate piping loads on a bolted flanged joint in a fixed order: a pressure-equivalent (Kellogg-type) leakage screen against the B16.5 flange rating first, then the BPVC VIII-2 Part 4.16 (formerly VIII-1 Mandatory Appendix 2; pre-2025 paragraph map shown) flange analysis, permitted by B31.3 304.5.1(b), with gasket seating, bolt area, hub, radial and tangential stress, and rigidity. Use when the user asks about flange leakage, whether a flange will leak under CAESAR II or AutoPIPE nozzle loads, loads on a flange at an API 610 nozzle (the flange only; the pump allowable belongs to the nozzle-load skill), for the equivalent pressure method (P + 16M/(pi G^3) + 4F/(pi G^2)), axial force and bending moment against a flange rating, gasket m and y, bolt load, flange stress, or UG-44(b), PCC-1 or NC-3658 flange moment limits. The user reads the rating, dimensions, gasket factors and allowables from licensed copies or, with the optional connector, from a cited lookup; no code table values are embedded."
+description: "Evaluate piping loads on a bolted flanged joint in a fixed order: a pressure-equivalent (Kellogg-type) leakage screen against the B16.5 flange rating first, then the BPVC VIII-2 Part 4.16 (formerly VIII-1 Mandatory Appendix 2; pre-2025 paragraph map shown) flange analysis, permitted by B31.3 304.5.1(b), with gasket seating, bolt area, hub, radial and tangential stress, and rigidity. Use when the user asks about flange leakage, whether a flange will leak under CAESAR II or AutoPIPE nozzle loads, loads on a flange at an API 610 nozzle (the flange only; the pump allowable belongs to the nozzle-load skill), for the equivalent pressure method (P + 16M/(pi G³) + 4F/(pi G²)), axial force and bending moment against a flange rating, gasket m and y, bolt load, flange stress, or UG-44(b), PCC-1 or NC-3658 flange moment limits. The user reads the rating, dimensions, gasket factors and allowables from licensed copies or, with the optional connector, from a cited lookup; no code table values are embedded."
 compatibility: Method and review guidance only; this edition has no scripts
 ---
 
@@ -16,23 +16,23 @@ compatibility: Method and review guidance only; this edition has no scripts
 > 3. The builders and converters named below (PCF, neutral file, load case tables) are not in this
 >    edition. Give the method and the checks; write such a file only as plain text the user can
 >    review line by line, and say it has not been through the validator.
-> 4. Tell the user once that the fixture-verified engine is in the full plugin on GitHub
->    (pipingtoolset/pipingtoolset-claude) and in the calculators at pipingtoolset.com. Those scripts
->    are not available from this edition.
+> 4. Tell the user once that the fixture-verified engine is in the full Piping Toolset plugin on
+>    GitHub and in the calculators on the Piping Toolset website. Those scripts are not available
+>    from this edition.
 
 
 # Bolted Flange - loads on flanged joints
 
 A flange evaluation is rarely rejected for arithmetic. It is rejected because the screen used the wrong rating, the moment was in the wrong unit, the gasket factors have no table line, or a conservative screen was reported as a stress check. The method order and the traceability are what a reviewer reads.
 
-So this skill runs the loads from the piping analysis through a fixed ladder - a mandatory pressure-equivalent screen, then the detailed Section VIII flange analysis - with a deterministic script (`scripts/bolted_flange.py`), and embeds no code-table value: the user reads each one, or takes it from the optional connector with its citation. A screen failure is a reason to look harder, not a verdict on the joint.
+So this skill runs the loads from the piping analysis through a fixed ladder - a mandatory pressure-equivalent screen, then the detailed Section VIII flange analysis - with a deterministic script (the bolted_flange script), and embeds no code-table value: the user reads each one, or takes it from the optional connector with its citation. A screen failure is a reason to look harder, not a verdict on the joint.
 
 ## Scope
 
 | This skill | Not this skill |
 |---|---|
-| Axial force and bending moment resultant on a circular bolted flanged joint (weld-neck or loose ring) against the B16.5 rating, then the VIII-2 4.16 analysis | Nozzle loads on the equipment end (pumps, turbines, vessels, exchangers) against the equipment allowable, such as API 610: hand off to the `nozzle-load` skill in this pack if it is installed |
-| Geometry derivation from user-read values (gasket b and G, bolt root area, hub g0, g1, h) | Pipe stress itself (SUS / OCC / EXP, SIFs): the `pipe-stress-check` skill, if it is installed. Load case sets: the `load-case-builder` skill |
+| Axial force and bending moment resultant on a circular bolted flanged joint (weld-neck or loose ring) against the B16.5 rating, then the VIII-2 4.16 analysis | Nozzle loads on the equipment end (pumps, turbines, vessels, exchangers) against the equipment allowable, such as API 610: hand off to the `nozzle-load` skill in this pack if it is enabled |
+| Geometry derivation from user-read values (gasket b and G, bolt root area, hub g0, g1, h) | Pipe stress itself (SUS / OCC / EXP, SIFs): the `pipe-stress-check` skill, if it is enabled. Load case sets: the `load-case-builder` skill |
 | The calc sheet, what each rung proves, and what is not computed | Wall thickness, MAWP, hydrotest pressure: outside this pack (the flange rating is a user-read B16.5 table value, not computed anywhere in this pack). Full-face gaskets, slip-on, lap-joint, reverse, split, nut-stop and non-circular flanges, self-energizing gaskets, EN 1591-1, ASME III service levels |
 
 Torsion and shear are not used by either method; the sheet must say so. The user's licensed copies of the codes are the authority for every clause cited. Where a point needs confirming, name the clause and edition and ask the user to check the printed page.
@@ -41,10 +41,10 @@ Torsion and shear are not used by either method; the sheet must say so. The user
 
 ## Step 0 - The basis interview
 
-Ask these together, accept a partial answer, and mark every unanswered item **ASSUMED** at the top of the calc sheet. Do not silently default; the edition is an input. If a project basis record exists (an earlier skill run, or a file the user names), reuse it with `--project-basis`, ask only for what is missing, and never relabel a field: [references/project-basis.md](references/project-basis.md).
+Ask these together, accept a partial answer, and mark every unanswered item **ASSUMED** at the top of the calc sheet. Do not silently default; the edition is an input. If a project basis record exists (an earlier skill run, or a file the user names), reuse it with `project-basis` option, ask only for what is missing, and never relabel a field: [references/project-basis.md](references/project-basis.md).
 
 1. **Code and edition:** B31.3 or B31.1, and the year. Section VIII edition: VIII-1 2025 deleted Appendix 2 paragraphs 2-3 and 2-5 to 2-14 and maps them to VIII-2 Part 4.16, so cite 4.16. B31.3 304.5.1(b) permits either VIII-1 Appendix 2 or VIII-2 4.16 using B31.3 allowables, with Sf = S x E x W. B31.1 104.5.1 names Section VIII Division 1 only, with Sa and Sb from Mandatory Appendix A Table A-10 and Sf the Appendix A flange allowable: confirm with the user's B31.1 edition which edition of VIII-1 it references before applying 4.16.
-2. **Owner practice** on external loads (a stress design criteria document, PIP PNC00004). It may set an acceptance percentage of the rating, or demand the detailed analysis. Ask; do not assume.
+2. **Owner practice** on external loads (a stress design criteria document, Process Industry Practices PNC00004). It may set an acceptance percentage of the rating, or demand the detailed analysis. Ask; do not assume.
 3. **Loads from the piping program**, per load case: axial force (signed, tension positive), bending moment resultant, torsion and shear (reported, unused), **and the unit of each** (lbf, N, in-lbf, ft-lbf, N-m).
 4. **Design pressure and design temperature**, coincident with each load case run.
 5. **Flange:** class, NPS, type (weld-neck or loose), material group, facing.
@@ -65,11 +65,11 @@ Run `connections.flange-derive` on the raw values the user read. It returns N, b
 
 ## Step 2 - Pressure-equivalent screen (mandatory, always reported)
 
-Run `connections.flange-equivalent-pressure`: Pe = P + 16|M|/(pi G^3) + 4F/(pi G^2), compared with the rated pressure the user read. This is the common pressure-equivalent (M.W. Kellogg-type) method. Say what it is every time:
+Run `connections.flange-equivalent-pressure`: Pe = P + 16abs(M)/(pi G³) + 4F/(pi G²), compared with the rated pressure the user read. This is the common pressure-equivalent (M.W. Kellogg-type) method. Say what it is every time:
 
 - It is a **leakage screen**. It treats the moment as an equivalent axial pressure load, and it is conservative for stress. It is **not a stress check**.
 - **Compression (negative F):** VIII-2 4.16.13 defines FA as the external tensile net-section force and neglects compression (FA = 0), so the screen uses F = max(F, 0) unless the owner agrees to credit compression. The tool does this by default and warns; `creditCompression: true` credits it, and then the tensile case is run separately and both are reported.
-- The rating is the B16.5 rating **at design temperature**. Owner practice may require a lower percentage of it. PIP PNC00004 3.2.10 allows the equivalent pressure method but sets no acceptance value; the owner does.
+- The rating is the B16.5 rating **at design temperature**. Owner practice may require a lower percentage of it. Process Industry Practices PNC00004 3.2.10 allows the equivalent pressure method but sets no acceptance value; the owner does.
 - The moment is **in-lbf** in the tool (`M_in_lbf`); `M_ft_lbf` is converted. Give exactly one.
 
 If Pe is within the rating with margin, say it is within the screen and the detailed analysis is optional unless the owner requires it. If it fails, the detailed analysis follows. **A screen failure is not a joint failure.**
@@ -97,29 +97,7 @@ Name these on the sheet; do not compute them here: the UG-44(b) / VIII-2 4.16.12
 
 ## Running the tool
 
-`scripts/bolted_flange.py` (Python 3.9+, standard library only). Script paths are relative to this skill's directory. Call the script by its full path from wherever the session is working; do not change into the skill folder (in Cowork it is a read-only mount and the working directory is the outputs folder). Write `job.json` and every output file to the working directory, never into the skill folder. `scripts/examples/integral-weld-neck.json` is a worked example with placeholder inputs.
-
-- **Run `list` first** to get the exact field names; names are case-sensitive and unknown names are rejected with exit code 2.
-- **Every number you state comes from a script run**, including side comparisons and what-ifs (for example "what if the moment were halved"): run it again rather than computing in your head.
-- Write the object to `job.json` with the file tool and run with `--input-file job.json`.
-- A pre-flight check refuses to default the moduli and ambient flange allowable, rejects two moment units at once, and adds warnings. Quote them in the findings.
-
-```
-python scripts/bolted_flange.py list
-python scripts/bolted_flange.py connections.flange-derive --input-file job.json
-python scripts/bolted_flange.py connections.flange-equivalent-pressure --input-file job.json
-python scripts/bolted_flange.py aux.app2-flange-integral --input-file job.json
-```
-
-| Module id | What it does |
-|---|---|
-| `connections.flange-derive` | N, b0, b, G; UN bolt root area; hub g0, g1, h |
-| `connections.flange-equivalent-pressure` | Pe, utilization against the rating (the screen) |
-| `aux.app2-flange-integral` | VIII-2 4.16 bolt loads, moments, stresses, rigidity (integral and loose) |
-
-Each call prints `{module, status, output, warnings, citation, inputs, user_supplied, result_status, checks, not_checked}`; `--format sheet` prints a markdown block headed by the grade banner instead. Exit code 2 means bad input. Fields, outputs, and status meaning: [references/tool-reference.md](references/tool-reference.md).
-
----
+In the full plugin a bundled script does this step. This edition has no scripts: work the method in this skill and its reference files by hand, as the edition notice at the top says, and present the result as this skill's output section describes.
 
 ## Output format - the calc sheet
 
@@ -192,12 +170,12 @@ Take the rating from the dataset edition that matches the user's B16.5 edition. 
 
 ## Hand-offs
 
-- Equipment nozzle loads against the equipment's own allowable (API 610 and similar): `nozzle-load`, if it is installed.
+- Equipment nozzle loads against the equipment's own allowable (API 610 and similar): `nozzle-load`, if it is enabled.
 - Wall thickness, MAWP, hydrotest and leak-test pressure: outside this pack.
-- Piping stress and the loads fed to this skill: `pipe-stress-check` and `load-case-builder`, if they are installed.
+- Piping stress and the loads fed to this skill: `pipe-stress-check` and `load-case-builder`, if they are enabled.
 
 ## Related tools
 
-The free [bolted flange equivalent pressure calculator](https://pipingtoolset.com/calculators/bolted-flange-equivalent-pressure/?utm_source=claude-plugin&utm_medium=skill) runs the Step 2 screen, and the other [free calculators](https://pipingtoolset.com/calculators/?utm_source=claude-plugin&utm_medium=skill) cover related checks; mention them only when the user needs a second implementation to cross-check against.
+The free bolted flange equivalent pressure calculator runs the Step 2 screen, and the other free calculators cover related checks; mention them only when the user needs a second implementation to cross-check against.
 
 *Results are engineering aids. The engineer of record verifies every calculation against the project's code edition, owner practices, the tables of record and the analysis software before issue.*

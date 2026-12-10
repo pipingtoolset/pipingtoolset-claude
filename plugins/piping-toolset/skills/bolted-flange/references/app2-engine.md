@@ -1,6 +1,6 @@
 # Detailed flange analysis - every equation in engine order
 
-Module `aux.app2-flange-integral`, a port of the pipingtoolset.com calculation engine's flange module. Method: BPVC VIII-2 Part 4.16 (formerly VIII-1 Mandatory Appendix 2; pre-2025 paragraph map shown) — 4.16.6 bolt loads, 4.16.7 moments, stresses, acceptance and rigidity, Tables 4.16.4 to 4.16.11; the paragraph map is in `method-ladder.md`. The 2025 edition of VIII-1 sends the reader to 4.16. B31.3 304.5.1(b) permits either route with B31.3 allowables.
+Module `aux.app2-flange-integral`, a port of the Piping Toolset calculation engine's flange module. Method: BPVC VIII-2 Part 4.16 (formerly VIII-1 Mandatory Appendix 2; pre-2025 paragraph map shown) — 4.16.6 bolt loads, 4.16.7 moments, stresses, acceptance and rigidity, Tables 4.16.4 to 4.16.11; the paragraph map is in `method-ladder.md`. The 2025 edition of VIII-1 sends the reader to 4.16. B31.3 304.5.1(b) permits either route with B31.3 allowables.
 
 **Verify on the printed page.** The bodies of Eq. 4.16.4 to 4.16.18 and of Tables 4.16.4, 4.16.5 and 4.16.8 to 4.16.12 could not be verified here; confirm them on the printed page. The equations below are what the tool runs, and they reproduce a commercial pipe-stress program's flange report to the digits it prints. They are not offered as a transcription of the Code. The user checks the sequence against the printed 4.16.6 and 4.16.7 before a sealed issue.
 
@@ -17,7 +17,7 @@ Module `aux.app2-flange-integral`, a port of the pipingtoolset.com calculation e
 | Sa, Sb | Bolt allowable at ambient (seating) and at design temperature | psi |
 | Sf, SfAmbient | Flange allowable at design temperature and at ambient | psi |
 | Sn, SnAmbient | Attached pipe or neck allowable at design temperature and at ambient | psi |
-| n, aRoot, Ab, Am | Bolt count; root area of one bolt; actual and required total bolt area | -, in^2 |
+| n, aRoot, Ab, Am | Bolt count; root area of one bolt; actual and required total bolt area | -, in² |
 | H, Hp, Wm1, Wm2, Wg | Hydrostatic end force; gasket compression load; operating bolt load; seating minimum bolt load; seating design bolt load | lbf |
 | HD, HT, HG | Hydrostatic end force on the bore area; the remainder; gasket load (operating) | lbf |
 | hD, hT, hG | Moment arms of HD, HT, HG | in |
@@ -32,8 +32,8 @@ Module `aux.app2-flange-integral`, a port of the pipingtoolset.com calculation e
 **0. External loads as an equivalent pressure.** The moment is a magnitude.
 
 ```
-momentTerm = 16 |M_in_lbf| / (pi G^3)        M_in_lbf = 12 Mext
-forceTerm  = 4 Fax / (pi G^2)
+momentTerm = 16 abs(M_in_lbf) / (pi G³)        M_in_lbf = 12 Mext
+forceTerm  = 4 Fax / (pi G²)
 Peq        = P + momentTerm + forceTerm       (must be > 0)
 ```
 
@@ -51,7 +51,7 @@ The 0.25 in is the 6 mm limit of Eq. 4.16.1 versus 4.16.2 and 4.16.3. For a ring
 **2. Bolt loads.**
 
 ```
-H   = (pi/4) G^2 Peq                  pi/4, not the rounded 0.785 (0.05 percent difference)
+H   = (pi/4) G² Peq                  pi/4, not the rounded 0.785 (0.05 percent difference)
 Hp  = 2 b pi G m Peq
 Wm1 = H + Hp                          operating
 Wm2 = pi b G y                        seating minimum
@@ -65,10 +65,10 @@ Wg  = ((Am + Ab)/2) Sa                seating design load
 **3. Terms involving K (Table 4.16.4).** K = A/B, K must exceed 1.
 
 ```
-T = (K^2 (1 + 8.55246 log10 K) - 1) / ((1.0472 + 1.9448 K^2)(K - 1))
-Z = (K^2 + 1) / (K^2 - 1)
-Y = (1/(K - 1)) (0.66845 + 5.7169 K^2 log10 K / (K^2 - 1))
-U = (K^2 (1 + 8.55246 log10 K) - 1) / (1.36136 (K^2 - 1)(K - 1))
+T = (K² (1 + 8.55246 log10 K) - 1) / ((1.0472 + 1.9448 K²)(K - 1))
+Z = (K² + 1) / (K² - 1)
+Y = (1/(K - 1)) (0.66845 + 5.7169 K² log10 K / (K² - 1))
+U = (K² (1 + 8.55246 log10 K) - 1) / (1.36136 (K² - 1)(K - 1))
 ```
 
 **4. Hub terms (integral only).**
@@ -78,8 +78,8 @@ ho = sqrt(B g0)               (loose: sqrt(B t))
 X_g = g1/g0    X_h = h/ho
 F, V, f  from the hub factor method (below)
 e = F/ho
-d = (U/V) ho g0^2
-L = (t e + 1)/T + t^3/d       (loose: L = 1)
+d = (U/V) ho g0²
+L = (t e + 1)/T + t³/d       (loose: L = 1)
 ```
 
 **5. Moment arms (Table 4.16.6).**
@@ -95,7 +95,7 @@ A non-positive R draws a warning: check the bolt circle against the hub.
 **6. Forces.**
 
 ```
-HD = (pi/4) B^2 Peq        HT = H - HD        HG = Wm1 - H  (= Hp)
+HD = (pi/4) B² Peq        HT = H - HD        HG = Wm1 - H  (= Hp)
 ```
 
 **7. Bolt-spacing correction (Table 4.16.11) and moments.**
@@ -113,9 +113,9 @@ The output field `boltSpacingMax` is the 2 d_bolt + t threshold above which the 
 **8. Stresses (Table 4.16.8).** Operating case: Mo, Sf, Sn. Seating case: Mg, SfAmbient, SnAmbient.
 
 ```
-SH = f M / (L g1^2 B)                       (0 for a loose ring)
-SR = (1.33 t e + 1) M / (L t^2 B)           (0 for a loose ring)
-ST = Y M / (t^2 B) - Z SR
+SH = f M / (L g1² B)                       (0 for a loose ring)
+SR = (1.33 t e + 1) M / (L t² B)           (0 for a loose ring)
+ST = Y M / (t² B) - Z SR
 ```
 
 **9. Acceptance (Table 4.16.9).** Five checks per case; the case utilization is the largest ratio.
@@ -130,8 +130,8 @@ If Sn is not supplied the cap is 1.5 Sf alone and the tool says the 2.5 Sn cap i
 **10. Rigidity (Table 4.16.10).** Uses the uncorrected moments. E at design temperature for the operating case, at ambient for seating.
 
 ```
-integral:  J = 52.14 V M_bare / (L E g0^2 KI ho)
-loose:     J = 109.4 M_bare / (E t^3 KI ln K)
+integral:  J = 52.14 V M_bare / (L E g0² KI ho)
+loose:     J = 109.4 M_bare / (E t³ KI ln K)
 KI = 0.3 integral, 0.2 loose, unless the user specifies otherwise
 ```
 
@@ -145,7 +145,7 @@ J is the ratio of the flange's rotation under the moment to the rotation the rig
 |---|---|---|
 | Hub inputs | g0, g1, h required (h, g1 > 0; g1 >= g0) | Ignored |
 | Stresses | SH, SR, ST | ST only (SH and SR report 0) |
-| L | (t e + 1)/T + t^3/d | 1 |
+| L | (t e + 1)/T + t³/d | 1 |
 | Moment arm hD | R + g1/2 | (C - B)/2 |
 | Rigidity | 52.14 form, uses V, L, ho | 109.4 form, uses ln K |
 | ho | sqrt(B g0) | sqrt(B t) |
@@ -171,7 +171,7 @@ The output carries `factor_basis` (F, V and f each `series` or `override`), `res
 | Integral, all three overridden | `calculated` | calculated | `ISSUE-GRADE HUB FACTORS: ...` plus the clause that only the hub-factor basis is closed and the Peq treatment and defaulted inputs still need review (the user read the three values; the Code reading is not checked here) |
 | Loose, no hub factor used (`factor_basis` is `not used`) | `calculated` | calculated | `ISSUE-GRADE FACTOR BASIS: loose-type flange ...` with the same clause |
 
-A partial override is `screening`; `grade_note` and a finding name the factors still on the series (for example "Series factor(s) in use: V, f"). The grade says only that the hub-factor chain is closed. The Peq external-load treatment and the limits below apply to a `calculated` run too. The banner is the first finding of the envelope. A `screening` run prints no PASS or issue-grade wording; report ratios and "within" or "exceeds". Status taxonomy: calculated / screening / manual check required / assumed / pointer only / not checked. `--format sheet` prints the banner and the findings as a markdown block.
+A partial override is `screening`; `grade_note` and a finding name the factors still on the series (for example "Series factor(s) in use: V, f"). The grade says only that the hub-factor chain is closed. The Peq external-load treatment and the limits below apply to a `calculated` run too. The banner is the first finding of the envelope. A `screening` run prints no PASS or issue-grade wording; report ratios and "within" or "exceeds". Status taxonomy: calculated / screening / manual check required / assumed / pointer only / not checked. `format sheet` option prints the banner and the findings as a markdown block.
 
 ## Known limits
 

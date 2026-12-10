@@ -1,6 +1,6 @@
 # Tool reference - modules, fields, envelope and pre-flight
 
-Always run `python scripts/bolted_flange.py list` for the live field names. Names are case-sensitive. Units are U.S. customary: psi, lbf, in, in^2.
+Always run the script for the live field names. Names are case-sensitive. Units are U.S. customary: psi, lbf, in, in².
 
 ## Modules
 
@@ -10,7 +10,7 @@ Always run `python scripts/bolted_flange.py list` for the live field names. Name
 | `connections.flange-equivalent-pressure` | The screen: momentTerm, Fapplied, forceTerm, Pe, utilization | Pe <= rated gives `pass`, otherwise `fail` |
 | `aux.app2-flange-integral` | The detailed analysis: Peq, bolt loads, moments, stresses and averages for both cases, J, governing case | Ab >= Am, worst utilization <= 1 and both J <= 1 together give `pass` |
 
-`connections.flange-equivalent-pressure` and `aux.app2-flange-integral` reproduce the pipingtoolset.com calculation engine's fixture cases exactly: same input names, output names, statuses, rounding and thrown-error conditions. `connections.flange-derive` is new and has no engine module.
+`connections.flange-equivalent-pressure` and `aux.app2-flange-integral` reproduce the Piping Toolset calculation engine's fixture cases exactly: same input names, output names, statuses, rounding and thrown-error conditions. `connections.flange-derive` is new and has no engine module.
 
 ## connections.flange-derive
 
@@ -22,7 +22,7 @@ Give at least one group. Each group is all-or-nothing. Carry the results into th
 | Bolting | `bolt_D`, `bolt_tpi`, optional `nBolts` | boltRootArea, Ab (with nBolts) |
 | Hub | `pipe_OD`, `B`, `X`, `Y`, `t` | g0, g1, h |
 
-Rules: N = (OD - ID)/2; b0 = N/2 (ring joint N/8); b = b0 if b0 <= 0.25 in, else 0.5 sqrt(b0); G = (ID + OD)/2 if b0 <= 0.25 in, else OD - 2b. Root area = pi/4 (D - 1.299038/n)^2. g0 = (pipe OD - B)/2, g1 = (X - B)/2, h = Y - t. Outputs are rounded to 6 places (Ab to 4). Warnings: the ring-joint warning states whether G was the mean of ID and OD (b0 at most 0.25 in) or OD - 2b (above that); every hub run warns that g0 = (pipe OD - B)/2 is the nominal pipe wall only when B equals the pipe ID (VIII-2 4.16.13 defines g0 as the nominal wall).
+Rules: N = (OD - ID)/2; b0 = N/2 (ring joint N/8); b = b0 if b0 <= 0.25 in, else 0.5 sqrt(b0); G = (ID + OD)/2 if b0 <= 0.25 in, else OD - 2b. Root area = pi/4 (D - 1.299038/n)². g0 = (pipe OD - B)/2, g1 = (X - B)/2, h = Y - t. Outputs are rounded to 6 places (Ab to 4). Warnings: the ring-joint warning states whether G was the mean of ID and OD (b0 at most 0.25 in) or OD - 2b (above that); every hub run warns that g0 = (pipe OD - B)/2 is the nominal pipe wall only when B equals the pipe ID (VIII-2 4.16.13 defines g0 as the nominal wall).
 
 ## connections.flange-equivalent-pressure
 
@@ -60,7 +60,7 @@ Compression: pass `Fax` = max(F, 0) to follow VIII-2 4.16.13 (FA is the tensile 
 
 Plus `code_value_provenance` when the call carried `code_values`, and `project_basis_applied` when it carried a project basis record (below).
 
-`status` is the engine's machine word, one of `pass`, `fail` or `na`, and stays as the fixtures assert it. It is not the report wording: on a `screening` run state the result as "within" or "exceeds" with the ratios, never PASS. The output key `report_word` carries that wording ("within" / "exceeds" for the screen, "tool rule met" / "tool rule not met" for the detailed analysis): relay it, not `status`. `--format sheet` prints a markdown calc-sheet block (banner, grade, factor basis, results, findings) that does this; the default `--format json` prints the envelope. `user_supplied` lists the inputs present in the call that are code, table or project values the user must be able to cite. When the call carried `code_values`, the envelope also has `code_value_provenance` (below). `status` `na` means a value with no pass/fail. Exit code 2 with a one-line `input error: ...` message means bad input; fix it, never retry with guessed values.
+`status` is the engine's machine word, one of `pass`, `fail` or `na`, and stays as the fixtures assert it. It is not the report wording: on a `screening` run state the result as "within" or "exceeds" with the ratios, never PASS. The output key `report_word` carries that wording ("within" / "exceeds" for the screen, "tool rule met" / "tool rule not met" for the detailed analysis): relay it, not `status`. `format sheet` option prints a markdown calc-sheet block (banner, grade, factor basis, results, findings) that does this; the default `format json` option prints the envelope. `user_supplied` lists the inputs present in the call that are code, table or project values the user must be able to cite. When the call carried `code_values`, the envelope also has `code_value_provenance` (below). `status` `na` means a value with no pass/fail. Exit code 2 with a one-line `input error: ...` message means bad input; fix it, never retry with guessed values.
 
 ## Pre-flight (before the engine)
 
@@ -88,13 +88,9 @@ Warnings added (quote them in the findings):
 
 Every number is a placeholder, not a code value.
 
-```
-python scripts/bolted_flange.py connections.flange-derive --input-file job.json
-python scripts/bolted_flange.py connections.flange-equivalent-pressure --input-file job.json
-python scripts/bolted_flange.py aux.app2-flange-integral --input-file scripts/examples/integral-weld-neck.json
-```
+_This edition leaves out a command or program listing of the full plugin; see the edition notice._
 
-A screen `job.json` looks like `{"P": 300, "F": 4000, "M_in_lbf": 120000, "G": 17.29, "ratedPressure": 500}`. Quoting inline JSON on a command line is shell-dependent (PowerShell in particular mangles it), so write `job.json` to the working directory with the file tool and pass `--input-file`.
+A screen `job.json` looks like `{"P": 300, "F": 4000, "M_in_lbf": 120000, "G": 17.29, "ratedPressure": 500}`. Quoting inline JSON on a command line is shell-dependent (PowerShell in particular mangles it), so write `job.json` to the working directory with the file tool and pass `input-file` option.
 
 ## Connector-supplied values (`code_values`)
 
@@ -139,9 +135,9 @@ Every envelope carries `result_status`, the worst word among the checks it perfo
 
 `not_checked` always names the UG-44(b) / VIII-2 4.16.12 interaction, ASME III NC-3658.3, EN 1591-1 and PCC-1 Appendix O; the detailed module adds the VIII-2 4.16.7.2 Step 9(b) shear check and the Code external-moment term Moe; the screen adds bolt, gasket and flange stress.
 
-Banner rule: while `result_status` is manual check required, assumed or pointer only, or screening with an unresolved hub factor, no PASS or issue-grade wording is printed; a calculated run's ISSUE-GRADE banner is replaced by the status word and the blocking checks. `--format sheet` prints `Result status: <word> - <why>` under the banner, then section 1 Basis when a record was given, the checks, the not-checked list and the findings.
+Banner rule: while `result_status` is manual check required, assumed or pointer only, or screening with an unresolved hub factor, no PASS or issue-grade wording is printed; a calculated run's ISSUE-GRADE banner is replaced by the status word and the blocking checks. `format sheet` option prints `Result status: <word> - <why>` under the banner, then section 1 Basis when a record was given, the checks, the not-checked list and the findings.
 
-## Project basis (`project_basis`, `--project-basis`)
+## Project basis (`project_basis`, `project-basis` option)
 
 The record format, the conflict rules and the cross-skill hand-off are in [project-basis.md](project-basis.md). What this skill takes from it:
 

@@ -62,7 +62,7 @@ So the software's documentation, the software's own wizard, and the code disagre
 
 ## Friction and hot modulus (Step 4)
 
-**Friction is a multiplier, not μ.** The Load Case Options friction column scales the modelled coefficient: 1.0 = as modelled, 0.0 = frictionless. Bracketing several multipliers in one run is legitimate. Where PIP PNC00004 is invoked, §3.2.3 requires with **and** without friction, the governing result taken, and **both documented**; frictionless alone is valid only if the whole system is spring- or rod-hung.
+**Friction is a multiplier, not μ.** The Load Case Options friction column scales the modelled coefficient: 1.0 = as modelled, 0.0 = frictionless. Bracketing several multipliers in one run is legitimate. Where Process Industry Practices PNC00004 is invoked, §3.2.3 requires with **and** without friction, the governing result taken, and **both documented**; frictionless alone is valid only if the whole system is spring- or rod-hung.
 
 **Hot modulus** (Load Case Options) uses E at temperature instead of ambient E for equipment-load cases. It can materially reduce strain-based nozzle loads — read E at temperature from the code's modulus table for the actual material. It is legitimate for nozzle qualification, **not** for the code stress check, which uses the reference modulus.
 
@@ -80,4 +80,4 @@ Relocated verbatim from the load-case-builder SKILL.md (Step 8). Every case set 
 | Support and hanger loads | SUS (every state × friction), HYD (every friction), Maximum Operating (every OPE and OPE+OCC case of every state and friction; the UNREDUCED companions where an ASD scale is applied) |
 | Displacements | SUS (sag — the PNC00004 limit is 16 mm / ⅝ in. where invoked; every state × friction), Maximum Operating (lateral) |
 | Flange loads | operating cases, every state × friction, take the governing |
-| Nozzle loads — rotating and non-rotating | operating cases, every state × friction; installation deflection from SUS with the anchor released |
+| Nozzle loads — rotating and non-rotating | operating cases, every state × friction; erection deflection from SUS with the anchor released |

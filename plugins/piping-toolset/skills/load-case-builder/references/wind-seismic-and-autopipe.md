@@ -24,6 +24,6 @@ P = ½ · ρ · V²            if a velocity-vs-elevation table is entered
 
 ## Step 7 — AutoPIPE
 
-AutoPIPE's load naming differs but the architecture does not. Run `python scripts/loadcase_gen.py --example --format autopipe` for the component map (GR, T#, P#, E#, W#, user point loads; Operating / Sustained / Expansion / Occasional code cases; Algebraic / Scalar / SRSS / Max in the Load Combination dialog).
+AutoPIPE's load naming differs but the architecture does not. Run the script for the component map (GR, T#, P#, E#, W#, user point loads; Operating / Sustained / Expansion / Occasional code cases; Algebraic / Scalar / SRSS / Max in the Load Combination dialog).
 
 **Unverified and important:** whether AutoPIPE requires the same subtract-then-scalar occasional construction, or assembles SUS + OCC directly from a nonlinear-consistent occasional result, is **not confirmed** here. The physics does not change — a nonlinear model still meets the occasional load from its operating position — so build it the same way and verify against your AutoPIPE version's documentation before issuing. Do not treat the map as a substitute for that check.

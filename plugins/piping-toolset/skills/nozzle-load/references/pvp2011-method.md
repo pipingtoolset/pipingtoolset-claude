@@ -22,29 +22,29 @@ The paper also says its own basis is general: the tables are for **carbon steel*
 - The 3Sps limit may be exceeded by up to 25 percent for typical low-cycle applications, where primary loads plus restrained free end displacement are considered (the paper's Note 1, based on fatigue life at small strain increase).
 - The evaluation is of **total operating loads** (forces and moments together) assumed to be a minimum of **50% primary**. Apply the derived set to the total operating load, not to the sustained part alone and not to the thermal part alone.
 - Class 150 wall thickness is not controlled by pressure, so the Class 150 tables use assumed minimum thicknesses (1/4 in for Table 1A, 3/8 in for Table 1B) rather than a pressure design thickness; Class 300 uses an assumed minimum (3/8 in). The loads are scaled up or down until the stress limits and the B16.5 flange joint limits are met, and the tables reflect the worst geometry and pressure within each class. FEA used shell elements; the effective thickness of shell plus pad is `te = (T^2.5 + tp^2.5)^0.4` (eq. 3), and where local membrane stress governed, additional FEA used the full pad thickness. The paper compares a solid-element model of a Class 300 vessel (within 10 percent) and notes that the high-pressure class results should be validated by solid-element models.
-- Size scaling: forces scale with nozzle diameter, `Force = constant x d` (eq. 1), and moments with the diameter squared, `Moment = constant x d^2` (eq. 2). The paper's tables for intermediate sizes were obtained from these forms with the constants taken from each FEA run.
+- Size scaling: forces scale with nozzle diameter, `Force = constant x d` (eq. 1), and moments with the diameter squared, `Moment = constant x d²` (eq. 2). The paper's tables for intermediate sizes were obtained from these forms with the constants taken from each FEA run.
 - Loads exceeding the table values need individual special analysis.
 
 ## Scaling rules the tool applies
 
 The tool applies the rules in this order and writes each to the `log` of the result.
 
-1. **Interpolation (optional, intermediate NPS).** The user reads the two adjacent table rows and gives `lowerNPS`, `lowerRow`, `upperNPS`, `upperRow`. The paper prints eq. (1) `Force = constant x d` and eq. (2) `Moment = constant x d^2`, and says its intermediate sizes came from them with the constants derived from each FEA analysis (NPS 2, 6, 12, 18 and 24). That is proportional scaling through the origin from a fitted constant. Between two rows the user has read, the tool uses the straight-line form in d (forces) and in d^2 (moments):
+1. **Interpolation (optional, intermediate NPS).** The user reads the two adjacent table rows and gives `lowerNPS`, `lowerRow`, `upperNPS`, `upperRow`. The paper prints eq. (1) `Force = constant x d` and eq. (2) `Moment = constant x d²`, and says its intermediate sizes came from them with the constants derived from each FEA analysis (NPS 2, 6, 12, 18 and 24). That is proportional scaling through the origin from a fitted constant. Between two rows the user has read, the tool uses the straight-line form in d (forces) and in d² (moments):
 
    ```
    F(d) = F1 + (F2 - F1) (d - d1) / (d2 - d1)
-   M(d) = M1 + (M2 - M1) (d^2 - d1^2) / (d2^2 - d1^2)
+   M(d) = M1 + (M2 - M1) (d² - d1²) / (d2² - d1²)
    ```
 
-   The straight-line form between two user-read rows is the skill's own choice; eq. (1) and eq. (2) themselves are printed in the paper. For comparison the tool also reports `proportionalBound`: the eq. (1) / eq. (2) proportional estimate from each row (force x d / d_row, moment x d^2 / d_row^2), lower of the two per component, and warns where the affine value is above it. The bound is the conservative set. It never extrapolates, and when an intermediate size matters to the verdict, say so and have the vessel engineer confirm.
+   The straight-line form between two user-read rows is the skill's own choice; eq. (1) and eq. (2) themselves are printed in the paper. For comparison the tool also reports `proportionalBound`: the eq. (1) / eq. (2) proportional estimate from each row (force x d / d_row, moment x d² / d_row²), lower of the two per component, and warns where the affine value is above it. The bound is the conservative set. It never extrapolates, and when an intermediate size matters to the verdict, say so and have the vessel engineer confirm.
 
-2. **Thickness, eq. (4).** For a vessel thickness T below the table's basis thickness the paper gives, for Table 1A and thicknesses below 1/4 in, `M(T) = M(1/4) x (T / 0.25)^2` for any force or moment. The tool applies the same form to the table's own basis thickness:
+2. **Thickness, eq. (4).** For a vessel thickness T below the table's basis thickness the paper gives, for Table 1A and thicknesses below 1/4 in, `M(T) = M(1/4) x (T / 0.25)²` for any force or moment. The tool applies the same form to the table's own basis thickness:
 
    ```
-   value(T) = value(basis) x (T / basis)^2      (T below the basis)
+   value(T) = value(basis) x (T / basis)²      (T below the basis)
    ```
 
-   The reasoning in the paper: for a fixed reaction load, local membrane stress goes inversely with thickness and local bending stress inversely with thickness squared, so the squared form is conservative when the stresses are primary. The paper reports FEA validation for the form where the applied pressure is below the maximum allowed by the ratio (T / 0.25)^2. The tool warns whenever T is below the basis, and warns that the extension to Table 1B and Table 2 is not the paper's own statement. For a Class 150 vessel with 0.25 in <= T < 0.375 in, use Table 1A (basis 0.25 in, no thickness factor) rather than Table 1B scaled by the square law; the paper wrote eq. (4) only for T below 1/4 in against Table 1A. Thickness above the basis earns **no credit**: the table is a floor, not a slope. Use T without the corrosion allowance.
+   The reasoning in the paper: for a fixed reaction load, local membrane stress goes inversely with thickness and local bending stress inversely with thickness squared, so the squared form is conservative when the stresses are primary. The paper reports FEA validation for the form where the applied pressure is below the maximum allowed by the ratio (T / 0.25)². The tool warns whenever T is below the basis, and warns that the extension to Table 1B and Table 2 is not the paper's own statement. For a Class 150 vessel with 0.25 in <= T < 0.375 in, use Table 1A (basis 0.25 in, no thickness factor) rather than Table 1B scaled by the square law; the paper wrote eq. (4) only for T below 1/4 in against Table 1A. Thickness above the basis earns **no credit**: the table is a floor, not a slope. Use T without the corrosion allowance.
 
 3. **Material and temperature ratio.** For materials other than SA-516 Gr. 70 shells with SA-106 Gr. B or SA-105 necks, or for design temperatures above 650 F, the paper multiplies the table values by the lowest of
 
@@ -54,7 +54,7 @@ The tool applies the rules in this order and writes each to the `log` of the res
 
    where S is the Division 1 allowable stress of the specified material at the design temperature, read by the user from the stress tables of Section II-D. The 18,800 psi and 17,100 psi are the paper's reference values (the allowable stress of the shell and neck basis materials at 650 F). The ratio never exceeds 1.0: a stronger material earns no uplift. The paper says for low-modulus materials such as aluminium the local deformation at the nozzle exceeds that of a carbon steel vessel, so the ratio does not cover them. Individual analysis.
 
-4. **Owner factor (optional).** A factor from the owner's practice, 0 < f ≤ 1, multiplies the result (for example the PIP RECE002 design-stage factors, owner-practices.md). The tool logs it with the basis the user states.
+4. **Owner factor (optional).** A factor from the owner's practice, 0 < f ≤ 1, multiplies the result (for example the Process Industry Practices RECE002 design-stage factors, owner-practices.md). The tool logs it with the basis the user states.
 
 The derived six-component set is then the allowable set for `connections.nozzle-load-check`, which compares the applied loads, component by component, with the derived values. The two checks together are the vessel nozzle evaluation.
 

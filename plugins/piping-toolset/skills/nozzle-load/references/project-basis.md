@@ -4,8 +4,8 @@ One record, schema `pipingtoolset.project-basis/1`, carries the project facts ev
 
 ## How a skill receives it
 
-- As a top-level `project_basis` object in the script's JSON input, or as a file: `--project-basis project-basis.json`.
-- Both present with different content: exit 2, `project_basis conflicts with --project-basis file`.
+- As a top-level `project_basis` object in the script's JSON input, or as a file: `project-basis project-basis.json` option.
+- Both present with different content: exit 2, `project_basis conflicts with project-basis file`.
 - Every key is optional except `schema`. An unknown key, a bad enum word or a wrong type: exit 2 with the path, e.g. `project_basis.states[0].role: 'normal' is not one of operating, design, ...`.
 
 ## Schema
@@ -18,7 +18,7 @@ One record, schema `pipingtoolset.project-basis/1`, carries the project facts ev
 | `service` | `fluid_category` (Normal, Category D, Category M, High Pressure), `fluid`, `corroded` (true/false), `cyclic` (true/false) |
 | `owner_practice` | list of `{document (required), edition, items[]}`; an item is a string or `{name, value, unit, note}` |
 | `materials` | list of `{id, spec, grade, form, use, notes}`; form: seamless, welded, ERW, EFW, SAW, forged, cast, plate, bar, other; use: pipe, fitting, flange, bolt, gasket, vessel, nozzle, support, other |
-| `states` | list of `{key (required, unique), name, role, T_F, P_psig, cycles, slot {T, P, D}}`; role: operating, design, upset, startup, shutdown, steamout, installed, hydrotest, pneumatic, other; slot words are T1, P1, D1 style |
+| `states` | list of `{key (required, unique), name, role, T_F, P_psig, cycles, slot {T, P, D}}`; role: operating, design, upset, startup, shutdown, steamout, as-built, hydrotest, pneumatic, other; slot words are T1, P1, D1 style |
 | `installation_T_F` | number |
 | `units` | `system` (USC or SI), `force`, `moment`, `length`, `temperature`, `pressure`, `stress`; a unit left out takes the system default (USC: lbf, ft-lbf, in, F, psig, psi; SI: N, N-m, mm, C, kPa, MPa) |
 | `load_case_ids` | `software` (CAESAR II or AutoPIPE), `version`, `cases {SUS, OPE, EXP, OCC, HYD, HGR}`, each an id or a list of ids |
@@ -44,7 +44,7 @@ Interview rule: when a record exists (written by an earlier skill in the session
 | Skill | Takes from the record |
 |---|---|
 | load-case-builder | `code`, `edition` from code; `thermal_states` from states (key, name, role, cycles, slot T/P/D); `primary_state` from the first operating state, else the first declared state; software hint from load_case_ids.software; owner friction practice as a note; assumptions into the ASSUMED block |
-| pipe-stress-check | `basis` resolution from code and edition; states for fatigue cycles and installation temperature; owner practice notes |
+| pipe-stress-check | `basis` resolution from code and edition; states for fatigue cycles and erection temperature; owner practice notes |
 | pipe-support | units (USC gives lb-ft); `vertical_axis` from equipment_axes.global_vertical; `pipe_axis`; project, calcBy, date from project; design.material Fy and Fu from materials[use=support] only when given; loads.map from load_case_ids.cases; assumed from assumptions |
 | stress-import | `axes` from global_vertical (Y gives Y-up, Z gives Z-up); units check (MM only); assumed from assumptions; pipeline and project names |
 | nozzle-load | `units` from units.system; `designTempF` from the design state; equipment axes map carried to the sheet; ownerFactor basis from owner_practice |
@@ -53,7 +53,7 @@ Interview rule: when a record exists (written by an earlier skill in the session
 ## Hand-off between skills
 
 1. The first skill run in a session writes the agreed record to `project-basis.json` in the user's working folder (validated by the script on its first use).
-2. Every later skill runs with `--project-basis project-basis.json` and adds only its own inputs.
+2. Every later skill runs with `project-basis project-basis.json` option and adds only its own inputs.
 3. When the user changes a fact, edit the record, not one skill's input, and rerun the skills that used it (`fields_used` names them).
 
 ## Result status words

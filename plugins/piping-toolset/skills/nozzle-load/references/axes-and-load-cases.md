@@ -20,9 +20,9 @@ Write the mapping as a short table (equipment axis, global direction, sign) and 
 
 | Equipment | Resolution point | Source |
 |---|---|---|
-| Centrifugal pump | Intersection of the shaft centreline and the casing transverse centreline (pump centre C) | API 610 Annex F; PIP RECE002 4.1.2.3 |
-| Compressor | Fixed end; if none, the largest nozzle | PIP RECE002 4.1.2.2; API 617 E.5 for the combined resultant |
-| Steam turbine | Exhaust flange (exhaust connection centreline) | PIP RECE002 4.1.2.1; API 611 I.5, API 612 D.5 |
+| Centrifugal pump | Intersection of the shaft centreline and the casing transverse centreline (pump centre C) | API 610 Annex F; Process Industry Practices RECE002 4.1.2.3 |
+| Compressor | Fixed end; if none, the largest nozzle | Process Industry Practices RECE002 4.1.2.2; API 617 E.5 for the combined resultant |
+| Steam turbine | Exhaust flange (exhaust connection centreline) | Process Industry Practices RECE002 4.1.2.1; API 611 I.5, API 612 D.5 |
 | Exchanger, heater, vessel, tank | The nozzle itself: the allowables are per nozzle (a sum for API 661 headers, in one common system) | API 660, 661, 560 |
 
 Moments transfer as `M' = M + r x F`. For pump Annex F the tool does the transfer (Eq. F.5.1.1 to F.5.1.3) from the nozzle coordinates relative to C, with 12 converting inches to feet in USC and 1000 converting mm to m in SI. For all other uses, resolve the loads yourself first and state the point in the calc sheet; the sum module and the SM-23 module take what they are given.
@@ -33,7 +33,7 @@ The table says what to compare in each condition; confirm the datasheet where it
 
 | Family | Case compared with the allowable | Notes |
 |---|---|---|
-| Pump, API 610 | Total operating loads, each operating state (the hot case with thermal), and the cold or installed state for alignment | Table 5 and Annex F values are for the loads imposed by the connected piping; hydrotest through the pump is not compared unless the vendor requires it |
+| Pump, API 610 | Total operating loads, each operating state (the hot case with thermal), and the cold or as-built state for alignment | Table 5 and Annex F values are for the loads imposed by the connected piping; hydrotest through the pump is not compared unless the vendor requires it |
 | Compressor and turbine | Total operating loads for each state; **thermal included**; cold case for alignment | The vendor sheet may restrict start-up, upset or trip conditions; record what the vendor says |
 | Exchanger, heater | Total loads in the **corroded condition** | API 660 7.6.9, API 661 7.1.10.1, API 560 9.2 say corroded condition; heaters also have movement limits |
 | Air-cooled header | Header sum in the same case as the individual nozzles, all nozzles of the header | API 661 7.1.10.2 and 7.1.10.3 |
@@ -47,8 +47,8 @@ Rules that apply to every family:
 - **Occasional loads** (wind, seismic, relief valve thrust, slug): none of these methods gives an occasional increase; the vendor or owner states whether an event may exceed the table, and the answer goes in the calc sheet. Do not apply a 1.33 type factor on the engineer's authority.
 - **Corroded condition** where the standard says so. The loads come from the corroded model; a new-condition run is not the required basis.
 - **Friction.** State whether the loads include support friction. Compare both the friction and the no-friction runs when the case set provides both; the governing one is stated.
-- **Cold spring** is not permitted where PIP RECE002 is invoked (4.3.1.9); it never reduces the nozzle load credited in the calc.
-- **Installed conditions.** Loads when the pipe is connected at the nozzle in the cold state matter for alignment; state them if the vendor requires them.
+- **Cold spring** is not permitted where Process Industry Practices RECE002 is invoked (4.3.1.9); it never reduces the nozzle load credited in the calc.
+- **As-built conditions.** Loads when the pipe is connected at the nozzle in the cold state matter for alignment; state them if the vendor requires them.
 
 ## 4. What to write in the calc sheet
 

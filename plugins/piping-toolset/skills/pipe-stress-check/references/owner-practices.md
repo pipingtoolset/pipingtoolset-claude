@@ -1,14 +1,14 @@
-# Owner practices on top of the code: PIP PNC00004, PNC00001 and RECE002
+# Owner practices on top of the code: Process Industry Practices PNC00004, PNC00001 and RECE002
 
 An owner practice sits **on top of** the code and applies only if the project invokes it. Ask;
-do not assume. Cite as `PIP <number>, <Month YYYY> (<revision type>), section <n>`, state the
+do not assume. Cite as the script, state the
 code edition the project adopted beside it, and open the practice before a clause goes into a
 sealed calc: the section numbers below are pointers paraphrased from the user's copies and are
 confirmed on the printed page. Practice types C, S, T, F and I bind when the contract invokes
-them; type E guides are advisory unless the text says *shall*. PIP tables and figures are
+them; type E guides are advisory unless the text says *shall*. Process Industry Practices tables and figures are
 copyrighted like ASME tables: the user reads them; nothing from them is reproduced here.
 
-## 1. PIP PNC00004, piping stress design criteria (B31.3)
+## 1. Process Industry Practices PNC00004, piping stress design criteria (B31.3)
 
 - **Which lines get formal analysis** (3.4.1, 3.4.2, 3.4.3): a stress-critical list (load- and
   stress-sensitive equipment, fired-heater and steam-generator piping, compressor and turbine
@@ -33,13 +33,13 @@ copyrighted like ASME tables: the user reads them; nothing from them is reproduc
   the span screen unless the owner agrees a deviation in writing.
 - **Cold spring:** prohibited on rotating-equipment piping without owner approval, and never
   credited in S_E (3.2.14.3, 3.2.14.4).
-- **Nozzle loads** (3.3): rotating equipment per PIP RECE002; reciprocating compressors per API
+- **Nozzle loads** (3.3): rotating equipment per Process Industry Practices RECE002; reciprocating compressors per API
   618; air coolers per API 661; vessels by WRC 107/297 within their limits, no curve
   extrapolation, otherwise FEA. The `nozzle-load` skill carries the checks.
 - **Software code year** must match the contract edition and be stated (3.1.4); calc number and
   archiving per 3.5.
 
-## 2. PIP PNC00001, pipe support criteria (B31.3, to 427 C / 800 F)
+## 2. Process Industry Practices PNC00001, pipe support criteria (B31.3, to 427 C / 800 F)
 
 Governs support selection and attachments, which feed the model's restraint assumptions:
 
@@ -61,10 +61,10 @@ Governs support selection and attachments, which feed the model's restraint assu
   subject to thermal bowing. The rod limit here differs from PNC00004's rotation limit: where
   both are invoked, design to the stricter and say why.
 - **Springs** (4.3.6): individually sized with all design data submitted; variable springs only
-  where installed-to-operating variation is within the 25 % limit; constant supports where
+  where as-built-to-operating variation is within the 25 % limit; constant supports where
   variation is limited to 6 %, for large movement, or to cut nozzle loads.
 
-## 3. PIP RECE002, piping loads on rotating machinery nozzles
+## 3. Process Industry Practices RECE002, piping loads on rotating machinery nozzles
 
 - **When a calculation is mandatory** (4.1.1.3): NPS 3 and larger; above 300 F (150 C); at or
   below -150 F (-100 C); vital or sensitive machinery; a history of nozzle-load problems.
@@ -90,9 +90,9 @@ Governs support selection and attachments, which feed the model's restraint assu
 
 ## 4. Other practices that touch a stress calc
 
-| PIP | Use |
+| Process Industry Practices | Use |
 |---|---|
-| PNSC0011 installation of B31.3 piping | what the field may build against what the model assumed: alignment, cold-spring gap verification, nozzle fit-up, spring travel stops |
+| PNSC0011 erection of B31.3 piping | what the field may build against what the model assumed: alignment, cold-spring gap verification, nozzle fit-up, spring travel stops |
 | PNSC0021 leak testing | the hydrotest case: temporary supports, travel stops, equipment excluded, static head |
 | PNF0200 vents, drains and instrument connections | small-branch geometry for the B31J SIF entry at vents, drains and taps |
 | PNFJ8000 jacketed piping | analysis over all core and jacket temperature combinations; spacers are intermediate restraints |
@@ -101,7 +101,7 @@ Governs support selection and attachments, which feed the model's restraint assu
 | INEG1000 / INSH1000 / INSC1000 insulation | insulation weight and wind OD; support spacing near flanges and elbows; cold vertical supports need approval |
 | PLC00004 / PLC00005 | B31.4 / B31.8 facility segments only: do not import their SIF corrections or settlement treatment into B31.1 / B31.3 |
 
-## 5. PIP-invoked projects: checks before issue
+## 5. Process Industry Practices-invoked projects: checks before issue
 
 - No PNC00004 3.4.1 screening statement for the line.
 - Friction not run both ways; sag limit not stated; rod-hanger rotation or swing unchecked.

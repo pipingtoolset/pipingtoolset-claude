@@ -10,7 +10,7 @@ Each is a five-second check that prevents a re-issue.
 2. A load case missing, or silently dropped with no reason.
 3. Allowable taken at the wrong temperature, or with no table line cited.
 4. Sustained check using expansion SIFs, or a section basis that does not match the code (B31.3: Z less all allowances; B31.1: nominal Z).
-5. Expansion range that does not bracket installed-to-operating, or ignores a below-ambient state.
+5. Expansion range that does not bracket as-built-to-operating, or ignores a below-ambient state.
 6. SIFs transposed in-plane/out-of-plane at a tee, or a tee leg sharing another leg's SIF.
 7. Wrong SIF document for the edition (Appendix D under an edition that deleted it).
 8. f = 1.0 assumed with no cycle count; f = 1.2 applied under B31.1; f cap given with no reason under B31.3.

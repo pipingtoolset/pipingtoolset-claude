@@ -16,9 +16,9 @@ compatibility: Method and review guidance only; this edition has no scripts
 > 3. The builders and converters named below (PCF, neutral file, load case tables) are not in this
 >    edition. Give the method and the checks; write such a file only as plain text the user can
 >    review line by line, and say it has not been through the validator.
-> 4. Tell the user once that the fixture-verified engine is in the full plugin on GitHub
->    (pipingtoolset/pipingtoolset-claude) and in the calculators at pipingtoolset.com. Those scripts
->    are not available from this edition.
+> 4. Tell the user once that the fixture-verified engine is in the full Piping Toolset plugin on
+>    GitHub and in the calculators on the Piping Toolset website. Those scripts are not available
+>    from this edition.
 
 
 # Stress import: piping source to an analysis-ready model
@@ -37,16 +37,16 @@ never by hand.
 
 | Source the user has | Route | Read |
 |---|---|---|
-| PDF stress isometrics | **A**: transcribe to a walk spec, `build_pcf.py` builds it in exact fractions, `validate_pcf.py` proves it | [reading-isos.md](references/reading-isos.md), [spec-format.md](references/spec-format.md) |
-| Revit / Fabrication PCF exports | **B**: de-duplicate, re-vocabulary, heal joints, add supports by rule and from BIM (`pcf2caesar.py` or `pcf_prep.py`) | [revit-pcf.md](references/revit-pcf.md) |
-| Navisworks NWC (hangers, trapezes, stands) | **C**: `nwc_supports.py` mines them; the builder snaps them to the centreline | [bim-models.md](references/bim-models.md) |
+| PDF stress isometrics | **A**: transcribe to a walk spec, the build_pcf script builds it in exact fractions, the validate_pcf script proves it | [reading-isos.md](references/reading-isos.md), [spec-format.md](references/spec-format.md) |
+| Revit / Fabrication PCF exports | **B**: de-duplicate, re-vocabulary, heal joints, add supports by rule and from BIM (the pcf2caesar script or the pcf_prep script) | [revit-pcf.md](references/revit-pcf.md) |
+| Navisworks NWC (hangers, trapezes, stands) | **C**: the nwc_supports script mines them; the builder snaps them to the centreline | [bim-models.md](references/bim-models.md) |
 | IFC fabrication model, no PCF of the governing model | **D**: recover ports from the meshes, rebuild fitting by fitting (method only; the detector is not shipped) | [bim-models.md](references/bim-models.md) |
 | A job that imported badly (.CII, NTXT, OUT, NTL, .wrn) | **E**: audit and repair the neutral file or the NTL | [caesar-apcf.md](references/caesar-apcf.md), [autopipe-translator.md](references/autopipe-translator.md) |
 
 | Target | Vocabulary and post-import | Read |
 |---|---|---|
-| CAESAR II (APCF) | `PCF_RES_MAP` / `PCF_SIF_MAP`, neutral-file repair with `fix_cii.py` | [caesar-apcf.md](references/caesar-apcf.md), [caesar-import.md](references/caesar-import.md) |
-| AutoPIPE (Bentley PCF Translator) | translator settings, `ap_bendcheck.py` before, `fix_closures.py` after | [autopipe-translator.md](references/autopipe-translator.md) |
+| CAESAR II (APCF) | `PCF_RES_MAP` / `PCF_SIF_MAP`, neutral-file repair with the fix_cii script | [caesar-apcf.md](references/caesar-apcf.md), [caesar-import.md](references/caesar-import.md) |
+| AutoPIPE (Bentley PCF Translator) | translator settings, the ap_bendcheck script before, the fix_closures script after | [autopipe-translator.md](references/autopipe-translator.md) |
 
 Before building anything, settle **which model is the basis**: on one job the engineer's
 Revit PCFs differed from the contractor's fabrication model by over 12 in on most spools, and
@@ -59,7 +59,7 @@ change the build, in one round where possible:
 
 - **Code and edition.** Hydronic building services are often B31.9 by specification; the
   analyst usually chooses B31.3 or B31.1. The edition is an input, never a default.
-- **Design P and T per line** (the schedules); installation temperature; fluid and density.
+- **Design P and T per line** (the schedules); erection temperature; fluid and density.
 - **Vertical axis and units.** PCF is Z-up by convention; Y-up Isogen output is why third-party
   PCFs come in lying on their side. Route A writes mm (bore NPS x 25.4), routes B to D inches.
   Say the convention back to the user.
@@ -71,7 +71,7 @@ change the build, in one round where possible:
 - **The SKEYs the site emits.** Harvest them from one of the user's own Isogen or Revit PCFs.
 - **Project basis record.** If a `pipingtoolset.project-basis/1` record exists (an earlier
   skill run this session, or a file the user names), reuse it: ask only for what is missing,
-  never relabel a field, and pass it as `--project-basis <file>`
+  never relabel a field, and pass it as `project-basis` option
   ([format](references/project-basis.md)). Its ASSUMED items head the report.
 
 Record every answer. Everything not answered is ASSUMED in the handover, never silently filled.
@@ -86,17 +86,17 @@ write every job file and output to the working directory so the user can open th
 
 | Script | Role |
 |---|---|
-| `scripts/build_pcf.py` | Route A: JSON walk spec to PCF plus build report (closure checks, BOM reconciliation, ASSUMED list) |
-| `scripts/validate_pcf.py` | Checks any PCF, including third-party exports: connectivity, zero-length elements, off-line supports, unsafe records, bore jumps, CRLF |
-| `scripts/pcf_lib.py` | Exact-fraction geometry and emitters behind the builder |
-| `scripts/pcf2caesar.py` | Route B to CAESAR II: Revit PCFs to one PCF per line plus a combined file, supports by rule and from BIM, walk order |
-| `scripts/pcf_prep.py` | Route B to AutoPIPE: one translator-ready PCF per model, fused welds, healed joints, flanges, weights, attributes 1 to 9, supports |
-| `scripts/nwc_supports.py` | Route C: supports and in-line items out of a Navisworks NWC, no Navisworks needed |
-| `scripts/pcf_check.py` | Pre-import checks on any PCF: pieces and their anchors, free ends, zero-length and sliver parts, supports off node, bend legs, bore jumps, spans over the table |
-| `scripts/plot_pcf.py` | Plan and two elevations as SVG with supports coloured by type; look at it |
-| `scripts/ap_bendcheck.py` (+ `ap_pcf.py`) | Predicts AutoPIPE E726-15 and W726-8 on a PCF or NTL before the translator runs |
-| `scripts/ntl_closures.py`, `scripts/fix_closures.py` | Lists loop closures in a translated NTL; moves them off flange and valve points (the E751-1 crash) |
-| `scripts/cii.py`, `scripts/fix_cii.py`, `scripts/verify_cii.py` | Route E: node bands per line, per-line T/P, fluid density and anchor codes in the CAESAR II neutral file, with an independent proof |
+| the build_pcf script | Route A: JSON walk spec to PCF plus build report (closure checks, BOM reconciliation, ASSUMED list) |
+| the validate_pcf script | Checks any PCF, including third-party exports: connectivity, zero-length elements, off-line supports, unsafe records, bore jumps, CRLF |
+| the pcf_lib script | Exact-fraction geometry and emitters behind the builder |
+| the pcf2caesar script | Route B to CAESAR II: Revit PCFs to one PCF per line plus a combined file, supports by rule and from BIM, walk order |
+| the pcf_prep script | Route B to AutoPIPE: one translator-ready PCF per model, fused welds, healed joints, flanges, weights, attributes 1 to 9, supports |
+| the nwc_supports script | Route C: supports and in-line items out of a Navisworks NWC, no Navisworks needed |
+| the pcf_check script | Pre-import checks on any PCF: pieces and their anchors, free ends, zero-length and sliver parts, supports off node, bend legs, bore jumps, spans over the table |
+| the plot_pcf script | Plan and two elevations as SVG with supports coloured by type; look at it |
+| the ap_bendcheck script (+ the ap_pcf script) | Predicts AutoPIPE E726-15 and W726-8 on a PCF or NTL before the translator runs |
+| the ntl_closures script, the fix_closures script | Lists loop closures in a translated NTL; moves them off flange and valve points (the E751-1 crash) |
+| the cii script, the fix_cii script, the verify_cii script | Route E: node bands per line, per-line T/P, fluid density and anchor codes in the CAESAR II neutral file, with an independent proof |
 | `scripts/examples/` | `demo-line.json` and `minimal-proven.json` (route A), `revit-to-caesar.job.json`, `revit-to-autopipe.job.json`, `nwc-families.example.json`, `lines.example.json` (route E) |
 
 **Route A.** Read the drawing in this order: title block and notes, continuation references,
@@ -104,9 +104,9 @@ dimension chains, bill of materials, supports; use the text layer and image zoom
 a dimension whose arrows you have not seen is one you have not read. Transcribe to a walk spec
 with dimensions exactly as printed (`"13.7/8"`, never a decimal); every stated coordinate is a
 `check`, every unreadable item goes in `assumed`. Then
-`python scripts/build_pcf.py spec.json -o line.pcf --report line-report.txt` (exit 0 clean,
+the script (exit 0 clean,
 2 a closure or BOM check failed, 1 the spec is defective) and
-`python scripts/validate_pcf.py line.pcf --skeys <site list>`. The builder carries dimensions
+the script. The builder carries dimensions
 as `Fraction`, runs one cursor so adjacent components share a coordinate, computes bend
 tangents from corners, interpolates sloped runs on elevation profiles and refuses off-line
 points and zero-length elements. Never edit coordinates by hand: fix the spec and rebuild.
@@ -124,7 +124,7 @@ virtual anchor.
 
 ## 4. Check before anyone imports
 
-Run `scripts/pcf_check.py file.pcf --span-table "<NPS:ft,...>" --vert-max-ft <ft>` on every
+Run the pcf_check script on every
 PCF. A hard failure (an unanchored piece, a zero-length element, a support off node) means the
 file is not delivered. Spans are measured along the shortest path through tees, the way a
 reviewer walks them; a degree-2 walk misses the crossover spans. Without a span table from the
@@ -137,10 +137,10 @@ geometry move with its exceptions, CRLF. Its report is a deliverable. It names r
 fails on model-only tee points, Revit 1/16 in elbow leg differences, intentional temperature
 zones and coordination gaps in the source.
 
-`scripts/plot_pcf.py file.pcf file.svg "<model>" --floors <ft,...>` draws the model. A floor
+the plot_pcf script draws the model. A floor
 stand floating 8 ft above its slab is obvious in the picture and invisible in the counts.
 
-For AutoPIPE, run `ap_bendcheck.py` on the PCF: target networks as expected, near-miss pairs 0,
+For AutoPIPE, run the ap_bendcheck script on the PCF: target networks as expected, near-miss pairs 0,
 E726-15 0, W726-8 0.
 
 ## 5. The import (the user runs the program; the skill supplies the recipe)
@@ -152,7 +152,7 @@ Deliver file locations and stop. Do not drive the analysis program unless asked.
   Ask for the NTXT and OUT back.
 - **AutoPIPE:** [autopipe-translator.md](references/autopipe-translator.md) gives the settings
   (tolerance 0.01 in, no auto-anchors, no rigid flanges, attribute mapping 1 to 9). Before the
-  NTL is opened, run `ntl_closures.py` then `fix_closures.py`, and scan the cards. When it
+  NTL is opened, run the ntl_closures script then the fix_closures script, and scan the cards. When it
   crashes, ask for the MSG and CHK or a screen recording and read the on-screen error before
   bisecting.
 
@@ -161,17 +161,14 @@ Deliver file locations and stop. Do not drive the analysis program unless asked.
 APCF numbers every file from 10 and cannot carry per-line T/P from a combined PCF, so the
 imported model always needs one pass:
 
-```
-python scripts/fix_cii.py COMBINED.CII fixed.CII node_map.csv lines.json
-python scripts/verify_cii.py COMBINED.CII fixed.CII node_map.csv lines.json   # must print PASS
-```
+_This edition leaves out a command or program listing of the full plugin; see the edition notice._
 
 `lines.json` names each line's PCF, start node, band end and T1, plus the increment, P1,
-insulation and the fluid **density** (water 0.03611 lb/in^3; the neutral file holds a density,
+insulation and the fluid **density** (water 0.03611 lb/in³; the neutral file holds a density,
 not a specific gravity, and 1.0 there is 27.7 x water). Elements are assigned to lines by
 matching both end nodes to the line's PCF points, then renumbered in element order so numbers
 rise along each run. Anchors imported as code 6 (from `+ANC`) become code 1. Bends, restraints,
-SIFs, rigids, reducers and COORDS follow the renumbering; `verify_cii.py` proves geometry,
+SIFs, rigids, reducers and COORDS follow the renumbering; the verify_cii script proves geometry,
 pointers, tags and the unchanged sections byte for byte and exits 1 otherwise. Keep every band
 below 9999 so the model can still be translated to AutoPIPE.
 
@@ -218,7 +215,7 @@ the spec. The scripts themselves make no network calls.
 
 ## Lessons that were paid for
 
-- `SPECIFIC-GRAVITY 1.0` in a PCF became 1.0 lb/in^3 in CAESAR II. Read the CoG report first.
+- `SPECIFIC-GRAVITY 1.0` in a PCF became 1.0 lb/in³ in CAESAR II. Read the CoG report first.
 - `+ANC` in the restraint map is not an anchor. Check restraint types in the NTXT.
 - Job names with periods hang the conversion. Work locally, not on a synced cloud folder.
 - Grooved bridging without excluding housings collapses every coupling to zero length.

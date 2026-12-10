@@ -16,9 +16,9 @@ compatibility: Method and review guidance only; this edition has no scripts
 > 3. The builders and converters named below (PCF, neutral file, load case tables) are not in this
 >    edition. Give the method and the checks; write such a file only as plain text the user can
 >    review line by line, and say it has not been through the validator.
-> 4. Tell the user once that the fixture-verified engine is in the full plugin on GitHub
->    (pipingtoolset/pipingtoolset-claude) and in the calculators at pipingtoolset.com. Those scripts
->    are not available from this edition.
+> 4. Tell the user once that the fixture-verified engine is in the full Piping Toolset plugin on
+>    GitHub and in the calculators on the Piping Toolset website. Those scripts are not available
+>    from this edition.
 
 
 # Pipe Support - structural check, review and optimisation
@@ -38,15 +38,15 @@ breakout check). This skill closes all three:
    Guide 1 plates, ACI CODE-318-25 Chapter 17 anchors (ACI 318-19 selectable with
    `baseplate.aciEdition`), AWS D1.1 detailing items.
 
-The engine is the pipingtoolset.com **PiperSTR** engine, ported to standard-library Python and
+The engine is the Piping Toolset **PiperSTR** engine, ported to standard-library Python and
 locked to it by parity tests. That includes a value-for-value reproduction of a published
-PiperSTR Design Summary Report (`tests/test_pipe_support_ps101.py`). **The assistant never computes a
+PiperSTR Design Summary Report (the test_pipe_support_ps101 script). **The assistant never computes a
 capacity, ratio or alternative itself.** Every number in a response comes from a
-`support_calc.py` run.
+the support_calc script run.
 
 | File | Role |
 |---|---|
-| `scripts/support_calc.py` | One spec in → envelope, review findings, optimizer, Markdown report, JSON |
+| the support_calc script | One spec in → envelope, review findings, optimizer, Markdown report, JSON |
 | `scripts/pipe_support/` | Engine: `aisc` (D/E/F/G/H), `weld`, `bolts` (J3/J4), `detailing` (J2 + D1.1 items), `baseplate` (DG1 + ACI 17), `pier`, `assembly` (cascade), `loads` (ASCE 7-22), `optimizer`, `review`, `report` |
 | `scripts/pipe_support/data/aisc_shapes.json` | Index of the 1,506 AISC shapes (AISC Shapes Database v16 + computed L/HSS/Pipe), with attribution; the rows are in four family-group parts under `data/aisc_shapes/` |
 | `scripts/examples/ps-201-caesar.json` | CAESAR II-mode example (SUS/OPE/WIN/EQ, optimizer on). It enters no Anchor Category, so on the ACI CODE-318-25 default the anchorage takes Category 3 and FAILS (exit 2) with a major review finding; with the ESR Category entered (Category 1: 0.742) it reads NOT ISSUABLE and exits 3: the CSA preset plate does not take the preset anchor pattern, no tau_uncr is entered, and the OPE case carries a pipe-axis load (verdict holds, `references/code-basis.md` item 17); its preset anchor values and one ASSUMED item also wait to be confirmed. The optimizer ranks nothing while those holds stand |
@@ -59,7 +59,7 @@ capacity, ratio or alternative itself.** Every number in a response comes from a
 
 1. **Basis interview.** Ask for anything missing. Never default silently. If a project basis
    record exists (an earlier skill's `project-basis.json`, or a file the user names), pass it
-   with `--project-basis`, ask only for what it lacks and never relabel a field
+   with `project-basis` option, ask only for what it lacks and never relabel a field
    ([record and fill map](references/project-basis.md)).
    - **Configuration**: t-post, multi-tier, cantilever off existing steel, goalpost or trapeze.
      The two CSA presets (`csa-type-1`, `csa-type-2`) are good starting points.
@@ -70,7 +70,7 @@ capacity, ratio or alternative itself.** Every number in a response comes from a
      vertical axis. Ask for **SDS** if there is a seismic case (Ev = 0.2 SDS D).
    - **Method**: LRFD or ASD. **Materials**: Fy/Fu, FEXX. **Base**: plate, anchor type and
      size, embedment, f'c, pier size, and the **ACI edition** (ACI CODE-318-25 by default,
-     `aciEdition: "318-19"` for a legacy project). Post-installed anchors need the product's
+     `aciEdition: "318-19"` for a legacy project). Hardened-concrete anchors need the product's
      **ESR values**: bond stress tau_cr (and tau_uncr for the group bond equation), kc and the
      ACI 355.2 / 355.4 **Anchor Category**. With no Category the engine takes Category 3, the
      lowest psi_a (Table 17.5.4.1), and the review raises a finding; ask for it. Ask whether
@@ -85,8 +85,8 @@ capacity, ratio or alternative itself.** Every number in a response comes from a
    for both methods. LRFD may not go lower (2.3.4); ASD may be reduced to 0.75 (2.4.4) if the
    engineer accepts it. Every combination also runs without T.
 3. **Write the spec** (`references/spec-format.md`) to `spec.json` in the working directory and run:
-   `python scripts/support_calc.py spec.json --report calc.md --json result.json`.
-   Script paths below are relative to this skill's directory. Call them by their full path from wherever the session is working; do not change into the skill folder (in Cowork it is a read-only mount and the working directory is the outputs folder). Write `job.json` and every output file to the working directory, never into the skill folder, so the user can open and download them.
+   the script.
+   Script paths below are relative to this skill's directory. Call them by their full path from wherever the session is working; do not change into the skill folder (in Cowork it is a read-only mount and the working directory is the outputs folder). Write `job.json` and every output file to the working directory, never into the skill folder, so the user can open them.
    - **Exit 0:** every combination passes, there is no critical review finding and the
      result status is not manual check required, assumed or pointer only.
    - **Exit 3:** not issuable although no limit state fails: a critical finding (pipe

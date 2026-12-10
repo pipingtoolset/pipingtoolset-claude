@@ -1,4 +1,4 @@
-# Spec format (`support_calc.py`)
+# Spec format (the support_calc script)
 
 Units: in, kip, ksi (f'c in psi; soil in ksf). Load blocks in CAESAR II mode may use
 `"units": "lb-ft"` (CAESAR II English: lb and ft-lb, the default) or `"kip-in"`.
@@ -11,12 +11,12 @@ Units: in, kip, ksi (f'c in psi; soil in ksf). Load blocks in CAESAR II mode may
 | `preset` | `"csa-type-1"` (t-post) or `"csa-type-2"` (two-tier). `design` keys override the preset; nested dicts (`baseplate`, `pier`) merge |
 | `pipes` | CAESAR II mode: `[{tag, arm (0-based), offset (in from column CL), loads}]`. Omit it for factored mode |
 | `T_factor` | Load factor on T. Default 1.0. LRFD must be ≥ 1.0 (2.3.4); ASD must be ≥ 0.75 (2.4.4) |
-| `fabrication` | `{"armToColumn": "shop-weld" (default) \| "field-weld" \| "bolted"}`. Drives the field-work score. Any other value is a spec error |
+| `fabrication` | `{"armToColumn": "shop-weld" (default) or "field-weld" or "bolted"}`. Drives the field-work score. Any other value is a spec error |
 | `optimize` | `{objectives: {weight, field, standard}, families: {arm: [...], column: [...]}, maxRatio, top, includeDesigns}` (all optional, defaults: weights 1, families W/HSS-SQ/PIPE/L/C for arms and W/HSS-SQ/PIPE for columns, maxRatio 1.0, top 5); `true` for defaults; `false` to skip. Works in both load modes |
 | `assumed` | Strings copied into the report's assumptions |
 | `code_values` | Optional. Values read from a code table, a report or an ESR, with their citation, for `design.material.Fy` and the other slots listed under [`code_values`](#code_values) below |
 | `tag`, `project`, `calcBy`, `date` | Title block |
-| `project_basis` | Optional. The shared project basis record (schema `pipingtoolset.project-basis/1`, [project-basis.md](project-basis.md)), here or as a file with `--project-basis basis.json`; both with different content exit 2. See [`project_basis`](#project_basis) below |
+| `project_basis` | Optional. The shared project basis record (schema `pipingtoolset.project-basis/1`, [project-basis.md](project-basis.md)), here or as a file with `project-basis basis.json` option; both with different content exit 2. See [`project_basis`](#project_basis) below |
 
 ## `pipes[].loads` (CAESAR II restraint loads at the support node)
 
@@ -43,11 +43,11 @@ are counted twice.
 | `type` | `t-post`, `multi-tier`, `cantilever`, `goalpost`, `trapeze` |
 | `columnShape`, `columnHeight`, `columnK` | AISC label; height from top of base plate (in); K (default 2.1, fixed-free) |
 | `columnSpacing` | Goalpost / trapeze: column centreline spacing (in). When given, each arm is also checked as a **header** spanning it (simple span, pipes as point loads at their `offset` from column A, Lb = span, K = 1). Without it the header is not checked and the engine warns. |
-| `arms` | `[{shape, elevation, projection, pipes, weldSize?, deflectionLimit? (default 240), stemOrientation? ("down" \| "up", WT arms only; default "down" = flange up, pipes on the flange — stem in compression on a cantilever arm, in tension on a header)}]` |
+| `arms` | `[{shape, elevation, projection, pipes, weldSize?, deflectionLimit? (default 240), stemOrientation? ("down" or "up", WT arms only; default "down" = flange up, pipes on the flange — stem in compression on a cantilever arm, in tension on a header)}]` |
 | `material` | `{Fy, Fu, E?}` |
 | `weldSize`, `weldFEXX` | Default fillet (in), electrode (ksi) |
-| `baseplate` | `{plateLength, plateWidth, plateThickness, plateFy, fc, pierLength, pierWidth, anchorType ("cast-in" \| "post-installed-adhesive" \| "post-installed-mechanical"), anchorCount, anchorDiameter, anchorEmbedment, anchorFuta, anchorSpacingLength, anchorSpacingWidth, anchorEdgeDistance, bondStrength (psi, ESR), cracked? (default true — cracked concrete at service load), cac? (in, ESR critical edge distance for ACI 17.6.2.6 psi_cp,N; post-installed anchors in uncracked concrete only; omitted = Table 17.9.5 default 2·hef adhesive / 4·hef mechanical, with a warning), aciEdition? ("318-25" default = ACI CODE-318-25 \| "318-19"; also cited by the pier stage), anchorCategory? (1 \| 2 \| 3, the ACI 355.2 / 355.4 Category from the ESR; post-installed anchors on 318-25; omitted = Category 3, the lowest psi_a, with a REVIEW warning and a review finding), anchorageRedundancy? ("nonredundant" default \| "redundant", Table 21.2.1 concrete-tension phi 0.65 / 0.75; 318-25), supplementaryReinforcement? (default false; the Table 17.5.4.1 column), anchorFya? (ksi; caps futa at min(1.9·fya, 125 ksi), omitted = the 125 ksi cap only, with a warning), groutPad? (default false; Vsa x 0.80), bondStrengthUncracked? (psi, ESR tau_uncr; runs the 17.6.5.1b group bond equation, omitted = single-anchor Nba with a may-be-unconservative warning, and a verdict hold when the anchors carry tension), anchorHoleDiameter? (in; the hole in the plate, used by the layout check; omitted = the anchor diameter), plateEdgeDistanceMin? (in; the minimum hole-centre to plate-edge distance you read from the governing table or project standard; omitted = only the hole breaking the edge is checked), applyCompressionField? (default false; opt-in psi_cm,N, 17.6.2.7, 318-25, never in pryout), ductile?, lambda?, ...}` |
-| `pier` | `{pierLength, pierWidth, pierHeight, fc, restraint ("anchored" \| "gravity"), footingLength, footingWidth, footingThickness, allowableBearing (ksf), frictionCoefficient, ...}` |
+| `baseplate` | `{plateLength, plateWidth, plateThickness, plateFy, fc, pierLength, pierWidth, anchorType ("cast-in" or "hardened-concrete-adhesive" or "hardened-concrete-mechanical"), anchorCount, anchorDiameter, anchorEmbedment, anchorFuta, anchorSpacingLength, anchorSpacingWidth, anchorEdgeDistance, bondStrength (psi, ESR), cracked? (default true — cracked concrete at service load), cac? (in, ESR critical edge distance for ACI 17.6.2.6 psi_cp,N; hardened-concrete anchors in uncracked concrete only; omitted = Table 17.9.5 default 2·hef adhesive / 4·hef mechanical, with a warning), aciEdition? ("318-25" default = ACI CODE-318-25 or "318-19"; also cited by the pier stage), anchorCategory? (1 or 2 or 3, the ACI 355.2 / 355.4 Category from the ESR; hardened-concrete anchors on 318-25; omitted = Category 3, the lowest psi_a, with a REVIEW warning and a review finding), anchorageRedundancy? ("nonredundant" default or "redundant", Table 21.2.1 concrete-tension phi 0.65 / 0.75; 318-25), supplementaryReinforcement? (default false; the Table 17.5.4.1 column), anchorFya? (ksi; caps futa at min(1.9·fya, 125 ksi), omitted = the 125 ksi cap only, with a warning), groutPad? (default false; Vsa x 0.80), bondStrengthUncracked? (psi, ESR tau_uncr; runs the 17.6.5.1b group bond equation, omitted = single-anchor Nba with a may-be-unconservative warning, and a verdict hold when the anchors carry tension), anchorHoleDiameter? (in; the hole in the plate, used by the layout check; omitted = the anchor diameter), plateEdgeDistanceMin? (in; the minimum hole-centre to plate-edge distance you read from the governing table or project standard; omitted = only the hole breaking the edge is checked), applyCompressionField? (default false; opt-in psi_cm,N, 17.6.2.7, 318-25, never in pryout), ductile?, lambda?, ...}` |
+| `pier` | `{pierLength, pierWidth, pierHeight, fc, restraint ("anchored" or "gravity"), footingLength, footingWidth, footingThickness, allowableBearing (ksf), frictionCoefficient, ...}` |
 
 Factored mode: put `{tag, offset, vertical (+ down), transverse, longitudinal}` (kip) on
 `arms[].pipes`. They are used exactly as entered, with no combinations applied.
@@ -61,7 +61,7 @@ value is a spec error (exit 1). LRFD ignores it.
 
 ## Outputs
 
-- `--report` writes Markdown. `--json` writes the full result document: design, envelope
+- `report` option writes Markdown. `json` option writes the full result document: design, envelope
   per stage with the governing combination, findings, compliance matrix, optimizer and
   bolted alternative.
 - `envelope.status` and each `envelope.stages[].status` are `"pass"`, `"fail"` or
@@ -133,7 +133,7 @@ An optional top-level object (the spelling `codeValues` is accepted too; give on
 |---|---|
 | name (the key) | The spec path it fills: `design.material.Fy`, `design.material.Fu`, `design.material.E`, `design.weldFEXX`, `design.baseplate.plateFy`, `design.baseplate.anchorFuta`, `design.baseplate.bondStrength`, `design.baseplate.cac`, `design.baseplate.anchorStressArea`, or `pipes.<n>.loads.SDS` (`n` the 0-based pipe position). Short spellings are accepted for the same slots (`Fy`, `Fu`, `bondStrength`, `cac`, `material.Fy`, `baseplate.bondStrength`); `SDS` or `loads.SDS` fills every pipe at once. Any other name is rejected |
 | `value` | A number (or a string), the number as the lookup returned it or the user read it |
-| `unit` | Required. The unit of `value`. The spec's units are ksi (`Fy`, `Fu`, `E`, `weldFEXX`, `plateFy`, `anchorFuta`), psi (`bondStrength`), in (`cac`), in^2 (`anchorStressArea`) and g for `SDS` (or `null`). The script converts a unit it can convert exactly and rejects any other mismatch |
+| `unit` | Required. The unit of `value`. The spec's units are ksi (`Fy`, `Fu`, `E`, `weldFEXX`, `plateFy`, `anchorFuta`), psi (`bondStrength`), in (`cac`), in² (`anchorStressArea`) and g for `SDS` (or `null`). The script converts a unit it can convert exactly and rejects any other mismatch |
 | `citation` | `standard`, `edition`, `table` and `row` (all non-empty strings), and `column` when there is one, copied from the lookup's `citation` or from the pointer `get_pointer` returned |
 | `source` | `connector` for a returned value, `user` for a value the user read |
 

@@ -1,6 +1,6 @@
 # CAESAR II PCF import: the contract
 
-The PCF import is run by `PCFInterface.exe` / `C2Isogen.exe`, driven by four editable map files
+The PCF import is run by `PCFInterface` / `C2Isogen`, driven by four editable map files
 in the CAESAR II `System` folder (under the program-data directory, `Intergraph CAS\CAESAR II\<version>\System`).
 Read them on the target machine before generating. They are the contract the PCF must satisfy,
 and sites customise them.
@@ -23,7 +23,7 @@ PIPE                          END-POINT x2 (+ ITEM-DESCRIPTION when annotated; n
 BEND                          END-POINT x2, CENTRE-POINT (corner), SKEY BEBW, ANGLE 9000, BEND-RADIUS <mm>
 TEE                           END-POINT x2, CENTRE-POINT, BRANCH1-POINT, SKEY TEBW
 FLANGE / VALVE / REDUCER-CONCENTRIC   END-POINT x2, SKEY
-SUPPORT                       CO-ORDS (on a node), SKEY ANCH|SKID|GUID|SPRG, SUPPORT-DIRECTION
+SUPPORT                       CO-ORDS (on a node), SKEY ANCH / SKID / GUID / SPRG, SUPPORT-DIRECTION
 ```
 
 Main run first, then each branch leg. CRLF line endings.
@@ -35,10 +35,10 @@ coordinates have not been import-tested.
 
 **The first release failed to import** because it wrote `UNITS-BORE INCH` with bores like `6.0000`
 under mm coordinates, free text in `ATTRIBUTE1`, `ELBOW` records without `BEND-RADIUS`, a `TEE`
-without `CENTRE-POINT`, and supports in the middle of pipe elements. `validate_pcf.py` now flags
+without `CENTRE-POINT`, and supports in the middle of pipe elements. the validate_pcf script now flags
 each of these.
 
-Other importer behaviour below was observed on **one CAESAR II v15 installation** (PCF interface
+Other importer behaviour below was observed on **one CAESAR II v15 workstation** (PCF interface
 build 15.0.0.405, default maps). Treat it as a strong starting point, not a guarantee for other
 releases.
 
@@ -64,17 +64,17 @@ Consequences for the spec:
 
 ## Why the builder writes a "safe" record set
 
-On the v15 build above, `PCFINTERFACE.EXE` failed fast (exception `0xc0000409` in
+On the v15 build above, `PCFINTERFACE` failed fast (exception `0xc0000409` in
 `ucrtbase.dll`) on PCFs containing record types outside the set below, six times in a row. The
 import dialog closed silently, the warnings file was empty, and nothing was logged. The only
 trace was an Application event-log crash entry (Event ID 1000, faulting application
-`PCFINTERFACE.EXE`). Check there when an import "finishes" with nothing to show.
+`PCFINTERFACE`). Check there when an import "finishes" with nothing to show.
 
 Other releases may accept more. The safe set is **conservative**, not a statement about every
 version. To test a richer file on your build, use `"full_vocabulary": true`, import it, and check
 the event log.
 
-So by default `build_pcf.py` writes only the **import-proven** records
+So by default the build_pcf script writes only the **import-proven** records
 
 `PIPE, PIPE-FIXED, BEND, TEE, FLANGE, VALVE, VALVE-ANGLE, REDUCER-CONCENTRIC, SUPPORT, GASKET, OLET`
 

@@ -5,7 +5,7 @@ clamps that Revit never puts in a PCF) and, when no PCF of the governing model e
 centreline itself**. The NWC is good for the first; an IFC export of the fabrication model can
 do both. Both give a layout to analyse, never a support design.
 
-## Route C: Navisworks NWC (supports and in-line items), `scripts/nwc_supports.py`
+## Route C: Navisworks NWC (supports and in-line items), the nwc_supports script
 
 An `.nwc` is a chain of zlib-deflated chunks. Inflated, each Revit element carries its property
 strings (family, type, category, system, IFC GUID, workset) in a record that starts with a
@@ -15,11 +15,9 @@ The record layout is undocumented, so the script classifies records by the strin
 each marker, takes the first plausible XYZ triple inside the record (z inside the window you
 give it), and reports what it found so the result can be checked against the PCF.
 
-```
-python scripts/nwc_supports.py MODEL.nwc -o out/L1_supports.csv --items-out out/L1_items.csv --zmin <FF-5> --zmax <deck-2> --families families.json
-```
+_This edition leaves out a command or program listing of the full plugin; see the edition notice._
 
-- `--zmin` / `--zmax` (ft) bound the level; without them a wrong triple from an adjacent level
+- `zmin` option / `zmax` option (ft) bound the level; without them a wrong triple from an adjacent level
   can be taken. `families.json` (`scripts/examples/nwc-families.example.json`) maps family or
   type strings to a support class; the data-hall defaults are a starting point, not a standard.
 - **String pooling.** Some exports store property strings once and reference them, so a naive
@@ -53,7 +51,7 @@ When the contractor's fabrication model is shared only through a viewer (for exa
 its IFC export is the whole model: every spool, fitting, joint, hanger and trapeze with body
 meshes and properties, but **no port data**. The method below recovers ports from the meshes;
 the detector itself is not shipped (it needs a numerical library). Use the method with your own
-tooling and feed the result to `pcf2caesar.py` as a parts list, or rebuild from the drawings.
+tooling and feed the result to the pcf2caesar script as a parts list, or rebuild from the drawings.
 
 - **Frame.** Fit `project_ft = Rz(theta) x (ifc_m / 0.3048) + t` on pipe and long-radius elbow
   ends against the element origin property. Fit it on every job; never assume identity. A good

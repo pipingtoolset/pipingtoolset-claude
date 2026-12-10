@@ -27,11 +27,11 @@ The sign convention and the pump-type centre definitions are in Figures 23 to 27
 
 **Method constants are inputs.** `d`, `L`, `kF`, `kM` and the multiplier of F.1.2 a) are the tool's `resultantDenominator`, `interactionLimit`, `centreForceFactor`, `centreMyFactor` and `componentMultiple`. The user reads each from its equation in the edition of record and enters it in the `annexF` block; the skill and the script carry no default, so a run without them stops. Record the equation number and the edition beside each value in the calc sheet.
 
-**Annex F, vertical in-line pumps (F.2).** Pumps supported only by the attached piping (OH3, OH6) may take component loads above the multiplier of F.1.2 a) times Table 5 if the principal stress at either nozzle is within the principal-stress limit of F.6 (SI) or F.9 (USC). Section properties come from Schedule 40 pipe of the nominal nozzle size, which the user reads from the pipe dimension standard. Principal stress follows Eq. F.6 to F.8 (SI) or F.9 to F.11 (USC): a longitudinal stress from the axial force and the bending resultant, a shear stress from the transverse force and the torsion, and the principal stress from the two. The axial force enters as |Fy| (0.9.3, engine correction of 2026-11-02, audit S5c: a compressive axial force must not offset the bending term) and the torsional moment as |My| in the shear term. The tool takes the limit (`sigmaPLimit`) and the two stress coefficients of F.7 / F.8 (SI) or F.10 / F.11 (USC) (`kSigma`, `kTau`) as inputs, in the `units` system given; the user reads them from the printed equations, which also settles the stress symbols (**image** risk: some were reconstructed from text, so verify on the printed page).
+**Annex F, vertical in-line pumps (F.2).** Pumps supported only by the attached piping (OH3, OH6) may take component loads above the multiplier of F.1.2 a) times Table 5 if the principal stress at either nozzle is within the principal-stress limit of F.6 (SI) or F.9 (USC). Section properties come from Schedule 40 pipe of the nominal nozzle size, which the user reads from the pipe dimension standard. Principal stress follows Eq. F.6 to F.8 (SI) or F.9 to F.11 (USC): a longitudinal stress from the axial force and the bending resultant, a shear stress from the transverse force and the torsion, and the principal stress from the two. The axial force enters as abs(Fy) (0.9.3, engine correction of 2026-11-02, audit S5c: a compressive axial force must not offset the bending term) and the torsional moment as abs(My) in the shear term. The tool takes the limit (`sigmaPLimit`) and the two stress coefficients of F.7 / F.8 (SI) or F.10 / F.11 (USC) (`kSigma`, `kTau`) as inputs, in the `units` system given; the user reads them from the printed equations, which also settles the stress symbols (**image** risk: some were reconstructed from text, so verify on the printed page).
 
 **Conditions.** Table 5 covers steel casings and nozzles within its size range; a non-steel casing or nozzles above NPS 24 need vendor allowables. Annex F use needs the purchaser's approval.
 
-**Resolution point.** The intersection of the shaft centreline and the casing transverse centreline (PIP RECE002 4.1.2.3 agrees), with the individual nozzle limits also satisfied.
+**Resolution point.** The intersection of the shaft centreline and the casing transverse centreline (Process Industry Practices RECE002 4.1.2.3 agrees), with the individual nozzle limits also satisfied.
 
 **Vendor confirms.** Table 5 values for the actual nozzle size, rating and casing material; whether Annex F is accepted and for which pump; the support condition for a vertical in-line pump; the nozzle coordinates relative to C; any lower limit stated on the datasheet.
 
@@ -56,7 +56,7 @@ Forces in lbf, moments in ft-lbf, `De` in inches. `Fr = sqrt(Fx² + Fy² + Fz²)
 
 API 617 Part 2 Annex E was checked on the printed page (9th edition). **Items to verify on the printed page** for the turbine standards: the equivalent-diameter constants in API 611 Annex I and API 612 Annex D, the API 612 coefficient against the one its worked examples use, and the wording of the API 612 `De` definition for sizes up to NPS 8.
 
-**Resolution points** (PIP RECE002 4.1.2): steam turbines at the exhaust flange; compressors at the fixed end, or the largest nozzle if no nozzle is at the fixed end (the fixed end is usually both the suction end and the largest nozzle); pumps as in section 1.
+**Resolution points** (Process Industry Practices RECE002 4.1.2): steam turbines at the exhaust flange; compressors at the fixed end, or the largest nozzle if no nozzle is at the fixed end (the fixed end is usually both the suction end and the largest nozzle); pumps as in section 1.
 
 **Vendor confirms.** The standard and edition the machine was built to, the coefficient and any multiplier on the datasheet, the resolution connection, the vertical-down exhaust allowance, and limits for machines the annex excludes.
 
@@ -124,6 +124,6 @@ This is the default. The method, its limits and the scaling rules are in [pvp201
 
 ---
 
-## 8. Optional owner practice - PIP RECE002
+## 8. Optional owner practice - Process Industry Practices RECE002
 
 Design-stage factors, resolution points, the lower-of rule and the calculation triggers are in [owner-practices.md](owner-practices.md). RECE002 is not a source of allowable values; it limits the loads piping may use at the design stage.

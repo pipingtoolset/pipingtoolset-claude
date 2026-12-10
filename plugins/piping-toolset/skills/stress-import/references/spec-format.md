@@ -1,4 +1,4 @@
-# Walk spec format (`build_pcf.py`)
+# Walk spec format (the build_pcf script)
 
 A spec is a faithful transcription of the isometric. It records a start point and then
 walks the line in drawing order. Every dimension is a **string in iso notation**, exactly as
@@ -21,7 +21,7 @@ printed: `"13.7/8"` (13⅞ in), `"2635'0.7/16"`, `"5'4"`, `"7/16"`. A true decim
 | `profiles` | | Elevation profiles for sloped runs (below) |
 | `assumed` | | Strings: everything not readable on the drawing. Copied into the report |
 | `skeyOverrides` | | Object `{item type: SKEY}` that replaces the default SKEY per component type (see [`skeyOverrides`](#skeyoverrides) below) |
-| `code_values` | | Absent, `null` or `{}` only: this skill has no code-table input, so a block with any entry exits 2 with `input error: code_values.<name> is not an input of build_pcf.py` and no PCF is written. SKEY choices go in `skeyOverrides` |
+| `code_values` | | Absent, `null` or `{}` only: this skill has no code-table input, so a block with any entry exits 2 with `input error: code_values.<name> is not an input of the build_pcf script` and no PCF is written. SKEY choices go in `skeyOverrides` |
 | `bom` | | Counts to reconcile (see *BOM keys* below): `{"ELBOW": 4, "FLANGE": 2, "PIPE-LENGTH:6": "145'0", ...}` |
 | `full_vocabulary` | | `true` writes native `ELBOW`, `FLANGE-BLIND`, `CAP`, `MISC-COMPONENT` and `REDUCER-ECCENTRIC` records instead of the CAESAR II safe set. Use it only for an importer known to accept them |
 
@@ -63,7 +63,7 @@ inserts in front of them.
 
 Every default is a common Isogen SKEY, **not** a confirmed one for any particular site. Override
 with `skey` wherever the user's own Isogen output differs (`reading-isos.md`), and pass the
-site's list to `validate_pcf.py --skeys`.
+site's list to the validate_pcf script.
 
 | Item | Default SKEY | Status |
 |---|---|---|
@@ -123,7 +123,7 @@ The map never changes geometry, and a SKEY is not a code-table value, so no cita
 
 ## Project basis and result status
 
-**`project_basis`** (optional top-level object) or `--project-basis <file>` carries the record described in [project-basis.md](project-basis.md). Both given and different: exit 2, `project_basis conflicts with --project-basis file`. The builder reads three fields and reports the rest:
+**`project_basis`** (optional top-level object) or `project-basis` option carries the record described in [project-basis.md](project-basis.md). Both given and different: exit 2, `project_basis conflicts with project-basis file`. The builder reads three fields and reports the rest:
 
 | Spec input | Taken from | Rule |
 |---|---|---|
@@ -143,8 +143,8 @@ The bundled `scripts/examples/project-basis.example.json` declares a Y-vertical 
 | `ASSUMED inputs`: one row for every ASSUMED item (spec, builder or record), note `confirm before issue: <items>` | `assumed` (0.9.1; `manual check required` before) |
 | a closure check or BOM line that failed | `manual check required` (exit 2) |
 | no closure checks or no BOM in the spec | `not checked` |
-| `validate_pcf.py`, site SKEYs, continuation coordinates, axis declaration | `not checked` (never run by the builder) |
+| the validate_pcf script, site SKEYs, continuation coordinates, axis declaration | `not checked` (never run by the builder) |
 
-`pointer only` is not reachable here: the builder has no code-table input. A clean build with closure checks and BOM counts reads `calculated`, with the never-run rows summarised after the word as `not performed by this module: ...`. The OK, PASS and DELIVERABLE words follow the banner rule: they print only while the word is not `manual check required`, `assumed`, `pointer only`, or `screening` with an unresolved factor, so a failed run prints the status word in capitals where PASS would be, and `NOT DELIVERABLE`. With an ASSUMED item the last line reads `RESULT: ASSUMED - confirm the ASSUMED items, then run validate_pcf.py`. `validate_pcf.py --json` carries the same two fields.
+`pointer only` is not reachable here: the builder has no code-table input. A clean build with closure checks and BOM counts reads `calculated`, with the never-run rows summarised after the word as `not performed by this module: ...`. The OK, PASS and DELIVERABLE words follow the banner rule: they print only while the word is not `manual check required`, `assumed`, `pointer only`, or `screening` with an unresolved factor, so a failed run prints the status word in capitals where PASS would be, and `NOT DELIVERABLE`. With an ASSUMED item the last line reads `RESULT: ASSUMED - confirm the ASSUMED items, then run the validate_pcf script`. the validate_pcf script carries the same two fields.
 
-`validate_pcf.py` now imports `build_pcf.py` and `pcf_lib.py` (same folder), so keep the three scripts together.
+the validate_pcf script now imports the build_pcf script and the pcf_lib script (same folder), so keep the three scripts together.

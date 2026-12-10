@@ -84,13 +84,13 @@ rigids; a self-signed stamp; lines on the line list for the calc but not in the 
 ## 7. Modelling findings from the rejection catalogue
 
 - **Load cases.** Only SUS and EXP run, no OCC at all; hydrotest missing on vapour lines; no
-  installed (cold) case, so liftoff and spring travel are unverified; the operating case run but
+  as-built (cold) case, so liftoff and spring travel are unverified; the operating case run but
   no separate sustained case with springs at hot load, so S_L is contaminated by thermal; relief,
   surge or slug cases missing on relief headers; upset and alternate cases (steam-out,
   regeneration, spare-pump idle, single-train, startup bypass) missing.
 - **Thermal range.** The expansion case run operating-to-operating rather than from the
-  installation temperature to each extreme; a line that goes both above and below ambient
-  analysed for one direction only; installation temperature assumed 70 F on a winter or
+  erection temperature to each extreme; a line that goes both above and below ambient
+  analysed for one direction only; erection temperature assumed 70 F on a winter or
   summer erection with no sensitivity; outdoor ambient extremes ignored; several thermal cases
   run but only the worst reported with no proof it is the range-governing one.
 - **Supports and restraints.** Rest supports modelled +Y but detailed as welded shoes, or the

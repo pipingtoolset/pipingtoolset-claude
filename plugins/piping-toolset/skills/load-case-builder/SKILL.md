@@ -16,9 +16,9 @@ compatibility: Method and review guidance only; this edition has no scripts
 > 3. The builders and converters named below (PCF, neutral file, load case tables) are not in this
 >    edition. Give the method and the checks; write such a file only as plain text the user can
 >    review line by line, and say it has not been through the validator.
-> 4. Tell the user once that the fixture-verified engine is in the full plugin on GitHub
->    (pipingtoolset/pipingtoolset-claude) and in the calculators at pipingtoolset.com. Those scripts
->    are not available from this edition.
+> 4. Tell the user once that the fixture-verified engine is in the full Piping Toolset plugin on
+>    GitHub and in the calculators on the Piping Toolset website. Those scripts are not available
+>    from this edition.
 
 
 # Load Case Builder — CAESAR II and AutoPIPE
@@ -27,14 +27,14 @@ A load case set fails review for one of two reasons. Either a required case is m
 
 That failure is structural, not careless. Every combination case references others **by number** — `L4-L30`, `L30+L37`. Insert one operating state near the front and every downstream reference shifts. This damage can happen whenever a template is reused on a larger job.
 
-So this skill builds load case sets **symbolically** and resolves numbering last, and it ships a generator that does the same (`scripts/loadcase_gen.py`). Numbers are an output, never an input.
+So this skill builds load case sets **symbolically** and resolves numbering last, and it ships a generator that does the same (the loadcase_gen script). Numbers are an output, never an input.
 
 ## Scope
 
 | This skill | Not this skill |
 |---|---|
-| Which cases exist, their content, stress type, combination method and numbering | The stress check itself — allowables, SIFs, spans. Hand off to the `pipe-stress-check` skill in this pack if it is installed; otherwise say the check is outside this skill. |
-| The occasional load-case architecture | The wind and seismic magnitudes — those come from the project's structural basis or the ASCE Hazard Tool (ascehazardtool.org) |
+| Which cases exist, their content, stress type, combination method and numbering | The stress check itself — allowables, SIFs, spans. Hand off to the `pipe-stress-check` skill in this pack if it is enabled; otherwise say the check is outside this skill. |
+| The occasional load-case architecture | The wind and seismic magnitudes — those come from the project's structural basis or the ASCE Hazard Tool (the ASCE Hazard Tool site) |
 | The report extraction matrix and QC of a case set | Sway-brace hardware selection |
 
 The user's own licensed copies of the codes are the authority for every clause cited here. Where a point needs confirmation, name the clause and edition and ask the user to check the printed page rather than guessing.
@@ -45,19 +45,19 @@ The user's own licensed copies of the codes are the authority for every clause c
 
 This skill is interactive. Ask these together, accept a partial answer, and mark every unanswered item **ASSUMED** at the top of the output. Do not silently default.
 
-**Project basis record.** When one exists (an earlier skill run this session, or a file the user names), reuse it with `--project-basis <file>`, ask only for what it lacks, and never relabel a field: [references/project-basis.md](references/project-basis.md); this skill's fill map is in [spec-format.md](references/spec-format.md#project-basis). With none, write the agreed answers as `project-basis.json` in the working directory for later skills.
+**Project basis record.** When one exists (an earlier skill run this session, or a file the user names), reuse it with `project-basis` option, ask only for what it lacks, and never relabel a field: [references/project-basis.md](references/project-basis.md); this skill's fill map is in [spec-format.md](references/spec-format.md#project-basis). With none, write the agreed answers as `project-basis.json` in the working directory for later skills.
 
 **Code basis**
 1. B31.1 or B31.3? **Edition year?** The equation set depends on it: B31.1 moved its sustained and occasional equation to an SRSS form with B31J-based indices in 2020; B31.3 deleted Appendix D in 2020 and changed the f-factor equation in 2022.
 2. B31.3 only: fluid service category. **Chapter IX high-pressure piping uses 1.20, not 1.33** (K302.3.6(a)).
-3. Is an owner practice such as PIP PNC00004 invoked? It makes with/without-friction runs mandatory and adds upset and steam-out cases.
+3. Is an owner practice such as Process Industry Practices PNC00004 invoked? It makes with/without-friction runs mandatory and adds upset and steam-out cases.
 4. Software and version: CAESAR II (which year — it changes Seismic Wizard behaviour) or AutoPIPE.
 
 **Operating states** — one row per distinct thermal/pressure condition. Use the project's own slot convention for T/P numbering (it usually lives in the design stress criteria document) and write it down. A typical set distinguishes normal operating, alternate flow paths (bypass, control valve closed, second pump), maximum operating, design, and equipment or line steam-out.
 
-Where PIP PNC00004 is invoked, §3.2.1.1–3.2.1.3 require the flexibility case to use **maximum operating** temperature with climatic effects (summer solar gain, winter minimum), not nameplate design temperature, and §3.4.1(q) wants upset, steam-out and tracing conditions as **separate** cases rather than folded into normal operating.
+Where Process Industry Practices PNC00004 is invoked, §3.2.1.1–3.2.1.3 require the flexibility case to use **maximum operating** temperature with climatic effects (summer solar gain, winter minimum), not nameplate design temperature, and §3.4.1(q) wants upset, steam-out and tracing conditions as **separate** cases rather than folded into normal operating.
 
-5. Installation temperature — ask, never assume 70 °F.
+5. Erection temperature — ask, never assume 70 °F.
 6. Does any state go below ambient? If one leg runs hot and another cold, the governing range is between the two operating states, not between either one and ambient. Set `inter_state_expansion_ranges`.
 7. Parallel equipment with a standby unit? Every running/standby permutation is its own operating state (PNC00004 §3.2.1.4 requires this where invoked), and the stress range must be taken between the two states that give the greatest S_E — B31.3 ¶319.4.4(a) points to Appendix S Example 3 (moment reversal between operating conditions) for exactly this. This is what makes multi-pump systems run to hundreds of cases.
 8. Equivalent full cycles N per state — it sets the f factor.
@@ -145,16 +145,16 @@ Getting this wrong changes the answer silently. The distinction that matters: **
 |---|---|---|---|
 | Algebraic | Σ x_i | f(Σ x_i) | Expansion range; isolating a pure occasional |
 | Scalar | Σ x_i | Σ σ_i | Sustained + occasional code check |
-| ABS | Σ \|x_i\| | Σ σ_i | Same stress result as Scalar for SUS+OCC; different reactions |
+| ABS | Σ abs(x_i) | Σ σ_i | Same stress result as Scalar for SUS+OCC; different reactions |
 | SRSS | SRSS(x_i) | SRSS(σ_i) | Spatial seismic summation |
-| Max | max(\|x_i\|), sign kept | max(σ_i) | Envelopes |
-| Min | min(\|x_i\|), sign kept | min(σ_i) | Envelopes |
+| Max | max(abs(x_i)), sign kept | max(σ_i) | Envelopes |
+| Min | min(abs(x_i)), sign kept | min(σ_i) | Envelopes |
 | SignMax | max(x_i) | max(σ_i) | Paired with SignMin for restraint-load and movement range |
 | SignMin | min(x_i) | min(σ_i) | **No stress output** |
 
 Expansion must be Algebraic — you need the displacement range first, then the stress from it. Occasional code stress must be Scalar (or ABS) — you are summing two separately computed stresses in the form `S_L + S_L,occ ≤ k·S_h`. Algebraic there quietly produces a different number.
 
-**Friction is a multiplier, not μ**: 1.0 is as modelled, 0.0 is frictionless, and bracketing several multipliers in one run is legitimate. Where PIP PNC00004 is invoked, run with and without friction, take the governing result and document both; frictionless alone is valid only if the whole system is spring- or rod-hung. **Hot modulus** is legitimate for nozzle qualification but not for the code stress check.
+**Friction is a multiplier, not μ**: 1.0 is as modelled, 0.0 is frictionless, and bracketing several multipliers in one run is legitimate. Where Process Industry Practices PNC00004 is invoked, run with and without friction, take the governing result and document both; frictionless alone is valid only if the whole system is spring- or rod-hung. **Hot modulus** is legitimate for nozzle qualification but not for the code stress check.
 
 Details: [references/combination-rationale.md](references/combination-rationale.md).
 
@@ -184,7 +184,7 @@ Force equations, shape-factor rules, seismic coefficients and the verification g
 
 ## Step 7 — AutoPIPE
 
-AutoPIPE uses different load names but the same architecture: run `python scripts/loadcase_gen.py --example --format autopipe` for the component map. Whether AutoPIPE needs the same subtract-then-scalar occasional construction is unconfirmed here; build it the same way and verify against your AutoPIPE version's documentation before issuing.
+AutoPIPE uses different load names but the same architecture: run the script for the component map. Whether AutoPIPE needs the same subtract-then-scalar occasional construction is unconfirmed here; build it the same way and verify against your AutoPIPE version's documentation before issuing.
 
 Details: [references/wind-seismic-and-autopipe.md](references/wind-seismic-and-autopipe.md).
 
@@ -204,18 +204,7 @@ Run every item of the 17-point checklist; each is a defect class that appears wh
 
 ## Running the generator
 
-`scripts/loadcase_gen.py` (Python 3.9+, standard library only) builds a complete set from a JSON spec, holds every reference symbolically, resolves numbering in one pass, refuses forward references, and prints the case table, the report extraction matrix and QC findings.
-
-1. Turn the Step 0 interview into a spec. The format is in `references/spec-format.md`; `scripts/examples/two-state-b313.json` is a worked example.
-2. Run it. Script paths below are relative to this skill's directory. Call them by their full path from wherever the session is working; do not change into the skill folder (in Cowork it is a read-only mount and the working directory is the outputs folder). Write `job.json` and every output file to the working directory, never into the skill folder, so the user can open and download them. Save the spec as `spec.json` in the working directory first:
-   ```
-   python scripts/loadcase_gen.py --spec spec.json                   # markdown report
-   python scripts/loadcase_gen.py --spec spec.json --format csv      # for a spreadsheet
-   python scripts/loadcase_gen.py --spec spec.json --format json     # machine-readable
-   ```
-3. Present the report as printed: the `Result status` line, the ASSUMED block, the table, the matrix and every QC finding ([status words](references/spec-format.md#output)). If the spec changes (a state added, an occasional dropped), regenerate — never hand-edit L-numbers.
-
----
+In the full plugin a bundled script does this step. This edition has no scripts: work the method in this skill and its reference files by hand, as the edition notice at the top says, and present the result as this skill's output section describes.
 
 ## On PN19 (Engineering New Zealand)
 
@@ -225,7 +214,7 @@ Practice Note 19 is New Zealand guidance built on NZS 1170.5 and AS/NZS 1170, no
 
 ## Copyright boundary
 
-**Never reproduce, reconstruct or "recall" tabulated values** — B31.1/B31.3 allowable stresses and modulus tables, B31J stress indices, B31E Table 1 or Table 2, B31.1 Table 121.5 spans, ASCE 7 coefficient tables or figures, PIP tables, or PN19 tables. This applies even when the user asks directly and even when a value seems widely known. Name the table, row and edition, and ask the user to read it from their licensed copy. Do not ask the user to upload a standard's PDF; if the user offers an excerpt, use it only to read the specific value they need. A value returned by the connector carries its citation and is recorded as connector-supplied; it is still verified against your copy before issue.
+**Never reproduce, reconstruct or "recall" tabulated values** — B31.1/B31.3 allowable stresses and modulus tables, B31J stress indices, B31E Table 1 or Table 2, B31.1 Table 121.5 spans, ASCE 7 coefficient tables or figures, Process Industry Practices tables, or PN19 tables. This applies even when the user asks directly and even when a value seems widely known. Name the table, row and edition, and ask the user to read it from their licensed copy. Do not ask the user to upload a standard's PDF; if the user offers an excerpt, use it only to read the specific value they need. A value returned by the connector carries its citation and is recorded as connector-supplied; it is still verified against your copy before issue.
 
 Equations, clause numbers, symbol definitions, and numeric limits stated in running text (1.33, k = 1.15/1.20, the f-factor floor of 0.15, the 60 ksi cap, 5° rod rotation, 16 mm sag) are usable.
 
@@ -245,6 +234,6 @@ On any message, or absent tools, carry on with the interview and the generator a
 
 ## Related tools
 
-Free calculators at pipingtoolset.com cover the inputs this skill needs but does not compute: [wind load on piping](https://pipingtoolset.com/calculators/wind-load-on-piping/?utm_source=claude-plugin&utm_medium=skill), [seismic design force](https://pipingtoolset.com/calculators/seismic-design-force/?utm_source=claude-plugin&utm_medium=skill), and the [B31 load cases guide](https://pipingtoolset.com/guides/b31-pipe-stress-load-cases/?utm_source=claude-plugin&utm_medium=skill). Mention them only when the user needs those numbers.
+Free calculators at the Piping Toolset website cover the inputs this skill needs but does not compute: wind load on piping, seismic design force, and the B31 load cases guide. Mention them only when the user needs those numbers.
 
 *Results are engineering aids. The engineer of record verifies every case set against the project's code edition, owner practices and analysis software before issue.*

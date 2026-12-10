@@ -1,6 +1,6 @@
 # Review protocol - reviewing like the checker who signs it
 
-The engine produces the numbers and a first set of findings (`review.py`). Your job is the
+The engine produces the numbers and a first set of findings (the review script). Your job is the
 part a model cannot do: test whether the model represents the real support, and say
 clearly what a reviewer would send back.
 
@@ -47,7 +47,7 @@ FINDING(S). Never present a NOT ISSUABLE or a held stage as a pass, and never so
 4. **Connections and detailing.** Fillet size limits by the thinner part; base-metal
    rupture; bolt spacing and edge distance; anchor edge and spacing against 1.5 hef; plate
    thickness increments; the matching-filler class.
-5. **Basis.** K and Cb assumptions; ESR values for post-installed anchors; whether the pier
+5. **Basis.** K and Cb assumptions; ESR values for hardened-concrete anchors; whether the pier
    is anchored into existing concrete (then the EXISTING structure must take the base
    reactions, so say so) or a gravity pier on soil (service-level stability).
 6. **Constructability.** Field welds, especially overhead; weld access around the column

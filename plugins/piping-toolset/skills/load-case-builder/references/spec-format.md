@@ -1,6 +1,6 @@
 # Load case spec format
 
-`scripts/loadcase_gen.py --spec <file>` reads one JSON object. Build it from the Step 0 interview; every field you could not confirm stays in the spec with its assumed value **and** is listed as ASSUMED in the output.
+the loadcase_gen script reads one JSON object. Build it from the Step 0 interview; every field you could not confirm stays in the spec with its assumed value **and** is listed as ASSUMED in the output.
 
 ## Top level
 
@@ -17,8 +17,8 @@
 | `hydrotest` | no | bool, default `true` | Adds `WW+HP(+H)`, one case per friction multiplier, so no friction-dependent hydrotest reaction is missed; confirm in your CAESAR II version that the multiplier is applied to the HYD case (the per-load-case friction multiplier covering HYD was confirmed 2026-10-30 by the author, a licensed P.E.). Each is listed under code stress and under support loads. |
 | `inter_state_expansion_ranges` | no | bool, default `true` | Adds an Algebraic range case `OPE(a) − OPE(b)` between every pair of operating states, **per friction multiplier**, named `EXPANSION RANGE <a> to <b> (<friction label>)` |
 | `occ_combine_method` | no | `"Scalar"` or `"ABS"`, default `"Scalar"` | Method for the SUS + pure-occasional code case |
-| `project_basis` | no | object | A `pipingtoolset.project-basis/1` record ([project-basis.md](project-basis.md)); the same record can come from `--project-basis <file>`, and both given with different content exits 2 with `project_basis conflicts with --project-basis file`. What it fills: [Project basis](#project-basis) |
-| `code_values` | no | object | Absent, `null` or `{}` only. The generator has no code-table input, so a block with any entry exits 2 with `code_values.<name> is not an input of loadcase_gen.py`; a value is never dropped silently. The shared shape is `{name: {value, unit, citation, source}}` |
+| `project_basis` | no | object | A `pipingtoolset.project-basis/1` record ([project-basis.md](project-basis.md)); the same record can come from `project-basis` option, and both given with different content exits 2 with `project_basis conflicts with project-basis file`. What it fills: [Project basis](#project-basis) |
+| `code_values` | no | object | Absent, `null` or `{}` only. The generator has no code-table input, so a block with any entry exits 2 with `code_values.<name> is not an input of the loadcase_gen script`; a value is never dropped silently. The shared shape is `{name: {value, unit, citation, source}}` |
 
 ## Thermal state
 
@@ -51,15 +51,15 @@ A spec field left out is filled from the record; a spec field that is present mu
 |---|---|---|
 | `code` | `code.standard` | B31.1 or B31.3 only; another standard exits 2 as an unknown code |
 | `edition` | `code.edition` | a numeric spec edition is compared as text (`2022` agrees with `"2022"`) |
-| `thermal_states` | `states` | one state per record state with a `slot` `T` and `P`: key, name (the key when the name is missing), `slot.T`, `slot.P`, `slot.D`, role, cycles. States with role `hydrotest`, `pneumatic` or `installed` are not thermal states and are skipped. Compared with the spec's states with the defaults made explicit (role `operating`, no `D`, no `cycles`), so an omitted default never conflicts |
-| `primary_state` | `states[role=operating\|first].key` | the first operating state among those thermal states, else the first declared one (never the design state by role); filled only when `thermal_states` came from or agreed with the record |
-| (`--format` hint) | `load_case_ids.software` | noted; AutoPIPE adds a NOTE finding and a `not checked` item for the occasional construction |
+| `thermal_states` | `states` | one state per record state with a `slot` `T` and `P`: key, name (the key when the name is missing), `slot.T`, `slot.P`, `slot.D`, role, cycles. States with role `hydrotest`, `pneumatic` or `as-built` are not thermal states and are skipped. Compared with the spec's states with the defaults made explicit (role `operating`, no `D`, no `cycles`), so an omitted default never conflicts |
+| `primary_state` | `states[role=operating or first].key` | the first operating state among those thermal states, else the first declared one (never the design state by role); filled only when `thermal_states` came from or agreed with the record |
+| (`format` option hint) | `load_case_ids.software` | noted; AutoPIPE adds a NOTE finding and a `not checked` item for the occasional construction |
 | (note) | `owner_practice[i]` | noted; a friction item with one friction multiplier in the spec adds a NOTE finding |
 | (ASSUMED block) | `assumptions` | every ASSUMED item is listed at the top of the report |
 
 A record state with no `T`/`P` slot exits 2 when the spec has no `thermal_states`; when the spec has them, the spec's states are used and a NOTE finding says they were not checked against the record. The report gains section `### 1 Basis` under the title: every ASSUMED item first (the record's, then the generator's defaults), then the record table and the fields taken from it.
 
-The two shipped examples are not a pair: `scripts/examples/project-basis.example.json` is the shared record (identical in every skill, states `OPE1` and `DES`), while `two-state-b313.json` declares its own states `op` and `des`. `--example --project-basis scripts/examples/project-basis.example.json` therefore exits 2 with `project_basis.states conflicts with input thermal_states`, which is the conflict rule working, not a defect. To fill from a record, leave `code`, `edition`, `thermal_states` and `primary_state` out of the spec and set every `occasionals[].base` to a record state key.
+The two shipped examples are not a pair: `scripts/examples/project-basis.example.json` is the shared record (identical in every skill, states `OPE1` and `DES`), while `two-state-b313.json` declares its own states `op` and `des`. `example project-basis scripts/examples/project-basis.example.json` option therefore exits 2 with `project_basis.states conflicts with input thermal_states`, which is the conflict rule working, not a defect. To fill from a record, leave `code`, `edition`, `thermal_states` and `primary_state` out of the spec and set every `occasionals[].base` to a record state key.
 
 ## Minimal example
 
@@ -82,7 +82,7 @@ A full two-state example is in `scripts/examples/two-state-b313.json`. It delibe
 
 ## Output
 
-`--format json` returns `code`, `edition`, `total_cases`, `primary_state`, `hanger_friction` (`null` without hangers), `cases` (the table rows), `extraction_matrix` (`[{purpose, cases: [L-numbers], basis}]`), `qc`, `findings`, `result_status`, `checks` and, with a record, `project_basis_applied` (`{schema, fields_used, assumptions, conflicts}`).
+`format json` option returns `code`, `edition`, `total_cases`, `primary_state`, `hanger_friction` (`null` without hangers), `cases` (the table rows), `extraction_matrix` (`[{purpose, cases: [L-numbers], basis}]`), `qc`, `findings`, `result_status`, `checks` and, with a record, `project_basis_applied` (`{schema, fields_used, assumptions, conflicts}`).
 
 `checks` is `[{name, result_status, status, note}]` and `result_status` is the most severe word among the checks the generator performs; `not checked` rows are listed but never set it ([project-basis.md](project-basis.md#result-status-words)). The markdown report prints it as `Result status: <word> - <why>` under the title.
 

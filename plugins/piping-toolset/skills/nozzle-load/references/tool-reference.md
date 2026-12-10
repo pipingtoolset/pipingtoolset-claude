@@ -1,14 +1,14 @@
 # Tool reference - modules, envelope and pre-flight
 
-Detail for the "Running the tool" section of `SKILL.md`. The script is `scripts/nozzle_load.py`; run `python scripts/nozzle_load.py list` for the exact field names (case-sensitive) before writing a job file.
+Detail for the "Running the tool" section of `SKILL.md`. The script is the nozzle_load script; run the script for the exact field names (case-sensitive) before writing a job file.
 
 ## Module table
 
 | Module id | Origin | Inputs the user reads (never defaulted) | Status |
 |---|---|---|---|
-| `connections.nozzle-load-check` | pipingtoolset.com calculation engine | `allowable` (six components) | `status` pass or fail |
-| `connections.nema-sm23` | pipingtoolset.com calculation engine | `coefficient` (when entered) | `status` pass or fail |
-| `connections.api610-annexf` | pipingtoolset.com calculation engine | `annexF` (the method constants), `suctionAllowable`, `dischargeAllowable`, and for vertical in-line pumps `suctionBore`, `dischargeBore` | `status` pass or fail |
+| `connections.nozzle-load-check` | the Piping Toolset website calculation engine | `allowable` (six components) | `status` pass or fail |
+| `connections.nema-sm23` | the Piping Toolset website calculation engine | `coefficient` (when entered) | `status` pass or fail |
+| `connections.api610-annexf` | the Piping Toolset website calculation engine | `annexF` (the method constants), `suctionAllowable`, `dischargeAllowable`, and for vertical in-line pumps `suctionBore`, `dischargeBore` | `status` pass or fail |
 | `equipment.nozzle-load-sum` | new in this pack | `limits` (six components), `multiplier` for a bay | `status` pass or fail |
 | `equipment.api650-annexp-ordinates` | new in this pack | `YF`, `YL`, `YC` from the figures | always `na` |
 | `equipment.pvp2011-allowables` | new in this pack | the table row (`row`, or `lowerRow` and `upperRow`), `S_vessel`, `S_nozzle`, the table | always `na` |
@@ -38,7 +38,7 @@ A vertical in-line run may also carry `componentMultiple`; without it the inform
 
 ## Per-module outputs
 
-- `connections.nozzle-load-check`: `FR`, `MR` (resultants), `ratios` per component (`|applied| / allowable`), `maxRatio`, `governing`. Pass needs every ratio at or below 1. A warning appears when `maxRatio` exceeds 0.5 as a reminder of PIP RECE002 design-stage limits; it never changes the status.
+- `connections.nozzle-load-check`: `FR`, `MR` (resultants), `ratios` per component (`abs(applied) / allowable`), `maxRatio`, `governing`. Pass needs every ratio at or below 1. A warning appears when `maxRatio` exceeds 0.5 as a reminder of Process Industry Practices RECE002 design-stage limits; it never changes the status.
 - `connections.nema-sm23`: `basis` (the report label of the selected basis), `coefficient` (applied), `coefficientSource` (`API 617 eq. (E.1b) 927 (default)`, `API 617 eq. (E.1b) 927`, `user-entered (differs from API 617 eq. (E.1b) 927)` or `user-entered`), `De`, `Fr`, `Mr`, `index` (`3·Fr + Mr`), `allowable` (`coefficient · De`), `ratio`. `De` is the NPS up to 8, otherwise `(NPS + 16)/3`. A defaulted coefficient adds a warning to confirm it on the edition of record; with `ownerFactor` the source line says the default was scaled.
 - `connections.api610-annexf`: per-component ratios against the `componentMultiple` times the Table 5 range; for `horizontal`, the resultants, Eq. F.1 and F.2 values and ratios, the resolved loads `FXCA` to `MRCA`, and the ratios of Eq. F.3, F.4 and F.5; for `vertical-inline`, the stresses `SigmaL`, `Tau`, `SigmaP` and ratios against the principal stress limit. `checks` lists every equation evaluated; `governingRatio` and `governingEquation` name the controlling one. For a vertical in-line pump the per-component screen is advisory.
 - `equipment.nozzle-load-sum`: `sum` (signed), `absoluteSum` (informational, signs aligned), `effectiveLimit` (limit times multiplier), `ratios`, `maxRatio`, `governing`, `FR`, `MR`, `perNozzle`.
@@ -67,9 +67,7 @@ It adds warnings for implausible inputs and for every scope limit: a bay multipl
 
 Every number below is a placeholder, not a code value. The row is a flat set of 1000 lbf and 1000 ft-lbf, the vessel thickness 0.1875 in is below the 0.25 in basis of Table 1A, and the stress for the shell is half of the paper's reference value.
 
-```
-python scripts/nozzle_load.py equipment.pvp2011-allowables --input-file job.json
-```
+_This edition leaves out a command or program listing of the full plugin; see the edition notice._
 
 with `job.json`:
 
@@ -84,15 +82,13 @@ with `job.json`:
 
 The run returns the derived set (the table row times 0.5625 for thickness times 0.5 for the stress ratio, here 281.25 for every component) and a log of each factor. Chain it into the check by copying `derived` into `allowable`:
 
-```
-python scripts/nozzle_load.py connections.nozzle-load-check --input-file check.json
-```
+_This edition leaves out a command or program listing of the full plugin; see the edition notice._
 
 with `check.json` holding `"standard": "PVP2011-57100 Table 1A, derived"`, the `applied` set from the piping run, and `allowable` set to the derived values. Pass `"derivedSetStatus"` (accepted only on `connections.nozzle-load-check` and `equipment.nozzle-load-sum`; one of the six status words, otherwise exit 2) with the derivation run's `result_status` so the check inherits it. A `standard` label containing "derived" or "PVP2011" without it is manual check required, because the derivation's scope limits are then unknown: a derived set is at least screening, and a derivation that tripped a scope limit makes the check manual check required. Quote the log, the warnings and the citation in the calc sheet.
 
 ## Project basis record
 
-Every module accepts the optional top-level object `project_basis` (schema `pipingtoolset.project-basis/1`, fields in [project-basis.md](project-basis.md)) or `--project-basis <file>`; both given and different exits 2 with `project_basis conflicts with --project-basis file`. The record is removed before validation, so it never reaches the engine and fixture parity is untouched. An input absent from the main input is filled from the record; one that is present must agree, otherwise exit 2 with `project_basis.<path> conflicts with input <name>`. This skill's slots:
+Every module accepts the optional top-level object `project_basis` (schema `pipingtoolset.project-basis/1`, fields in [project-basis.md](project-basis.md)) or `project-basis` option; both given and different exits 2 with `project_basis conflicts with project-basis file`. The record is removed before validation, so it never reaches the engine and fixture parity is untouched. An input absent from the main input is filled from the record; one that is present must agree, otherwise exit 2 with `project_basis.<path> conflicts with input <name>`. This skill's slots:
 
 | Input | Module | Taken from the record |
 |---|---|---|

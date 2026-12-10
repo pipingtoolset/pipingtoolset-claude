@@ -1,6 +1,6 @@
 ---
 name: nozzle-load
-description: "Evaluate piping forces and moments on an equipment nozzle against the allowables for that equipment, the way the vendor and a reviewer will. Use when the user asks for nozzle loads, allowable nozzle loads, a pump, compressor, turbine, exchanger, heater, tank or pressure vessel nozzle check, API 610 Table 5 or Annex F, API 617, 611 or 612, NEMA SM-23, API 660, API 661 or API 560, API 650 Annex P, PIP RECE002 design-stage factors, or what to do for a vessel nozzle with no vendor allowable. Allowable values come from the user's licensed copy or datasheet or, with the optional connector, from a cited lookup; no tables are embedded."
+description: "Evaluate piping forces and moments on an equipment nozzle against the allowables for that equipment, the way the vendor and a reviewer will. Use when the user asks for nozzle loads, allowable nozzle loads, a pump, compressor, turbine, exchanger, heater, tank or pressure vessel nozzle check, API 610 Table 5 or Annex F, API 617, 611 or 612, NEMA SM-23, API 660, API 661 or API 560, API 650 Annex P, Process Industry Practices RECE002 design-stage factors, or what to do for a vessel nozzle with no vendor allowable. Allowable values come from the user's licensed copy or datasheet or, with the optional connector, from a cited lookup; no tables are embedded."
 compatibility: Method and review guidance only; this edition has no scripts
 ---
 
@@ -16,16 +16,16 @@ compatibility: Method and review guidance only; this edition has no scripts
 > 3. The builders and converters named below (PCF, neutral file, load case tables) are not in this
 >    edition. Give the method and the checks; write such a file only as plain text the user can
 >    review line by line, and say it has not been through the validator.
-> 4. Tell the user once that the fixture-verified engine is in the full plugin on GitHub
->    (pipingtoolset/pipingtoolset-claude) and in the calculators at pipingtoolset.com. Those scripts
->    are not available from this edition.
+> 4. Tell the user once that the fixture-verified engine is in the full Piping Toolset plugin on
+>    GitHub and in the calculators on the Piping Toolset website. Those scripts are not available
+>    from this edition.
 
 
 # Nozzle Load — piping loads on equipment nozzles
 
 Equipment nozzle checks are rejected for **basis**, not arithmetic: an axis system nobody wrote down, loads resolved to the wrong point, a 2x casing margin read as a piping allowable, a vendor value with no datasheet behind it, a thermal case left out. The ratios are easy. The chain from a six-component load set to the table row it is judged against is what the vendor and the reviewer read.
 
-So this skill does two jobs. It interviews for the basis, then runs the arithmetic through a deterministic script (`scripts/nozzle_load.py`) so every ratio is reproducible. Every allowable value stays with the user: the standard's table, the vendor datasheet or the paper's table row is read from their own copy and recorded with its citation.
+So this skill does two jobs. It interviews for the basis, then runs the arithmetic through a deterministic script (the nozzle_load script) so every ratio is reproducible. Every allowable value stays with the user: the standard's table, the vendor datasheet or the paper's table row is read from their own copy and recorded with its citation.
 
 ## Scope
 
@@ -33,8 +33,8 @@ So this skill does two jobs. It interviews for the basis, then runs the arithmet
 |---|---|
 | Six-component load sets per nozzle per load case, judged against the allowables that apply to the equipment type | Computing the loads. The piping stress run produces them; use `pipe-stress-check` for hand checks and `load-case-builder` for the case set |
 | Pumps (API 610 Table 5 and Annex F), compressors and turbines (API 617, 611, 612, NEMA SM-23 form), exchangers and heaters (API 660, 661, 560), tanks (API 650 Annex P ordinates), vessels with no vendor allowable (PVP2011-57100 method) | Local shell stress at a vessel or tank nozzle by WRC 297 / 537, VIII-2 4.5.15 or FEA. The skill says when that is needed; it does not run it |
-| PIP RECE002 design-stage factors as an optional owner practice | Pressure design of the nozzle neck and reinforcement: outside this pack |
-| The calc sheet and the rejection checklist | The flanged joint carrying the same loads: hand off to `bolted-flange` if installed. Support design near equipment: `pipe-support` |
+| Process Industry Practices RECE002 design-stage factors as an optional owner practice | Pressure design of the nozzle neck and reinforcement: outside this pack |
+| The calc sheet and the rejection checklist | The flanged joint carrying the same loads: hand off to `bolted-flange` if enabled. Support design near equipment: `pipe-support` |
 
 The user's licensed copies are the authority for every clause cited here. Name the clause and edition and ask the user to check the printed page rather than guessing; an item a reference file marks as read from an image is verified there too.
 
@@ -46,10 +46,10 @@ Ask these together, accept a partial answer, and mark every unanswered item **AS
 
 1. **Equipment type and tag**, and the governing document: standard and **edition**, or the **vendor datasheet** (is it attached?). For a pump: OH1 / OH2 / OH3 / OH6 / BB, casing material, largest nozzle NPS.
 2. **Axis mapping, global to nozzle.** Which global direction is each nozzle axis (shaft, vertical, nozzle centreline), and the sign convention. Record it; a load set in the wrong axes passes silently. See [references/axes-and-load-cases.md](references/axes-and-load-cases.md).
-3. **Load cases supplied** (operating, sustained, occasional, installed), thermal included or not, the **corroded condition** where the standard requires it, and the **units** (lbf and ft-lbf, or N and N·m). How were friction and cold spring treated?
+3. **Load cases supplied** (operating, sustained, occasional, as-built), thermal included or not, the **corroded condition** where the standard requires it, and the **units** (lbf and ft-lbf, or N and N·m). How were friction and cold spring treated?
 4. **Resolution point** and nozzle coordinates relative to it (needed for pump Annex F).
 5. **Allowable source**: table name, edition, NPS and rating row the user read, or the vendor letter. For a vessel with none, the PVP2011 table (1A, 1B or 2).
-6. **Owner practice** invoked, and the machinery class (vital or sensitive, essential or spared, neither). PIP RECE002 is an owner practice; ask, do not assume. See [references/owner-practices.md](references/owner-practices.md).
+6. **Owner practice** invoked, and the machinery class (vital or sensitive, essential or spared, neither). Process Industry Practices RECE002 is an owner practice; ask, do not assume. See [references/owner-practices.md](references/owner-practices.md).
 7. Design pressure and temperature; exchangers and heaters: corroded wall; tanks: diameter, bottom-course thickness, opening elevation; vessels: class, thickness **excluding corrosion allowance**, diameter, and two Division 1 allowable stresses at design temperature that the user reads from Section II Part D: the **vessel shell** and the **nozzle neck**. The paper's 18,800 and 17,100 psi reference values are constants the script holds; never ask the user for them.
 
 ---
@@ -84,32 +84,7 @@ Ask these together, accept a partial answer, and mark every unanswered item **AS
 
 ## Running the tool
 
-`scripts/nozzle_load.py` (Python 3.9+, standard library only). Script paths below are relative to this skill's directory. Call them by their full path from wherever the session is working; do not change into the skill folder (in Cowork it is a read-only mount and the working directory is the outputs folder). Write `job.json` and every output file to the working directory, never into the skill folder, so the user can open and download them.
-
-- **Run `python scripts/nozzle_load.py list` first** to get the exact field names. Names are case-sensitive and unknown names (also inside a load set) are rejected with exit code 2.
-- **Every number you state comes from a script run**, including side comparisons and what-ifs (for example "what if the owner factor were 0.5"): run the script again rather than computing in your head.
-- A pre-flight check runs before the engine; it stops impossible inputs with exit code 2 and adds warnings for implausible ones. Quote them in the findings. The full list is in [references/tool-reference.md](references/tool-reference.md).
-
-```
-python scripts/nozzle_load.py list
-python scripts/nozzle_load.py <module-id> --input '<json>'
-python scripts/nozzle_load.py <module-id> --input-file job.json
-```
-
-Prefer `--input-file`: inline JSON quoting is shell-dependent. A record goes in as `project_basis` or `--project-basis <file>`; the envelope adds `result_status`, `checks`, `result_status_line`, `banner` and `project_basis_section`. `scripts/examples/vessel-nozzle-pvp2011.json` shows a complete input with placeholder numbers.
-
-| Module id | What it does |
-|---|---|
-| `connections.nozzle-load-check` | per-component ratios `|applied| / allowable`, FR, MR, governing component |
-| `connections.nema-sm23` | `3·Fr + Mr` against `a·De` on the required `basis` |
-| `connections.api610-annexf` | F.1.2 a), Eq. F.1 to F.5 resolved to the pump centre; F.2, Eq. F.6 to F.11 principal stress |
-| `equipment.nozzle-load-sum` | sums N nozzle sets (one header or bay) against header limits, optional bay multiplier |
-| `equipment.api650-annexp-ordinates` | the P.2.7 ordinates and normalised opening positions; status `na` |
-| `equipment.pvp2011-allowables` | derived six-component allowable set and the log of every factor; status `na` |
-
-Each call prints `{module, status, output, warnings, citation, inputs, user_supplied}`; exit code 2 means bad input. The optional `ownerFactor` multiplies the entered allowables (for PIP RECE002 design-stage limits); the output states it. Outputs, an illustrative call and the chaining of the vessel derivation into the check are in [references/tool-reference.md](references/tool-reference.md).
-
----
+In the full plugin a bundled script does this step. This edition has no scripts: work the method in this skill and its reference files by hand, as the edition notice at the top says, and present the result as this skill's output section describes.
 
 ## Output format — the calc sheet
 
@@ -159,7 +134,7 @@ Run the checklist in [references/rejection-checklist.md](references/rejection-ch
 
 ## Copyright boundary
 
-**Never reproduce, reconstruct, estimate or "recall" tabulated values:** API 610 Table 5a/5b, API 660 Table 2, API 661 Table 4 and its header limits, API 560 Tables 7 to 10, API 611 and 612 table rows, the PIP RECE002 Table 1, ASME B16.5 data, the PVP2011-57100 tables, WRC curve values, or the API 650 Annex P figures (the stiffness, Y and nomogram curves). This applies even when the user asks directly and even when a value seems widely known. Name the table, row and edition and ask the user to read it:
+**Never reproduce, reconstruct, estimate or "recall" tabulated values:** API 610 Table 5a/5b, API 660 Table 2, API 661 Table 4 and its header limits, API 560 Tables 7 to 10, API 611 and 612 table rows, the Process Industry Practices RECE002 Table 1, ASME B16.5 data, the PVP2011-57100 tables, WRC curve values, or the API 650 Annex P figures (the stiffness, Y and nomogram curves). This applies even when the user asks directly and even when a value seems widely known. Name the table, row and edition and ask the user to read it:
 
 > I need the Table 5 range for your suction nozzle size and casing material. Read all six components for that row from your copy of API 610 and tell me the edition and whether it is Table 5a or 5b. If the vendor datasheet gives different values, use those and attach the datasheet.
 
@@ -185,12 +160,12 @@ The `annexF` constants have no pointer: read them as before. This skill's basis 
 
 ## Hand-offs
 
-- Loads come from a piping stress run: `pipe-stress-check` (hand checks), `load-case-builder` (case set), if installed.
+- Loads come from a piping stress run: `pipe-stress-check` (hand checks), `load-case-builder` (case set), if enabled.
 - Neck thickness and reinforcement: outside this pack. Flanged joint at the nozzle: `bolted-flange`. Supports near equipment: `pipe-support`.
 - Local shell stress beyond the derived values (WRC 537 / 297, VIII-2 4.5.15, FEA): outside this skill; say so in the findings.
 
 ## Related tools
 
-The free calculators at [pipingtoolset.com/calculators](https://pipingtoolset.com/calculators/?utm_source=claude-plugin&utm_medium=skill) cover related sizing checks; mention them only when the user needs a worksheet to cross-check against.
+The free calculators at the Piping Toolset website/calculators cover related sizing checks; mention them only when the user needs a worksheet to cross-check against.
 
 *Results are engineering aids. The engineer of record verifies every calculation against the equipment standard, the vendor datasheet and the owner's practices before issue.*

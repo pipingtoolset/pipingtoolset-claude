@@ -31,15 +31,15 @@ A `screening` result carries the banner `SCREENING / RECONSTRUCTED FACTORS` and 
 
 ## The screen, derived
 
-The moment M on a gasket circle of diameter G is replaced by an axial force 4M/G acting at the gasket circle. Adding the axial force F and dividing by the area enclosed by the gasket circle, pi G^2 / 4:
+The moment M on a gasket circle of diameter G is replaced by an axial force 4M/G acting at the gasket circle. Adding the axial force F and dividing by the area enclosed by the gasket circle, pi G² / 4:
 
 ```
-Pe = P + 4 (F + 4|M|/G) / (pi G^2)  =  P + 16|M|/(pi G^3) + 4F/(pi G^2)
+Pe = P + 4 (F + 4abs(M)/G) / (pi G²)  =  P + 16abs(M)/(pi G³) + 4F/(pi G²)
 ```
 
 - M is a magnitude. Its sign is an artefact of the analysis frame and can never relieve the joint.
 - F is signed, tension positive. VIII-2 4.16.13 defines FA as the external tensile net-section force and neglects a compressive net-section force (FA = 0). The screen therefore uses F = max(F, 0) unless the owner agrees to credit compression (`creditCompression` true, which still draws a warning); if compression is credited, run the tensile case separately and report both. For the detailed analysis, run `aux.app2-flange-integral` with `Fax` set to max(F, 0) on the same rule, and say which was done.
-- Pe is compared with the rated pressure the user read at design temperature (B16.5 2.4: the rating temperature is the temperature of the pressure-containing shell). PIP PNC00004 3.2.10.2 allows the equivalent pressure method or other methods the owner approves; 3.2.10.3 leaves acceptance to the owner's requirements.
+- Pe is compared with the rated pressure the user read at design temperature (B16.5 2.4: the rating temperature is the temperature of the pressure-containing shell). Process Industry Practices PNC00004 3.2.10.2 allows the equivalent pressure method or other methods the owner approves; 3.2.10.3 leaves acceptance to the owner's requirements.
 
 ## Clause map
 
@@ -101,7 +101,7 @@ Symbol mapping used by the tool: Sa is Sbg, Sb is Sbo, SfAmbient is Sfg, Sf is S
 |---|---|---|
 | ASME III NC-3658 | NC-3658.1 any flanged joint: analyze per Section III Appendix XI or XIII, or satisfy the rated-pressure comparison with an equivalent pressure. NC-3658.2 standard flanges at moderate pressure and temperature (B16.5, B16.47, AWWA C207 Class E). NC-3658.3 B16.5 flanges with bolting of S at least 20,000 psi at 100 F: Level A pressure not above the rated pressure, Level B not above 1.1 times, Level C not above 1.5 times, with moment limits in in.-lb (USC): Levels A and B, eq. (12) `M_fs ≤ 3,125·(S_y/36,000)·C·A_b` and eq. (13) `M_fd ≤ 6,250·(S_y/36,000)·C·A_b`; Level C (pressure not above 1.5 times rated) and Level D (2.0 times, concurrent values) eq. (17) `M_fd ≤ [11,250·A_b − (π/16)·D_f²·P_fd]·C·(S_y/36,000)`; S_y/36,000 not taken above 1; C the bolt circle, A_b the bolt root area, D_f the raised-face OD, S_y the flange yield strength at design temperature, read from the Section II Part D yield-strength table. NC-3658.1's equivalent pressure is the larger of `16·M_fs/(π·G³)` and `8·M_fd/(π·G³)`, with no axial-force term. Test loadings are not analysed | Named in Step 4 for owners who invoke it |
 | PCC-1 Appendix O | Section titles: simple approach, joint component approach (with a spiral-wound approach for B16.20 gaskets), determining flange limits | Assembly bolt stress; supports the UG-44(b) route |
-| PIP PNC00004 3.2.10 | 3.2.10.1 external bending moments on flanges shall be considered. 3.2.10.2 external loads may be analyzed by the equivalent pressure method or other methods the owner approves. 3.2.10.3 acceptance criteria per the owner's requirements | The owner sets the acceptance value |
+| Process Industry Practices PNC00004 3.2.10 | 3.2.10.1 external bending moments on flanges shall be considered. 3.2.10.2 external loads may be analyzed by the equivalent pressure method or other methods the owner approves. 3.2.10.3 acceptance criteria per the owner's requirements | The owner sets the acceptance value |
 | EN 1591-1 | European flange joint calculation | Named, not computed |
 
 ## What is not computed

@@ -16,9 +16,9 @@ compatibility: Method and review guidance only; this edition has no scripts
 > 3. The builders and converters named below (PCF, neutral file, load case tables) are not in this
 >    edition. Give the method and the checks; write such a file only as plain text the user can
 >    review line by line, and say it has not been through the validator.
-> 4. Tell the user once that the fixture-verified engine is in the full plugin on GitHub
->    (pipingtoolset/pipingtoolset-claude) and in the calculators at pipingtoolset.com. Those scripts
->    are not available from this edition.
+> 4. Tell the user once that the fixture-verified engine is in the full Piping Toolset plugin on
+>    GitHub and in the calculators on the Piping Toolset website. Those scripts are not available
+>    from this edition.
 
 
 # Pipe stress check: hand checks and cold-eye review, B31.1 and B31.3
@@ -29,7 +29,7 @@ traces every report to the archived model and declares its assumptions survives 
 a number moves. A correct number with no traceability does not.
 
 This skill runs the screening arithmetic a reviewer re-does by hand
-(`scripts/pipe_stress_check.py`), makes the calc sheet around it defensible, and reviews someone
+(the pipe_stress_check script), makes the calc sheet around it defensible, and reviews someone
 else's analysis or calc package with a cold eye and a severity-ranked findings register
 ([review-protocol.md](references/review-protocol.md)).
 
@@ -37,7 +37,7 @@ else's analysis or calc package with a cold eye and a severity-ranked findings r
 
 | This skill | Not this skill |
 |---|---|
-| SUS / OCC / EXP hand checks against the allowables the user supplies; f, S_A, k or 1.33; the exemption; spans; springs; section properties | Building the static load cases: the `load-case-builder` skill in this pack, if it is installed |
+| SUS / OCC / EXP hand checks against the allowables the user supplies; f, S_A, k or 1.33; the exemption; spans; springs; section properties | Building the static load cases: the `load-case-builder` skill in this pack, if it is enabled |
 | Which equation generation and which SIF document govern, by code and edition; the ASD position for ASCE 7 loads; owner practices on top of the code | Computing SIFs or flexibility factors. **This skill never computes an i.** The user reads it from B31J or Appendix D |
 | Cold-eye review of a stress run or a calc package: traceability, modelling, documentation, verdict | Getting the model in: the `stress-import` skill. Nozzle allowables: `nozzle-load`. Flange leakage: `bolted-flange`. Support steel: `pipe-support` |
 | The calc-sheet format and the rejection checklist | Wall thickness, MAWP and hydrotest pressure (outside this pack); sway-brace hardware; wind and seismic magnitudes beyond the ASCE 7 form |
@@ -72,11 +72,11 @@ top of the output. Do not silently default.
 2. **Edition year.** It decides the equation generation (Step 1). Proceed on a marked ASSUMED
    edition if needed, but present no final sheet until it is confirmed.
 3. B31.3 only: **fluid service category.** Chapter IX uses a different occasional factor.
-4. **Owner practices** invoked (a stress design criteria document, PIP PNC00004 / PNC00001 /
+4. **Owner practices** invoked (a stress design criteria document, Process Industry Practices PNC00004 / PNC00001 /
    RECE002): [owner-practices.md](references/owner-practices.md). Ask; do not assume.
 5. Is the liberal allowance (Eq. (1b)) permitted by the project specification?
 6. **Cycles.** Equivalent full displacement cycles N over design life; never assume f = 1.0.
-7. **Installation temperature** (never assume 70 F) and the **minimum and maximum metal
+7. **Erection temperature** (never assume 70 F) and the **minimum and maximum metal
    temperatures** the line will ever see, including steam-out, regeneration, defrost, ambient.
 8. Geometry: NPS, wall, corrosion and erosion allowance, mill tolerance, product form, the
    component type at each node (elbow, tee type, reducer, threaded joint).
@@ -86,7 +86,7 @@ top of the output. Do not silently default.
 
 **Project basis record.** When one exists (from an earlier skill run in this session, or a file
 the user names), reuse it: ask only for what is missing, never relabel a field. Pass it as
-`--project-basis <file>` or a top-level `project_basis` object
+`project-basis` option or a top-level `project_basis` object
 ([schema and fill map](references/project-basis.md)).
 
 Section properties for the sustained check are code-specific (B31.3 320.1 deducts all
@@ -100,9 +100,7 @@ allowances for Z; B31.1 104.8.1 uses nominal Z and wall). State the basis used
 The equation forms changed between editions, and the wrong generation is the most common
 serious error. Run:
 
-```
-python scripts/pipe_stress_check.py basis --code B31.3 --edition 2022
-```
+_This edition leaves out a command or program listing of the full plugin; see the edition notice._
 
 It returns structure only: which SIF document governs, which `equation` the f-factor tool
 takes, the occasional-factor rule, the f-cap rule, the exemption form and the ASD position. It
@@ -126,7 +124,7 @@ and why; silence is the defect.
   allowance. Relief thrust, hammer and slug flow are run or dismissed with a reason.
 - **Expansion (EXP):** from the **range** between the two governing thermal states, with the
   expansion SIFs, against S_A (B31.3 Eq. (17)). Seismic anchor movement and settlement belong
-  here, not in OCC. Also run, and say whether you ran, the **installed (cold)** case for liftoff
+  here, not in OCC. Also run, and say whether you ran, the **as-built (cold)** case for liftoff
   and spring travel, and the **hydrotest** case for lines whose contents are lighter than water.
 
 Equations and the occasional-allowable table:
@@ -190,11 +188,11 @@ Resolve the governing document with `basis` (Step 1). Then:
 ## Step 6: the formal-analysis exemption
 
 Both codes (B31.3 319.4.1(c); B31.1 119.7.1, 2016 and later) allow a line to skip formal
-analysis when `D y / (L - U)^2 <= K1 = 30 S_A / E_a`. Users over-read it, so state every time:
+analysis when `D y / (L - U)² <= K1 = 30 S_A / E_a`. Users over-read it, so state every time:
 no general proof of accuracy exists; no assurance of low terminal reactions; it is disqualified
 by more than two fixation points, any intermediate restraint or non-uniform size (give
 `fixation_points`, `intermediate_restraints`, `uniform_size`; if one is omitted the tool returns
-`na`, so ask, do not assume); and it discharges displacement stress only. Where PIP PNC00004 is
+`na`, so ask, do not assume); and it discharges displacement stress only. Where Process Industry Practices PNC00004 is
 invoked, its stress-critical list overrides the exemption for every line it names.
 [exemption-and-spans.md](references/exemption-and-spans.md).
 
@@ -204,7 +202,7 @@ invoked, its stress-critical list overrides the exemption for every line it name
 
 Compute both the bending and deflection criteria with `screen.support-span` and take the smaller
 span. E is at operating temperature; w includes contents, insulation, cladding and tracing; E,
-S and the allowable sag are user-supplied with their basis stated (a PIP PNC00004 project sets
+S and the allowable sag are user-supplied with their basis stated (a Process Industry Practices PNC00004 project sets
 the sag limit). Include `L_actual_ft` to test a proposed span. Concentrated loads, spans next
 to a change of direction, natural frequency near machinery and hydrotest on vapour lines are
 not covered and are called out. Calculate the span; never read a table span back from memory.
@@ -216,7 +214,7 @@ not covered and are called out. Calculate the span; never read a table span back
 
 Variable springs: variability |rate x travel| / hot load at most 25 % (MSS SP-58 7.7.1.2);
 constant supports: deviation at most 6 % (7.7.1.3). Report hot load, cold load, travel, rate and
-variability for **every** spring, installed and operating; one that tops or bottoms out in the
+variability for **every** spring, as-built and operating; one that tops or bottoms out in the
 cold case is a finding. `supports.spring-variability` takes `limit` in **percent** (25) but
 `supports.max-spring-rate` takes `variabilityLimit` as a **fraction** (0.25).
 [spring-hangers.md](references/spring-hangers.md).
@@ -229,52 +227,18 @@ trunnions, lugs and welded clips need a local-stress check (WRC 107 / 297 / 537 
 
 ## Owner practices
 
-Owner practices (a stress design criteria document, PIP PNC00004, PNC00001, RECE002) add rules
+Owner practices (a stress design criteria document, Process Industry Practices PNC00004, PNC00001, RECE002) add rules
 on top of the code: with and without friction runs, a sag limit, rod-hanger rotation limits,
 extra mandatory cases, hydrotest on permanent supports, machinery nozzle-load triggers and
 design-stage caps, no cold spring. **Ask whether one is invoked; do not assume.** Clause pointers
-and the PIP-invoked checks: [owner-practices.md](references/owner-practices.md). Open the
+and the Process Industry Practices-invoked checks: [owner-practices.md](references/owner-practices.md). Open the
 practice before citing a clause into a sealed calc, and state the code edition beside it.
 
 ---
 
 ## Running the tool
 
-`scripts/pipe_stress_check.py` (Python 3.9+, standard library only). Script paths are relative
-to this skill's directory. Call them by full path from wherever the session is working; do not
-change into the skill folder (in Cowork it is a read-only mount and the working directory is
-the outputs folder). Write `job.json` and every output file to the working directory, never into
-the skill folder, so the user can open and download them.
-
-- **Run `python scripts/pipe_stress_check.py list` first** for the exact field names (`SA`, not
-  `S_A`). Names are case-sensitive; unknown names exit 2.
-- **Every number you state comes from a script run**, including side comparisons, what-ifs and
-  every recomputation in a review: run the script again rather than computing in your head.
-- A pre-flight check stops impossible inputs with exit code 2 and warns on implausible ones;
-  quote those warnings ([tool-reference.md](references/tool-reference.md)).
-
-```
-python scripts/pipe_stress_check.py list
-python scripts/pipe_stress_check.py <module-id> --input '<json>'
-python scripts/pipe_stress_check.py <module-id> --input-file inputs.json
-python scripts/pipe_stress_check.py basis --code B31.1 --edition 2024
-```
-
-Modules ([tool-reference.md](references/tool-reference.md)):
-`piping.displacement-stress`, `piping.sustained-stress`, `piping.fatigue-factor`,
-`supports.spring-variability`, `supports.max-spring-rate`, `noncode.pipe-section`,
-`screen.support-span`, `screen.flexibility-exemption`.
-
-Each call prints a JSON envelope `{module, status, output, warnings, citation, inputs,
-user_supplied}` plus the status fields below; exit code 2 means bad input, including a record
-that conflicts with an input. Quote warnings and the `equation` string in the calc sheet.
-
-**Result status.** `result_status` is calculated, screening, manual check required, assumed,
-pointer only or not checked. Put `result_status_line` under the sheet title and `basis_section`
-(with a record) in section 1. While the status is manual check required, assumed or pointer
-only, write no PASS or OK: `banner` then holds the status word.
-
----
+In the full plugin a bundled script does this step. This edition has no scripts: work the method in this skill and its reference files by hand, as the edition notice at the top says, and present the result as this skill's output section describes.
 
 ## Output format: the calc sheet
 
@@ -300,7 +264,7 @@ temperature, notes. Interpolation shown. f derivation and cap reason shown. A so
 ### 4.1 Sustained    equation used, S_L, allowable, ratio, verdict
 ### 4.2 Occasional   each event separately, with its derivation; k or 1.33 and its duration basis
 ### 4.3 Expansion    range basis, S_E, S_A, ratio, verdict; SAM and settlement if present
-### 4.4 Installed / hydrotest   run or dismissed, with reason
+### 4.4 As-built / hydrotest   run or dismissed, with reason
 
 ## 5. Supports and nozzles (if in scope)
 Spans (both criteria, governing), spring table, local-stress checks called out,
@@ -311,7 +275,7 @@ Open items, values the user must confirm, anything that would change the conclus
 in a review, the severity-ranked register and the verdict.
 
 ## 7. References
-Every code paragraph, with edition; every PIP clause with edition and revision type.
+Every code paragraph, with edition; every Process Industry Practices clause with edition and revision type.
 ```
 
 "[material], [value] psi" with no table, edition or temperature is not a citation.
@@ -330,7 +294,7 @@ Run the checklist in [rejection-checklist.md](references/rejection-checklist.md)
 **Never reproduce, reconstruct, estimate or "recall" tabulated values**: allowable stresses for
 any material, elastic moduli, thermal expansion data, SIF or stress-index table entries and the
 equations behind them (B31J, Appendix D), B31.1 Table 121.5 spans, MSS SP-58 table values, ASCE
-7 coefficient tables or figures, PIP tables and figures. This applies even when the user asks
+7 coefficient tables or figures, Process Industry Practices tables and figures. This applies even when the user asks
 directly and even when a value seems widely known. Name the table, row and edition, and ask the
 user to read it from their licensed copy:
 

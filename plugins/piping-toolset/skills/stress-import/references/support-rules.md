@@ -2,7 +2,7 @@
 
 These rules place a **layout to analyse**, not a support design. Every rule support is
 ASSUMED; every BIM support is the contractor's layout. The analyst decides. The rules are job
-keys of `pcf2caesar.py` and `pcf_prep.py` (`support_rules`, `boundary_rules`); the numbers
+keys of the pcf2caesar script and the pcf_prep script (`support_rules`, `boundary_rules`); the numbers
 below are the defaults one central-plant job used and are placeholders until the project
 specification replaces them.
 
@@ -33,10 +33,10 @@ Rules of engagement that cost time when ignored:
 
 ## The span table is a project input
 
-`span_table_ft` (the builders) and `--span-table` (`pcf_check.py`) take the maximum horizontal
+`span_table_ft` (the builders) and `span-table` option (the pcf_check script) take the maximum horizontal
 span by NPS **from the project specification** (the hangers-and-supports section) or from the
-analyst, and `riser_max_ft` / `--vert-max-ft` the vertical limit. No table is embedded and
-none is read back from memory: without one, `pcf_check.py` says the span check was skipped. A
+analyst, and `riser_max_ft` / `vert-max-ft` option the vertical limit. No table is embedded and
+none is read back from memory: without one, the pcf_check script says the span check was skipped. A
 specification table is a geometric layout rule, not a code allowable; the stress check of the
 span belongs to the `pipe-stress-check` skill.
 

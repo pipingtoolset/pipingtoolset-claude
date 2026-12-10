@@ -45,7 +45,7 @@ Do not ask the user to upload a standard's PDF.
 | b0 | N/2 flat; N/8 ring joint | Effective gasket width rules, Table 4.16.3 |
 | b | b0 if b0 <= 0.25 in, else 0.5 sqrt(b0) | Eq. 4.16.1 to 4.16.3 |
 | G | (ID + OD)/2 if b0 <= 0.25 in, else OD - 2b | Table 4.16.3 |
-| Bolt root area | pi/4 (D - 1.299038/n)^2, n threads per inch | UN thread geometry |
+| Bolt root area | pi/4 (D - 1.299038/n)², n threads per inch | UN thread geometry |
 | g0 | (pipe OD - B)/2 | Equals the nominal pipe wall tn (the VIII-2 4.16.13 definition of g0) only if the bore B equals the pipe ID. If B differs, enter g0 as the nominal pipe wall; the tool warns on every hub run |
 | g1 | (X - B)/2 | Hub thickness at the base |
 | h | Y - t | Hub length |
@@ -55,7 +55,7 @@ For a ring joint the tool applies the same b0 test: G is the mean of the contact
 ## Loads from the piping program
 
 - **F:** the axial force along the flange axis, signed, tension positive. Confirm the program's sign convention for the node and the direction the element leaves it.
-- **M:** the resultant of the two bending components, sqrt(M1^2 + M2^2), not either component alone, and not the torsion.
+- **M:** the resultant of the two bending components, sqrt(M1² + M2²), not either component alone, and not the torsion.
 - **Units:** the single most common error. Programs report in lbf and ft-lbf, lbf and in-lbf, N and N-m, or kN and kN-m. Convert to lbf and in-lbf, or give the screen `M_ft_lbf`. `aux.app2-flange-integral` takes `Mext` in **ft-lbf**; use `Mext_in_lbf` for in-lbf.
 - **Which case:** run the screen per load case, with that case's pressure. Sustained plus pressure, operating, and occasional cases give different F and M. An envelope of the worst F and the worst M from different cases is conservative; say so if you use it.
 - **Torsion and shear:** neither method uses them. List them as reported and not used.

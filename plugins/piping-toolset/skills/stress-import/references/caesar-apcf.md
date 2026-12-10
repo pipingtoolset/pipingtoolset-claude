@@ -8,7 +8,7 @@ for a drawing-built PCF; this file is the import and repair side for any PCF.
 
 | Setting | Use | Why |
 |---|---|---|
-| Start node / increment | **cannot be set per file** in practice: every file numbers 10, 20, 30 ... | Two lines imported into one job collide. Renumber afterwards with `scripts/fix_cii.py`, never by hand |
+| Start node / increment | **cannot be set per file** in practice: every file numbers 10, 20, 30 ... | Two lines imported into one job collide. Renumber afterwards with the fix_cii script, never by hand |
 | Condense rigids | **off** | On merges flanges, valves and couplings and loses their weights |
 | Condense tees / elbows | on | Keeps the node count sane |
 | Diameter limit | job dependent (2 in is common) | Drops the small bore the PCF still carries |
@@ -17,13 +17,13 @@ for a drawing-built PCF; this file is the import and repair side for any PCF.
 | Attribute map (`PCF_MAP.xml`) | Super PCF template | DESIGN-TEMPERATURE to T1, DESIGN-PRESSURE to P1, INSULATION-THICKNESS, PIPELINE-REFERENCE to the line number. The stress-iso template maps different names |
 
 Per-line T/P only land from **per-line PCFs**. A combined PCF carries none, so import the
-per-line files, or import the combined file and let `fix_cii.py` set T1/P1 by line.
+per-line files, or import the combined file and let the fix_cii script set T1/P1 by line.
 
 **Job names:** no periods (a name like `CHR_11.03` left a 0-byte database and a stray job).
 Work from a local folder, not a synced cloud drive.
 
-**Fluid:** the neutral file carries a **density in lb/in^3**, not a specific gravity.
-`SPECIFIC-GRAVITY 1.0` in a PCF imported as 1.0 lb/in^3 (27.7 x water) and the centre-of-gravity
+**Fluid:** the neutral file carries a **density in lb/in³**, not a specific gravity.
+`SPECIFIC-GRAVITY 1.0` in a PCF imported as 1.0 lb/in³ (27.7 x water) and the centre-of-gravity
 report showed 3.7 million lb of fluid in a 100,000 lb system. Do not write `SPECIFIC-GRAVITY` in
 the PCF; set the density in the fixer (water 62.4/1728 = 0.03611) or in Classic Input as
 `1.0SG`. Read the centre-of-gravity report before any run.
@@ -51,7 +51,7 @@ PTS-ANC 1
 ```
 
 `+ANC` is **wrong**: it imports as restraint code 6 (a nameless one-directional type), not
-code 1 (ANC). Use `ANC` with no sign. `fix_cii.py` converts code 6 to 1 if the map was wrong.
+code 1 (ANC). Use `ANC` with no sign. the fix_cii script converts code 6 to 1 if the map was wrong.
 Without a map entry the importer falls back to SKEY + SUPPORT-DIRECTION: `ANCH` gives an
 anchor, `SKID` + `UP` gives +Y, and friction and guides are lost.
 
@@ -78,7 +78,7 @@ rigids with the vendor weight, i = 1.0, and list the assumption for the analyst.
 ## 4. The neutral file (`.CII`, format 5.0, CAESAR II 15)
 
 Sections are headed `#$ NAME`. Reals are `%13.6E` fields, two leading spaces, six per line.
-`scripts/cii.py` parses it; `fix_cii.py` edits it; `verify_cii.py` proves the edit.
+the cii script parses it; the fix_cii script edits it; the verify_cii script proves the edit.
 
 | Section | Layout the scripts rely on |
 |---|---|
@@ -93,7 +93,7 @@ Sections are headed `#$ NAME`. Reals are `%13.6E` fields, two leading spaces, si
 | UNITS | conversion constants and labels |
 
 CAESAR II frame is X, **Y up**, Z. PCF frame is X, Y, **Z up**. Map CAESAR II (x, y, z) to PCF
-(x, -z, y): that is what `fix_cii.py` uses to match nodes to PCF points (0.009 in residual on
+(x, -z, y): that is what the fix_cii script uses to match nodes to PCF points (0.009 in residual on
 the proven job).
 
 Node coordinates: seed from COORDS, then propagate element deltas both ways until every node
@@ -105,7 +105,7 @@ node numbers rise along each run (the standing complaint about scrambled numberi
 band below 9999: AutoPIPE renames CAESAR II nodes at 10000 and above alphanumerically.
 
 Workflow: APCF import, export the neutral file (Tools > External Interfaces > CAESAR II Neutral
-File), `fix_cii.py`, `verify_cii.py` PASS, convert back under a new job name, error checker,
+File), the fix_cii script, the verify_cii script PASS, convert back under a new job name, error checker,
 export the NTXT and OUT for the audit. Extend the fixer (and its checks) before touching a
 section it does not yet handle: it refuses a file whose DISPLMNT, FORCMNT, EQUIPMNT, FLANGES,
 EXPJT, UNIFORM, WIND or OFFSETS section is not empty.

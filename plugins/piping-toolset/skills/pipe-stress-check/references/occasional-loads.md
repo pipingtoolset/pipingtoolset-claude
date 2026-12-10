@@ -29,9 +29,9 @@ apply 0.6 to wind and 0.7 to earthquake. The piping codes differ:
 ## 3. Wind on the pipe
 
 ```
-7-10:  qz = 0.00256 Kz Kzt Kd V^2              w = qz G Cf D_eff
-7-16:  qz = 0.00256 Kz Kzt Kd Ke V^2   (26.10-1)   w = qz G Cf D_eff
-7-22:  qz = 0.00256 Kz Kzt Ke V^2      (26.10-1)   w = qz Kd G Cf D_eff   (from F = qz Kd G Cf Af, 29.4-1)
+7-10:  qz = 0.00256 Kz Kzt Kd V²              w = qz G Cf D_eff
+7-16:  qz = 0.00256 Kz Kzt Kd Ke V²   (26.10-1)   w = qz G Cf D_eff
+7-22:  qz = 0.00256 Kz Kzt Ke V²      (26.10-1)   w = qz Kd G Cf D_eff   (from F = qz Kd G Cf Af, 29.4-1)
 
 qz psf, V mph (Risk Category map), G = 0.85 rigid, D_eff = OD over insulation or jacket in ft,
 Cf = round-section force coefficient (7-16 / 7-22 Fig. 29.4-1; 7-10 Fig. 29.5-1) by h/D, D sqrt(qz) and roughness
