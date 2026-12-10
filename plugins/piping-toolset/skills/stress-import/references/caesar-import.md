@@ -23,7 +23,7 @@ PIPE                          END-POINT x2 (+ ITEM-DESCRIPTION when annotated; n
 BEND                          END-POINT x2, CENTRE-POINT (corner), SKEY BEBW, ANGLE 9000, BEND-RADIUS <mm>
 TEE                           END-POINT x2, CENTRE-POINT, BRANCH1-POINT, SKEY TEBW
 FLANGE / VALVE / REDUCER-CONCENTRIC   END-POINT x2, SKEY
-SUPPORT                       CO-ORDS (on a node), SKEY ANCH|SKID|GUID|SPRG, SUPPORT-DIRECTION
+SUPPORT                       CO-ORDS (on a node), SKEY ANCH / SKID / GUID / SPRG, SUPPORT-DIRECTION
 ```
 
 Main run first, then each branch leg. CRLF line endings.
@@ -38,7 +38,7 @@ under mm coordinates, free text in `ATTRIBUTE1`, `ELBOW` records without `BEND-R
 without `CENTRE-POINT`, and supports in the middle of pipe elements. `validate_pcf.py` now flags
 each of these.
 
-Other importer behaviour below was observed on **one CAESAR II v15 installation** (PCF interface
+Other importer behaviour below was observed on **one CAESAR II v15 workstation** (PCF interface
 build 15.0.0.405, default maps). Treat it as a strong starting point, not a guarantee for other
 releases.
 

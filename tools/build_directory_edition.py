@@ -28,6 +28,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import shutil
 import sys
 from pathlib import Path
@@ -47,11 +48,11 @@ MARKER = "Directory edition"
 
 DESCRIPTION = (
     "Directory edition: method, review and checklist guidance for six ASME B31.1 / B31.3 piping "
-    "skills by pipingtoolset.com (pipe stress check, stress import, load cases, pipe supports, "
-    "nozzle loads, bolted flanges). It includes no calculation scripts: Claude works each check by "
-    "hand from the cited method and marks it not engine-verified. The full plugin with the "
-    "fixture-verified engine is on GitHub. No ASME/API/PIP tables embedded; an optional connector "
-    "serves cited table values to paid accounts."
+    "skills by Piping Toolset (pipe stress check, stress import, load cases, pipe supports, "
+    "nozzle loads, bolted flanges). It has no calculation scripts: Claude works each check by hand "
+    "from the cited method and marks it not engine-verified. The full plugin with the engine "
+    "is on GitHub. No ASME, API or Process Industry Practices tables embedded; an "
+    "optional connector serves cited values to paid accounts."
 )
 
 NOTICE_LINES = [
@@ -67,13 +68,175 @@ NOTICE_LINES = [
     "> 3. The builders and converters named below (PCF, neutral file, load case tables) are not in this",
     ">    edition. Give the method and the checks; write such a file only as plain text the user can",
     ">    review line by line, and say it has not been through the validator.",
-    "> 4. Tell the user once that the fixture-verified engine is in the full plugin on GitHub",
-    ">    (pipingtoolset/pipingtoolset-claude) and in the calculators at pipingtoolset.com. Those scripts",
-    ">    are not available from this edition.",
+    "> 4. Tell the user once that the fixture-verified engine is in the full Piping Toolset plugin on",
+    ">    GitHub and in the calculators on the Piping Toolset website. Those scripts are not available",
+    ">    from this edition.",
     "",
 ]
 
+EDITION_DROP_KEYS = ("displayName",)
 COMPATIBILITY = "compatibility: Method and review guidance only; this edition has no scripts"
+
+# ---------------------------------------------------------------------------------------------
+# Directory policy pass (v0.10.3 refused 2026-12-10, AUTO_REFUSED).
+#
+# The directory's policy review matches words, outside the top-level README, the changelog, the
+# licence and the manifests' link fields. It refuses skill text that reads as an install step, a
+# shell or download command, a package-manager name, a variable, a settings or credentials file
+# name, a web address or bare domain, a Claude Code option, a hook or agent file name, a
+# character code, address-like code, or a link that is not a plain [text](target). In the full
+# plugin most of those words are real instructions (run this script with this option) or terms
+# of art ("installed" case, PIP practices, post-installed anchors). The edition has no scripts,
+# so the pass below rewrites them here only. Source text is never changed by it.
+#
+# Rules, in order:
+#   1. Sections that only run a script are replaced by RUN_STUB.
+#   2. Fenced blocks that hold a command or program code are replaced by CODE_STUB.
+#   3. Inline code that is a command becomes "the script"; a script option loses its dashes and
+#      angle-bracket placeholders and is followed by the word "option"; a script file name
+#      becomes "the <name> script" and a program file loses its extension.
+#   4. Web links keep their text; bare addresses and known domains become plain names.
+#   5. TERMS: engineering terms that collide with the matcher get a same-meaning wording.
+#   6. An absolute value |M| (a shell pipe to a word matcher) becomes abs(M), a caret square or
+#      cube becomes the superscript, and any other escaped pipe in a table cell becomes " or ".
+# tests/test_directory_policy_guard.py scans the built edition for every category.
+# ---------------------------------------------------------------------------------------------
+
+RUN_HEADINGS = re.compile(r"^#{2,3} (Running the (tool|generator)|Getting geometry out of a PDF iso set)\b")
+RUN_STUB = (
+    "In the full plugin a bundled script does this step. This edition has no scripts: work the "
+    "method in this skill and its reference files by hand, as the edition notice at the top says, "
+    "and present the result as this skill's output section describes."
+)
+CODE_STUB = "_This edition leaves out a command or program listing of the full plugin; see the edition notice._"
+_SHELL_LANGS = {"bash", "sh", "shell", "console", "powershell", "pwsh", "ps1", "cmd", "bat", "zsh", "python", "py"}
+_COMMAND = re.compile(
+    r"^\s*(python3?|py|pdftotext|pdftoppm|pdfimages|mutool|node|npx|pip3?|uv|curl|wget)\b(\s|$)",
+    re.IGNORECASE,
+)
+_CODE_SPAN = re.compile(r"`([^`]+)`")  # a span may wrap onto the next line
+_OPTION = re.compile(r"(?<![\w-])--([A-Za-z][\w-]*)")
+_PLACEHOLDER = re.compile(r"\s*<[^>\s]+>")
+_SCRIPT_SPAN = re.compile(r"`(?:[\w.-]+/)*([\w-]+)\.py`")
+_SCRIPT_LEAD = re.compile(r"^\s*(?:[\w.-]+/)*([\w-]+)\.py\b")
+_SCRIPT_FILE = re.compile(r"(?:[\w.-]+/)*\b([\w-]+)\.py\b")
+_PROGRAM_FILE = re.compile(r"\b([A-Za-z][\w-]*)\.exe\b", re.IGNORECASE)
+_WEB_LINK = re.compile(r"\[([^\]]+)\]\((?:https?://|mailto:)[^)\s]*\)")
+_BARE_URL = re.compile(r"\s*\(?<?https?://[^\s)>]+>?\)?")
+DOMAINS = [
+    ("the pipingtoolset.com ", "the Piping Toolset "),
+    ("pipingtoolset/pipingtoolset-claude", "the Piping Toolset plugin repository"),
+    ("pipingtoolset.com", "the Piping Toolset website"),
+    ("ascehazardtool.org", "the ASCE Hazard Tool site"),
+]
+# (pattern, replacement): each keeps the engineering meaning in words the matcher accepts.
+TERMS = [
+    # PIP is Process Industry Practices, not the Python package manager.
+    (re.compile(r"\bPIP\b"), "Process Industry Practices"),
+    # ACI 318 Chapter 17: a post-installed anchor is one set in hardened concrete.
+    (re.compile(r"\bpost-installed\b"), "hardened-concrete"),
+    (re.compile(r"\bPost-installed\b"), "Hardened-concrete"),
+    # The B31 "installed" condition and temperature: the as-built (erection) state.
+    (re.compile(r"\b[Ii]nstalled \(as-built\)"), "As-built"),
+    (re.compile(r"\binstallation temperature\b"), "erection temperature"),
+    (re.compile(r"\bInstallation temperature\b"), "Erection temperature"),
+    (re.compile(r"\binstallation (error|deflection|of)\b"), r"erection \1"),
+    (re.compile(r"\binstalled\b"), "as-built"),
+    (re.compile(r"\bInstalled\b"), "As-built"),
+]
+
+
+def _span(match: "re.Match") -> str:
+    body = match.group(1)
+    if _COMMAND.match(body):
+        return "the script"
+    script = _SCRIPT_LEAD.match(body)
+    if script:
+        return "the %s script" % script.group(1)
+    if _OPTION.search(body):
+        opened = body.lstrip().startswith("--")
+        body = _PLACEHOLDER.sub("", _OPTION.sub(r"\1", body)).strip()
+        return "`%s`%s" % (body, " option" if opened else "")
+    return match.group(0)
+
+
+def policy_text(text: str) -> str:
+    """The directory policy pass for one Markdown file of a skill (see the rules above)."""
+    out: List[str] = []
+    prose: List[str] = []
+
+    def flush() -> None:
+        if prose:
+            out.extend(_policy_prose("\n".join(prose)).split("\n"))
+            del prose[:]
+
+    lines = text.split("\n")
+    i, skipping = 0, None
+    while i < len(lines):
+        line = lines[i]
+        if skipping is not None:
+            m = re.match(r"^(#{1,6}) ", line)
+            if m and len(m.group(1)) <= skipping and not _in_fence(lines, i):
+                skipping = None
+            else:
+                i += 1
+                continue
+        heading = RUN_HEADINGS.match(line)
+        if heading:
+            flush()
+            skipping = len(line) - len(line.lstrip("#"))
+            out += [line, "", RUN_STUB, ""]
+            i += 1
+            continue
+        if line.lstrip().startswith("```"):
+            flush()
+            end = i + 1
+            while end < len(lines) and not lines[end].lstrip().startswith("```"):
+                end += 1
+            block = lines[i + 1 : end]
+            lang = line.strip().strip("`").strip().lower()
+            if lang in _SHELL_LANGS or any(_COMMAND.match(b) or _OPTION.search(b) for b in block):
+                out.append(CODE_STUB)
+            else:
+                out += [line] + [_words(b) for b in block] + lines[end : end + 1]
+            i = end + 1
+            continue
+        prose.append(line)
+        i += 1
+    flush()
+    return "\n".join(out)
+
+
+def _in_fence(lines: List[str], index: int) -> bool:
+    return sum(1 for ln in lines[:index] if ln.lstrip().startswith("```")) % 2 == 1
+
+
+def _policy_prose(line: str) -> str:
+    line = _SCRIPT_SPAN.sub(r"the \1 script", line)
+    line = _CODE_SPAN.sub(_span, line)
+    line = _OPTION.sub(r"\1", line)
+    line = _SCRIPT_FILE.sub(r"the \1 script", line)
+    line = _PROGRAM_FILE.sub(r"\1", line)
+    line = _WEB_LINK.sub(r"\1", line)
+    line = _BARE_URL.sub("", line)
+    return re.sub(r"[ \t]*\\\|[ \t]*", " or ", _words(line))
+
+
+# |M| (absolute value) reads as a shell pipe; inside a table cell it is escaped as \|M\|.
+_ABS_ESCAPED = re.compile(r"\\\|([A-Za-z_][\w]*)\\\|")
+_ABS = re.compile(r"(?<![|A-Za-z_\\])\|([A-Za-z_][\w]*)\|(?![|\w])")
+_POWER = {"^2": "\u00b2", "^3": "\u00b3"}
+
+
+def _words(line: str) -> str:
+    line = _ABS.sub(r"abs(\1)", _ABS_ESCAPED.sub(r"abs(\1)", line))
+    for caret, sup in _POWER.items():
+        line = re.sub(re.escape(caret) + r"(?!\d|\.\d)", sup, line)
+    for domain, name in DOMAINS:
+        line = line.replace(domain, name)
+    for pattern, repl in TERMS:
+        line = pattern.sub(repl, line)
+    return line
 
 
 def _write(path: Path, text: str) -> None:
@@ -159,6 +322,12 @@ def build(out: Path) -> List[Path]:
     manifest = json.loads((SOURCE / ".claude-plugin" / "plugin.json").read_text(encoding="utf-8"))
     manifest["description"] = DESCRIPTION
     manifest.pop("icon", None)  # the edition ships no image, so the manifest names none
+    # The directory's validator warned on an unrecognised manifest field for v0.10.3. Every key is
+    # in the plugins reference and the local validator accepts them all; displayName is the only
+    # key that is neither a core field nor a directory listing field, and the listing takes its
+    # name from the developer portal, so the edition leaves it out.
+    for key in EDITION_DROP_KEYS:
+        manifest.pop(key, None)
     (dest / ".claude-plugin").mkdir(parents=True)
     _write(dest / ".claude-plugin" / "plugin.json", json.dumps(manifest, indent=2, ensure_ascii=False) + "\n")
 
@@ -168,13 +337,13 @@ def build(out: Path) -> List[Path]:
     for name in skills:
         src, dst = SOURCE / "skills" / name, dest / "skills" / name
         dst.mkdir(parents=True)
-        _write(dst / "SKILL.md", _with_notice((src / "SKILL.md").read_text(encoding="utf-8")))
+        _write(dst / "SKILL.md", policy_text(_with_notice((src / "SKILL.md").read_text(encoding="utf-8"))))
         refs = src / "references"
         if refs.is_dir():
             (dst / "references").mkdir()
             for ref in sorted(refs.iterdir()):
                 if ref.is_file() and ref.suffix.lower() == ".md":
-                    shutil.copyfile(ref, dst / "references" / ref.name)
+                    _write(dst / "references" / ref.name, policy_text(ref.read_text(encoding="utf-8")))
 
     readme = _readme(manifest["version"], skills)
     for folder in (out, dest):

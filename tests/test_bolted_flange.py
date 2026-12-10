@@ -815,7 +815,7 @@ class SkillContent(unittest.TestCase):
         self.assertIn("Wall thickness, MAWP, hydrotest and leak-test pressure: outside this pack.", self.text)
         self.assertIn("`pipe-stress-check`", self.text)
         self.assertIn("`nozzle-load`", self.text)
-        self.assertIn("if it is installed", self.text)
+        self.assertIn("if it is enabled", self.text)
 
     def test_required_sections_present(self):
         low = self.text.lower()
