@@ -74,7 +74,7 @@ NOTICE_LINES = [
     "",
 ]
 
-EDITION_DROP_KEYS = ("displayName",)
+IDENTITY_KEYS = ("name", "displayName", "author")
 COMPATIBILITY = "compatibility: Method and review guidance only; this edition has no scripts"
 
 # ---------------------------------------------------------------------------------------------
@@ -322,12 +322,9 @@ def build(out: Path) -> List[Path]:
     manifest = json.loads((SOURCE / ".claude-plugin" / "plugin.json").read_text(encoding="utf-8"))
     manifest["description"] = DESCRIPTION
     manifest.pop("icon", None)  # the edition ships no image, so the manifest names none
-    # The directory's validator warned on an unrecognised manifest field for v0.10.3. Every key is
-    # in the plugins reference and the local validator accepts them all; displayName is the only
-    # key that is neither a core field nor a directory listing field, and the listing takes its
-    # name from the developer portal, so the edition leaves it out.
-    for key in EDITION_DROP_KEYS:
-        manifest.pop(key, None)
+    # The edition keeps name, displayName and author exactly as the full plugin has them. The
+    # directory refused v0.10.4 (2026-12-10) because displayName had been left out: its automated
+    # review cannot accept a version whose name differs from the earlier ones by itself.
     (dest / ".claude-plugin").mkdir(parents=True)
     _write(dest / ".claude-plugin" / "plugin.json", json.dumps(manifest, indent=2, ensure_ascii=False) + "\n")
 

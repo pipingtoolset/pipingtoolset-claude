@@ -8,6 +8,16 @@ keep a defect until the plugin is updated, so each such entry names the skill, t
 affected inputs and the release that fixed it. GitHub Releases carry the same
 label and are the recall channel.
 
+## [0.10.5] — 2026-12-10
+
+**Directory edition manifest only.** The plugin installed from GitHub, Cowork or Codex is unchanged apart from the version number. This is not an UNCONSERVATIVE-FIX release.
+
+### Fixed
+- The directory edition's `plugin.json` keeps `displayName` ("PipingToolset") again. 0.10.4 left it out on the guess that it was the unrecognised field in the 0.10.3 review. The directory then refused 0.10.4 (`AUTO_REFUSED`): its automated review cannot accept, by itself, a version whose name differs from the earlier ones. `name`, `displayName` and `author` in the edition now match the full plugin and every earlier version.
+
+### Tests
+- `tests/test_directory_policy_guard.py` requires the edition's `name`, `displayName` and `author` to equal the full plugin's.
+
 ## [0.10.4] — 2026-12-10
 
 **Directory edition wording only.** No calculation, script, status, exit code or fixture changes. The plugin installed from GitHub, Cowork or Codex changes in six sentences of wording, listed below. This is not an UNCONSERVATIVE-FIX release.
@@ -19,7 +29,7 @@ label and are the recall channel.
   - web links keep their text and the site is named in words;
   - `PIP` becomes "Process Industry Practices" (the matcher reads it as the Python package manager), post-installed anchors become hardened-concrete anchors (the ACI 318 Chapter 17 definition), and the installed case and temperature become the as-built case and the erection temperature;
   - an absolute value `|M|` (read as a shell pipe) becomes `abs(M)`, a squared or cubed term takes the superscript, and an escaped pipe in a table cell becomes "or".
-- Directory edition manifest: `displayName` is left out (the listing takes its name from the developer portal), and the description names no domain and spells out Process Industry Practices. The edition still ships no image, so it has no icon.
+- Directory edition manifest: `displayName` is left out (reverted in 0.10.5), and the description names no domain and spells out Process Industry Practices. The edition still ships no image, so it has no icon.
 - Wording in the full plugin: "if it is installed" now reads "if it is enabled" (hand-offs between skills, eight places); "so the user can open and download them" now reads "so the user can open them"; a CAESAR II note says "workstation" for "installation"; the PCF support SKEY list reads `ANCH / SKID / GUID / SPRG`.
 
 ### Tests
