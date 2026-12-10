@@ -1,9 +1,10 @@
 """The directory edition meets the plugin directory's rule for a non-Verified organization.
 
 The directory refused v0.10.1 on 2026-11-11: from an organization that is not Verified it
-accepts only Markdown, text, JSON, YAML and PNG / JPEG / GIF / WebP / ICO files, none
-beginning with the interpreter marker. tools/build_directory_edition.py writes a second tree
-without the scripts; the release job commits it to the ``directory`` branch. These tests
+accepts only Markdown, text, JSON and YAML files, none beginning with the interpreter marker.
+It refused v0.10.2 on 2026-12-09 for the icon: its automated review cannot check an image or
+a font. tools/build_directory_edition.py writes a second tree without the scripts and without
+any image; the release job commits it to the ``directory`` branch. These tests
 build that tree and hold it to the rule, so a new file type in the plugin cannot reach the
 directory branch unnoticed.
 """
@@ -40,9 +41,11 @@ class DirectoryEdition(unittest.TestCase):
     def test_tree_meets_the_directory_rule(self):
         self.assertEqual(edition.violations(self.out), [])
 
-    def test_no_script_or_vector_file_is_shipped(self):
+    def test_no_script_image_or_font_file_is_shipped(self):
         suffixes = {p.suffix.lower() for p in self.files}
-        self.assertFalse(suffixes & {".py", ".svg", ".sh", ".ps1", ".js"}, suffixes)
+        self.assertFalse(suffixes & {".py", ".sh", ".ps1", ".js"}, suffixes)
+        self.assertFalse(suffixes - {".md", ".json", ""}, suffixes)
+        self.assertFalse((self.plugin / "assets").exists())
         self.assertFalse([p for p in self.files if "scripts" in p.parts])
 
     def test_all_six_skills_keep_their_method_text(self):
@@ -72,7 +75,8 @@ class DirectoryEdition(unittest.TestCase):
         self.assertTrue(here["description"].startswith(edition.MARKER))
         self.assertIn("no calculation scripts", here["description"])
         self.assertLessEqual(len(here["description"]), 500)
-        self.assertTrue((self.plugin / here["icon"]).is_file())
+        self.assertIn("icon", full)
+        self.assertNotIn("icon", here)
 
     def test_readme_says_what_is_left_out(self):
         for folder in (self.out, self.plugin):
@@ -102,6 +106,22 @@ class DirectoryEdition(unittest.TestCase):
             self.assertIn("file type is outside the allowed list", found)
             self.assertIn("begins with the interpreter marker", found)
             self.assertIn("is under a scripts folder", found)
+
+    def test_violations_catches_an_image_a_font_and_an_icon_key(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "e"
+            edition.build(out)
+            plugin = out / edition.PLUGIN_REL
+            (plugin / "assets").mkdir()
+            (plugin / "assets" / "icon.png").write_bytes(b"\x89PNG\r\n")
+            (plugin / "assets" / "face.woff2").write_bytes(b"wOF2")
+            manifest_path = plugin / ".claude-plugin" / "plugin.json"
+            manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+            manifest["icon"] = "./assets/icon.png"
+            manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+            found = edition.violations(out)
+            self.assertEqual(len([f for f in found if "file type is outside the allowed list" in f]), 2, found)
+            self.assertIn("plugin.json names an icon; the edition ships no image", found)
 
 
 if __name__ == "__main__":
