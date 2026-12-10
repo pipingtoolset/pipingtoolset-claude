@@ -110,8 +110,11 @@ class DirectoryPolicyGuard(unittest.TestCase):
         manifest = json.loads((self.plugin / ".claude-plugin" / "plugin.json").read_text(encoding="utf-8"))
         for name, rx in CATEGORIES.items():
             self.assertIsNone(rx.search(manifest["description"]), name)
-        for key in edition.EDITION_DROP_KEYS:
-            self.assertNotIn(key, manifest)
+        full = json.loads((ROOT / edition.PLUGIN_REL / ".claude-plugin" / "plugin.json").read_text(encoding="utf-8"))
+        for key in edition.IDENTITY_KEYS:  # v0.10.4 was refused for a name change (displayName dropped)
+            self.assertIn(key, full)
+            self.assertEqual(manifest[key], full[key], key)
+        self.assertEqual(manifest["displayName"], "PipingToolset")
         for key in ("homepage", "documentationUrl", "supportUrl", "privacyPolicyUrl", "termsOfServiceUrl"):
             self.assertTrue(manifest[key].startswith("https://"), key)
 
