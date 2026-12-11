@@ -10,7 +10,10 @@ and the optimizer never ranks such a design as passing. The reviewer's major fin
 as defence in depth.
 
 The constructed cases are the shipped ps-201 CAESAR II example with the method switched and
-the load cases edited; every number is an engine number from support_calc.run.
+the load cases edited; every number is an engine number from support_calc.run. Since 0.10.6
+(tension-row breakout group, ACI 17.6.2.3.2) every pipe load is also scaled by LOAD_SCALE so
+that the anchorage of these scenarios passes on its ratio again; the governing row is now the
+tension breakout instead of the 318-19 trilinear interaction.
 
 Standard library only:  python -m unittest discover -s tests -v
 """
@@ -46,9 +49,15 @@ def example():
         return json.load(fh)
 
 
-def case(method, wind=1.5, eq=False, optimize=False, arm=None, aci="318-19"):
-    """ps-201 with the method set, WIN scaled by `wind` (None drops it), EQ dropped (False),
-    kept (True) or scaled (a number), and optionally the arm shape changed."""
+# 0.10.6: at the shipped loads the tension-row breakout group fails every ps-201 anchorage scenario
+# below (ASD-5a-+T 1.5306), so no guard scenario survives; 0.55 restores the pass-on-its-ratio cases.
+LOAD_SCALE = 0.55
+
+
+def case(method, wind=1.5, eq=False, optimize=False, arm=None, aci="318-19", scale=LOAD_SCALE):
+    """ps-201 with the method set, every load case scaled by `scale`, WIN scaled by `wind` (None
+    drops it), EQ dropped (False), kept (True) or scaled (a number), and optionally the arm shape
+    changed."""
     s = example()
     s["design"]["method"] = method
     # The guard is about the ASD 1/1.5 project basis, which is the same under either ACI edition.
@@ -63,6 +72,8 @@ def case(method, wind=1.5, eq=False, optimize=False, arm=None, aci="318-19"):
         s["optimize"] = False
     for p in s["pipes"]:
         c = p["loads"]["cases"]
+        for k in list(c):
+            c[k] = [x * scale for x in c[k]]
         if wind is None:
             del c["WIN"]
         else:
@@ -132,21 +143,21 @@ class GuardFires(unittest.TestCase):
         self.assertTrue(LD.asd_wind_combo(st["combo"]))
         self.assertEqual(st["status"], GUARD)
         self.assertEqual(st["engineStatus"], "pass")
-        self.assertAlmostEqual(st["ratio"], 0.8149, places=4)          # engine number, not re-factored
+        self.assertAlmostEqual(st["ratio"], 0.8361, places=4)          # engine number, not re-factored
         self.assertEqual(st["asdWindGuard"]["reason"], HEAD)
 
     def test_envelope_cannot_pass(self):
         env = self.doc["envelope"]
         self.assertEqual(env["status"], GUARD)
         self.assertEqual([g["stage"] for g in env["guards"]], ["Anchorage"])
-        self.assertEqual(env["guards"][0]["check"], "Tension-shear interaction")
+        self.assertEqual(env["guards"][0]["check"], "Concrete breakout (tension)")
         others = [s for s in env["stages"] if s["component"] != "anchorage"]
         self.assertTrue(all(engine(s) == "pass" for s in others))     # no stage fails on its ratio
 
     def test_cli_verdict_names_the_stage_and_exits_3_without_pass(self):
         code, line = cli(self.spec)
         self.assertEqual(code, 3)
-        self.assertTrue(line.startswith(HEAD + " - Anchorage / Tension-shear interaction = 0.8149 (ASD-5a-+T)"),
+        self.assertTrue(line.startswith(HEAD + " - Anchorage / Concrete breakout (tension) = 0.8361 (ASD-5a-+T)"),
                         line)
         self.assertNotIn("PASS", line)
         self.assertEqual(R.cli_verdict(self.doc), line)
@@ -154,11 +165,11 @@ class GuardFires(unittest.TestCase):
     def test_report_banner_and_stage_say_manual_check_required(self):
         md = R.markdown(self.doc)
         banners = [ln for ln in md.splitlines() if ln.startswith("> ")]
-        self.assertTrue(banners[0].startswith(f"> **{HEAD}** - held: Anchorage / Tension-shear interaction"))
+        self.assertTrue(banners[0].startswith(f"> **{HEAD}** - held: Anchorage / Concrete breakout (tension)"))
         self.assertFalse([b for b in banners if "PASS" in b], banners)
-        self.assertIn("### Anchorage - MANUAL CHECK REQUIRED (max UR 0.815, combination ASD-5a-+T)", md)
+        self.assertIn("### Anchorage - MANUAL CHECK REQUIRED (max UR 0.836, combination ASD-5a-+T)", md)
         self.assertIn("**Validity guard - ASD anchorage under wind** (code-basis item 10; owner ruling 2026-10-30", md)
-        self.assertIn("| ACI 318-19 Ch. 17 - anchorage | 17.5.4, 17.6, 17.7, 17.8; Table 21.2.1 | 0.815 | manual check required |", md)
+        self.assertIn("| ACI 318-19 Ch. 17 - anchorage | 17.5.4, 17.6, 17.7, 17.8; Table 21.2.1 | 0.836 | manual check required |", md)
         self.assertIn("manual check required", [r["status"] for r in self.doc["compliance"]])
 
     def test_major_finding_kept_and_says_the_guard_applied(self):
@@ -191,14 +202,14 @@ class GuardOn31825(unittest.TestCase):
         s["design"]["baseplate"]["anchorCategory"] = 1
         doc = support_calc.run(s, optimize=False)
         st = anchorage(doc)
-        self.assertEqual((st["combo"], st["ratio"]), ("ASD-5a-+T", 0.8667))
+        self.assertEqual((st["combo"], st["ratio"]), ("ASD-5a-+T", 0.9473))
         self.assertEqual(st["status"], GUARD)
         self.assertEqual(st["engineStatus"], "pass")
         self.assertIn("ACI CODE-318-25", " ".join(c["clause"] for c in st["checks"]))
 
     def test_category_3_fallback_fails_the_same_case(self):
         st = anchorage(support_calc.run(case("ASD", wind=1.0, aci="318-25"), optimize=False))
-        self.assertEqual((st["status"], st["ratio"]), ("fail", 1.4651))
+        self.assertEqual((st["status"], st["ratio"]), ("fail", 1.6538))
         self.assertEqual(st["governing"], "Tension-shear interaction (concrete)")
 
 
@@ -208,7 +219,7 @@ class GuardDoesNotFire(unittest.TestCase):
         doc = support_calc.run(case("LRFD"), optimize=False)
         st = anchorage(doc)
         self.assertEqual((st["combo"], engine(st)), ("LRFD-4a-+T", "pass"))
-        self.assertAlmostEqual(st["ratio"], 0.6276, places=4)
+        self.assertAlmostEqual(st["ratio"], 0.6866, places=4)
         self.assertEqual(doc["envelope"]["guards"], [])
         self.assertNotIn("asdWindGuard", st)
         code, line = cli(case("LRFD"))
@@ -319,10 +330,11 @@ class OneSourceAndDefenceInDepth(unittest.TestCase):
 
 
 class NearGoverningWind(unittest.TestCase):
-    """Audit fix (B7 review): seismic ASD-8-+T governs the anchorage at 0.9713 (0.9494 before the
-    0.9.0 ACI corrections), but wind ASD-5a-+T gives 0.9462 and 0.9462 x (1/0.6)/1.5 = 1.051 reaches it. Before the fix this
-    printed a plain PASS. ps-201 with WIN x2.2, EQ x1.6 and a W6X20 arm (so that only the
-    anchorage is in question)."""
+    """Audit fix (B7 review): seismic ASD-8-+T governs the anchorage at 0.9854 (0.9713 before the
+    0.10.6 breakout-group fix and LOAD_SCALE, 0.9494 before the 0.9.0 ACI corrections), but wind
+    ASD-5a-+T gives 0.96 and 0.96 x (1/0.6)/1.5 = 1.067 reaches it. Before the fix this printed a
+    plain PASS. ps-201 with WIN x2.2, EQ x1.6 and a W6X20 arm (so that only the anchorage is in
+    question)."""
 
     @classmethod
     def setUpClass(cls):
@@ -338,13 +350,13 @@ class NearGoverningWind(unittest.TestCase):
 
     def test_stage_is_held_although_seismic_governs(self):
         st = anchorage(self.doc)
-        self.assertEqual((st["combo"], st["ratio"]), ("ASD-8-+T", 0.9713))   # engine row unchanged
+        self.assertEqual((st["combo"], st["ratio"]), ("ASD-8-+T", 0.9854))   # engine row unchanged
         self.assertEqual(st["status"], GUARD)
         self.assertEqual(st["engineStatus"], "pass")
         g = st["asdWindGuard"]
         self.assertEqual(g["trigger"], "near-governing")
-        self.assertEqual((g["combo"], g["ratio"]), ("ASD-5a-+T", 0.9462))
-        self.assertEqual((g["stageCombo"], g["stageRatio"]), ("ASD-8-+T", 0.9713))
+        self.assertEqual((g["combo"], g["ratio"]), ("ASD-5a-+T", 0.96))
+        self.assertEqual((g["stageCombo"], g["stageRatio"]), ("ASD-8-+T", 0.9854))
         self.assertEqual(st["asdWind"]["combo"], "ASD-5a-+T")
         env = self.doc["envelope"]
         self.assertEqual(env["status"], GUARD)
@@ -353,19 +365,19 @@ class NearGoverningWind(unittest.TestCase):
     def test_cli_and_report_say_not_issuable(self):
         code, line = cli(self.spec)
         self.assertEqual(code, 3)
-        self.assertTrue(line.startswith(HEAD + " - Anchorage / Tension-shear interaction = 0.9462 (ASD-5a-+T)"),
+        self.assertTrue(line.startswith(HEAD + " - Anchorage / Concrete breakout (tension) = 0.96 (ASD-5a-+T)"),
                         line)
         self.assertNotIn("PASS", line)
         md = R.markdown(self.doc)
         banners = [ln for ln in md.splitlines() if ln.startswith("> ")]
         self.assertFalse([b for b in banners if "PASS" in b], banners)
-        self.assertIn("the engine's governing row is Tension-shear interaction = 0.971 under ASD-8-+T", md)
+        self.assertIn("the engine's governing row is Concrete breakout (tension) = 0.985 under ASD-8-+T", md)
         self.assertIn("[near-governing]", md)
 
     def test_major_finding_names_the_wind_row(self):
         f = [x for x in self.doc["findings"] if x["title"] == "ASD anchorage governed by a wind combination"]
         self.assertEqual(len(f), 1)
-        self.assertIn("wind combination ASD-5a-+T gives Tension-shear interaction = 0.9462", f[0]["detail"])
+        self.assertIn("wind combination ASD-5a-+T gives Concrete breakout (tension) = 0.96", f[0]["detail"])
         self.assertIn("Guard applied", f[0]["detail"])
 
     def test_same_case_in_lrfd_is_not_guarded(self):
@@ -378,7 +390,7 @@ class NearGoverningWind(unittest.TestCase):
         doc = support_calc.run(case("ASD", wind=1.0, eq=1.6, arm="W6X20"), optimize=False)
         st = anchorage(doc)
         self.assertEqual(st["combo"], "ASD-8-+T")
-        self.assertEqual(st["asdWind"]["ratio"], 0.6841)            # 0.6841 x 1.111 = 0.760 < 0.9713
+        self.assertEqual(st["asdWind"]["ratio"], 0.7477)            # 0.7477 x 1.111 = 0.831 < 0.9854
         self.assertEqual(engine(st), "pass")
         self.assertNotIn("asdWindGuard", st)
         self.assertEqual(doc["envelope"]["guards"], [])

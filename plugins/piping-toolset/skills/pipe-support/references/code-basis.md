@@ -50,7 +50,8 @@ verdict.
    line t/2 where two lines share the faces of one web or leg, and checks J10.1
    column-flange local bending at the arm. 0.3.0's `[cross-check]` row is retired.
 2. **Base plate: "Concrete breakout (tension)" compares the total group tension** with the group
-   capacity Ncbg. This is consistent; the steel, pullout and bond rows are per anchor.
+   capacity Ncbg. This is consistent; the steel, pullout and bond rows are per anchor. From 0.10.6
+   the group is only the anchors in tension (17.6.2.3.2, item 18).
 3. **Base plate: the post-installed splitting factor ψcp,N - FIXED (engine 2026-10-26; plugin 0.3.2).**
    Up to 0.3.1 it evaluated to 1.0 in every case. For post-installed anchors in **uncracked**
    concrete it is now ACI 17.6.2.6: 1.0 when ca,min ≥ cac, else max(ca,min / cac, 1.5·hef / cac).
@@ -162,9 +163,10 @@ verdict.
       0.60 in tension, the lowest) and warns "REVIEW"; the reviewer raises *Anchor Category not
       entered* - **major** when the anchorage fails or is within 10 % (the Category may decide the
       verdict), info otherwise. The CSA presets and the ps-201 example leave it unset on purpose:
-      it is an ESR value and a P.E. decision. ps-201 therefore FAILS anchorage at 1.1356 (LRFD,
-      concrete interaction) as shipped; with Category 1 the ratio is 0.7423, and the stage is then
-      held on the preset layout and the missing tau_uncr (item 17).
+      it is an ESR value and a P.E. decision. ps-201 therefore FAILS anchorage at 3.5008 (LRFD,
+      concrete interaction) as shipped; with Category 1 it still fails at 1.9803 (0.10.6, item 18;
+      1.1356 and 0.7423 before). With Category 1 and entered as detailed (18 in plate,
+      tau_uncr 1600 psi, no pipe-axis load) the anchorage passes at 0.8666 (group bond row).
     - ψcm,N (17.6.2.7) is an opt-in credit (`applyCompressionField`), taken only with every edge
       ≥ 1.5·hef, no net uplift and C/T > 0.8 from the bearing solve; never used in pryout, and
       the result says why when it is not applied.
@@ -233,6 +235,20 @@ verdict.
     - *Weak-axis moment at an arm-to-column weld.* The weld group carries strong-axis moment and
       direct shear only. Held on that weld stage.
     With no demand on it, column torsion stays a *not checked* row and does not hold the verdict.
+18. **Tension breakout group and J8 bearing area - FIXED (engine 2026-12-11; plugin 0.10.6,
+    UNCONSERVATIVE-FIX, P.E. ruling 2026-12-11).** Both errors gave more capacity than the code allows.
+    - *ACI 17.6.2.3.2 (both editions).* When the plate bears and the moment puts one anchor row
+      in tension, only that row forms the Ncbg group: its own projected area ANc (outer edge at
+      the pier face, inner side to the far pier face, clipped and capped at n·ANco with n = the
+      rods in the row) and its own 17.6.2.1.2 reduced hef. It used to take the four-rod area.
+      With every row in tension (net uplift with |M|/s ≤ T/2) the full group is used with
+      ψec,N = 1/(1 + e′N/1.5hef), e′N = |M|/T. The demand stays T + |M|/s. Pryout (17.7.3) keeps
+      the full group. The breakout row says *tension row only (n of N anchors, 17.6.2.3.2)* with
+      ANc and ANco when it applies. On the CSA base geometry the breakout capacity halves.
+    - *AISC 360-22 J8.* A2 is the largest support area geometrically similar to and concentric
+      with A1: A1 x min(pier length / N, pier width / B)², with the plate centred and N along the
+      pier length; sqrt(A2/A1) ≤ 2 as before. It was min(pier area, 4·A1). Square plates on
+      square piers, and piers at least twice the plate both ways, do not change.
 
 ## Not generated - supply by hand when they apply
 

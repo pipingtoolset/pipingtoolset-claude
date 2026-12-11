@@ -41,8 +41,10 @@ def load(name):
 
 def _esr_category(s, name):
     """ps-201 leaves the ACI 355.2/355.4 Anchor Category unset, so at the ACI CODE-318-25 default
-    the engine takes Category 3 (psi_a 0.60) and the anchorage FAILS (1.1356 LRFD; 0.9.0). Tests whose
-    subject is not the anchorage enter Category 1, as an engineer would from the anchor's ESR;
+    the engine takes Category 3 (psi_a 0.60) and the anchorage FAILS (3.5008 LRFD since 0.10.6;
+    1.1356 in 0.9.0). Tests whose subject is not the anchorage enter Category 1, as an engineer would
+    from the anchor's ESR; since 0.10.6 (tension-row breakout group) that alone still fails (1.9803),
+    so tests that need a passing design use unheld(), which also enters the 18 in plate and tau_uncr.
     PS201Category3 in test_pipe_support_skill.py runs the example as shipped."""
     if name == "ps-201-caesar.json":
         s.setdefault("design", {}).setdefault("baseplate", {})["anchorCategory"] = 1
@@ -244,10 +246,12 @@ class EndToEnd(unittest.TestCase):
 
     def test_optimizer_max_ratio_is_respected(self):
         spec = copy.deepcopy(self.clean)
-        spec["optimize"] = {**spec["optimize"], "maxRatio": 0.8}
+        # 0.9 since 0.10.6: the tension-row breakout group leaves no alternative at or under 0.8
+        spec["optimize"] = {**spec["optimize"], "maxRatio": 0.9}
         alts = support_calc.run(spec)["optimizer"]["alternatives"]
         self.assertTrue(alts)
-        self.assertTrue(all(a["governingRatio"] <= 0.8 for a in alts))
+        self.assertTrue(all(a["governingRatio"] <= 0.9 for a in alts))
+        self.assertTrue(any(a["governingRatio"] > 0.9 for a in self.clean_doc["optimizer"]["alternatives"]))
 
     def test_alternatives_respect_weld_limits_and_seed_as_drawn(self):
         alts = self.clean_doc["optimizer"]["alternatives"]
@@ -282,7 +286,7 @@ class EndToEnd(unittest.TestCase):
         self.assertIn("bondStrength = 800 taken from the csa-type-1 preset", text)
 
     def test_critical_finding_gives_exit_3(self):
-        spec = copy.deepcopy(self.spec)
+        spec = copy.deepcopy(self.clean)   # passes on its ratios (the held example fails anchorage since 0.10.6)
         spec["optimize"] = False
         for p in spec["pipes"]:
             p["loads"]["cases"]["SUS"] = p["loads"]["cases"]["SUS"] + [0, 0, 500]
@@ -310,7 +314,7 @@ class EndToEnd(unittest.TestCase):
         self.assertFalse([f for f in self.doc["findings"] if f.get("source") == "cross-check"])
 
     def test_pipe_moments_are_a_critical_finding(self):
-        spec = copy.deepcopy(self.spec)
+        spec = copy.deepcopy(self.clean)   # passes on its ratios, so the moment finding leads
         spec["optimize"] = False
         for p in spec["pipes"]:
             p["loads"]["cases"]["SUS"] = p["loads"]["cases"]["SUS"] + [0, 0, 500]
@@ -618,7 +622,7 @@ class CodeValues(unittest.TestCase):
                 data = json.load(fh)
             with open(mpath, encoding="utf-8") as fh:
                 md = fh.read()
-        self.assertEqual(code, 3)          # ps-201's ASSUMED item and CSA preset anchor values hold the banner
+        self.assertEqual(code, 2)          # ps-201 at Category 1 fails anchorage since 0.10.6 (it was held, exit 3)
         self.assertEqual(list(data["code_value_provenance"]), ["Fy", "Fu"])
         self.assertEqual(data["code_value_provenance"]["Fy"]["source"], "connector")
         self.assertEqual(data["code_value_applied"]["Fu"], {"value": 58, "unit": "ksi"})

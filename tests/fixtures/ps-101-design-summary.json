@@ -1,5 +1,5 @@
 {
-  "source": "PS-101 PiperSTR Design Summary Report (pipingtoolset.com, 2026-10-23), transcribed value by value; re-baselined for plugin 0.3.1 / the engine weld fix: the two weld stages, the verdict and the weld warnings follow the corrected engine (J4 split by direction, t/2 per line on open arms, thinner part joined). Every other stage still matches the published report. Report rounds to 3 decimals. Re-baselined again for plugin 0.9.0 (ACI CODE-318-25 anchorage by default, AISC 360-22 conformance: weld kds 1.0, J4-3 base-metal shear, G6 minor-axis shear): the weld, anchorage and member-shear rows follow the engine at pipecalcpro main 4656183 (PR #181); the verdict is unchanged (arm weld J4-1 0.831).",
+  "source": "PS-101 PiperSTR Design Summary Report (pipingtoolset.com, 2026-10-23), transcribed value by value; re-baselined for plugin 0.3.1 / the engine weld fix: the two weld stages, the verdict and the weld warnings follow the corrected engine (J4 split by direction, t/2 per line on open arms, thinner part joined). Every other stage still matches the published report. Report rounds to 3 decimals. Re-baselined again for plugin 0.9.0 (ACI CODE-318-25 anchorage by default, AISC 360-22 conformance: weld kds 1.0, J4-3 base-metal shear, G6 minor-axis shear): the weld, anchorage and member-shear rows follow the engine at pipecalcpro main 4656183 (PR #181); the verdict is unchanged (arm weld J4-1 0.831). Re-baselined for plugin 0.10.6 (UNCONSERVATIVE-FIX, ACI 17.6.2.3.2: only the tension row forms the breakout group): the concrete-breakout (tension) and concrete-interaction rows, the anchorage stage ratio and the verdict follow the fixed engine (4-decimal engine values): breakout 0.450 -> 0.8995, the anchorage now governs (it was the arm weld J4-1 0.831, unchanged); the verdict stays pass.",
   "tol": 0.0005,
   "input": {
     "method": "LRFD",
@@ -65,9 +65,9 @@
   },
   "expect": {
     "status": "pass",
-    "governingRatio": 0.831,
-    "governingStageContains": "Arm 1 to column weld",
-    "governingCheck": "Base-metal tension yielding",
+    "governingRatio": 0.8995,
+    "governingStageContains": "Anchorage",
+    "governingCheck": "Concrete breakout (tension)",
     "baseReactions": {
       "axial": 2.7,
       "moment": 79.8,
@@ -295,7 +295,7 @@
       },
       {
         "component": "anchorage",
-        "ratio": 0.45,
+        "ratio": 0.8995,
         "checks": [
           [
             "Anchor rod tensile (steel)",
@@ -313,10 +313,10 @@
           ],
           [
             "Concrete breakout (tension)",
-            4.75,
-            10.561,
-            0.45,
-            "ACI CODE-318-25 17.6.2.1b, psi_a = 0.6 (Table 17.5.4.1), phi = 0.65 (ACI CODE-318-25 Table 21.2.1 (nonredundant))"
+            4.7499,
+            5.2807,
+            0.8995,
+            "ACI CODE-318-25 17.6.2.1b, tension row only (2 of 4 anchors, 17.6.2.3.2): ANc = 288 in², ANco = 225 in², psi_a = 0.6 (Table 17.5.4.1), phi = 0.65 (ACI CODE-318-25 Table 21.2.1 (nonredundant))"
           ],
           [
             "Adhesive bond strength",
@@ -341,10 +341,10 @@
           ],
           [
             "Tension-shear interaction (concrete)",
-            0.277,
+            0.8508,
             1.0,
-            0.277,
-            "ACI CODE-318-25 17.8.3: (0.4497)^(5/3) + (0.0726)^(5/3) <= 1"
+            0.8508,
+            "ACI CODE-318-25 17.8.3: (0.8995)^(5/3) + (0.0726)^(5/3) <= 1"
           ],
           [
             "Tension-shear interaction (steel)",

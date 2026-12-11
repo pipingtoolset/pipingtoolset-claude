@@ -97,6 +97,17 @@ class CalcCoreFixtures(unittest.TestCase):
     def test_pier_soil(self):
         self._run("structural.pier-soil")
 
+    def test_baseplate_codefix_hand_cases(self):
+        # 0.10.6 UNCONSERVATIVE-FIX: tension-row breakout group (ACI 17.6.2.3.2) and the
+        # geometrically similar J8 A2, against hand arithmetic (not engine output).
+        fx = parity.load("structural.baseplate-anchorage", hand=True)
+        self.assertEqual(len(fx["cases"]), 5)
+        self.assertEqual({c["status"] for c in fx["cases"]}, {"pass", "fail"})
+        for c in fx["cases"]:
+            self.assertTrue(c.get("derivation"))
+        fails = parity.run_fixture(REGISTRY, "structural.baseplate-anchorage", hand=True)
+        self.assertEqual(fails, [], "\n".join(fails))
+
     def test_case_counts(self):
         for module, n in (("structural.fillet-weld", 7), ("structural.baseplate-anchorage", 8),  # +2 psi_cp,N (0.3.2); +1 kds, +2 318-25 (0.9.0)
                           ("structural.pier-soil", 3)):

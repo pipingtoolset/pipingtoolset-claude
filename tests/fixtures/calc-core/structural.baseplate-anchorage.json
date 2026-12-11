@@ -37,10 +37,10 @@
         "cantilever": 3.604,
         "anchorTension": 2.8475,
         "anchorShear": 0.2125,
-        "governingRatio": 0.7315,
-        "governingCheck": "Base plate yield (bearing interface)"
+        "governingRatio": 1.0305,
+        "governingCheck": "Tension-shear interaction"
       },
-      "status": "pass",
+      "status": "fail",
       "tol": 0.0001
     },
     {
@@ -80,10 +80,10 @@
         "cantilever": 3.604,
         "anchorTension": 2.8475,
         "anchorShear": 0.2125,
-        "governingRatio": 0.7315,
-        "governingCheck": "Base plate yield (bearing interface)"
+        "governingRatio": 1.0305,
+        "governingCheck": "Tension-shear interaction"
       },
-      "status": "pass",
+      "status": "fail",
       "tol": 0.0001
     },
     {
@@ -165,8 +165,8 @@
         "cantilever": 3.604,
         "anchorTension": 2.8475,
         "anchorShear": 0.2125,
-        "governingRatio": 0.7315,
-        "governingCheck": "Base plate yield (bearing interface)"
+        "governingRatio": 0.9403,
+        "governingCheck": "Concrete breakout (tension)"
       },
       "status": "pass",
       "tol": 0.0001
@@ -209,8 +209,8 @@
         "cantilever": 3.604,
         "anchorTension": 2.8475,
         "anchorShear": 0.2125,
-        "governingRatio": 0.7315,
-        "governingCheck": "Base plate yield (bearing interface)"
+        "governingRatio": 0.7744,
+        "governingCheck": "Concrete breakout (tension)"
       },
       "status": "pass",
       "tol": 0.0001
@@ -295,10 +295,10 @@
         "cantilever": 3.604,
         "anchorTension": 11.9441,
         "anchorShear": 0.5,
-        "governingRatio": 0.7717,
-        "governingCheck": "Concrete breakout (tension)"
+        "governingRatio": 1.5204,
+        "governingCheck": "Tension-shear interaction (concrete)"
       },
-      "status": "pass",
+      "status": "fail",
       "tol": 0.0001
     },
     {
@@ -340,10 +340,10 @@
         "cantilever": 3.604,
         "anchorTension": 5.9287,
         "anchorShear": 0.5,
-        "governingRatio": 0.6974,
-        "governingCheck": "Concrete breakout (tension)"
+        "governingRatio": 1.2997,
+        "governingCheck": "Tension-shear interaction (concrete)"
       },
-      "status": "pass",
+      "status": "fail",
       "tol": 0.0001
     }
   ]

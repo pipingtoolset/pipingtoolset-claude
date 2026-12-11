@@ -9,9 +9,10 @@
   ],
   "goldens": {
     "weld.json": "47461468c85104900de1b17a66c9bd5e99f4e5cbfc4897c79537ed0b85797482",
-    "baseplate.json": "99a18b95acab57167ef42469b4d46dee8ab3f88eb5094f76affb5963ebd7a554",
+    "baseplate.json": "bdfaa71c53d1ecb9b87d6657e40d7f89bf650df94c027ec36b774ace46ec2ea5",
     "pier.json": "3f11380949cbd0ad41e0f9b166b0582ccd74fbf6495429c72b632b8caf06ac70",
-    "assembly.json": "5dfd5afa41e063952f1953f15f2727e86c3411ea297a6aa4aaaead72ed97db54",
+    "assembly.json": "d6b4d4ee525965a22389c115c1b84a90a97da80bb567e92ab16541fa9c52507b",
     "aisc-member.json": "321fdfaae5d39254d98a03ccb1e5f9c0c0edc703f105ebbab7631dcd582f2e81"
-  }
+  },
+  "overlay": "baseplate-anchorage.ts from dbcd4d53689ea2da0889dcee48ed43d728266746 (claude/correctness-anchorage, 2026-12-11 UNCONSERVATIVE-FIX: 17.6.2.3.2 tension breakout group, J8 A2); the rest of the engine is unchanged at calc_core_commit"
 }
