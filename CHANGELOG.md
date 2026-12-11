@@ -10,11 +10,11 @@ label and are the recall channel.
 
 ## [0.10.6] — 2026-12-11
 
-**UNCONSERVATIVE-FIX: pipe-support overstated the anchor breakout capacity when only one anchor row was in tension, and the J8 concrete bearing capacity of a rectangular plate on a differently proportioned pier.** Skill: `pipe-support` (base plate and anchorage stage, and every support assembly that runs it: t-post, cantilever, multi-tier, goalpost columns). Affected: 0.10.5 and earlier. Ruled on 2026-12-11 by the owner (licensed P.E.). The port mirrors the PiperSTR engine fix of the same date line for line, so results match pipingtoolset.com once that fix is live there. No other skill is touched. Every change goes the conservative way.
+**UNCONSERVATIVE-FIX: pipe-support overstated the anchor breakout capacity when only one anchor row was in tension, and the J8 concrete bearing capacity of a rectangular plate on a differently proportioned pier.** Skill: `pipe-support` (base plate and anchorage stage, and every support assembly that runs it: t-post, cantilever, multi-tier, goalpost columns). Affected: 0.10.5 and earlier. Ruled on 2026-12-11 by the owner (licensed P.E.). The port mirrors the PiperSTR engine fix of the same date line for line, so the base plate and anchorage stage matches pipingtoolset.com once that fix is live there (other recent site engine changes are not in this port). No other skill is touched. Every change goes the conservative way.
 
 **Who should re-run saved pipe-support checks:**
 - anyone whose result had anchor tension from a moment while the plate still bore on the grout (eccentricity beyond N/6, so one anchor row in tension and the other not): the breakout capacity drops, often by half, and the 17.8.3 interaction rises faster still. This covers most moment-loaded supports; on the CSA standard base geometry the anchorage ratio doubles;
-- anyone with a rectangular base plate on a pier of different proportions (plate N/B not equal to pier length/width, and the pier less than twice the plate in either direction): the J8 bearing capacity drops by up to a few per cent.
+- anyone with a rectangular base plate on a pier of different proportions (plate N/B not equal to pier length/width, and the pier less than twice the plate in either direction): the J8 bearing capacity drops: a few per cent for a pier close to the plate's proportions, and up to about 50 per cent for a pier much longer than it is wide (14 x 14 plate on a 60 x 16 pier: sqrt(A2/A1) 2.00 -> 1.14).
 
 Square plates on square piers keep their bearing value. Anchorage with no tension, and net uplift small enough that every row stays in tension, is unchanged apart from the new psi_ec,N term below.
 
