@@ -1,7 +1,7 @@
 {
   "name": "piping-toolset",
   "displayName": "PipingToolset",
-  "version": "0.10.5",
+  "version": "0.10.6",
   "description": "Directory edition: method, review and checklist guidance for six ASME B31.1 / B31.3 piping skills by Piping Toolset (pipe stress check, stress import, load cases, pipe supports, nozzle loads, bolted flanges). It has no calculation scripts: Claude works each check by hand from the cited method and marks it not engine-verified. The full plugin with the engine is on GitHub. No ASME, API or Process Industry Practices tables embedded; an optional connector serves cited values to paid accounts.",
   "author": {
     "name": "Flexible Piping Solutions LLC",
