@@ -266,13 +266,15 @@ class Conflicts(unittest.TestCase):
         spec = caesar()
         spec["project_basis"] = record()
         code, out, err = main(spec, record())
-        self.assertEqual((code, err), (3, ""))               # ps-201 is held (0.10.3 holds; ASSUMED and preset rows)
-        self.assertTrue(out.startswith("NOT ISSUABLE - manual check required: "), out)
+        # ps-201 runs; at Category 1 its anchorage fails since the 0.10.6 tension-row breakout fix
+        # (before 0.10.6 it passed and the 0.10.3 holds gave exit 3)
+        self.assertEqual((code, err), (2, ""))
+        self.assertTrue(out.startswith("FAIL - Anchorage / "), out)
 
     def test_the_file_alone_fills_like_the_key(self):
         spec = bare()
         code, out, _ = main(spec, record())
-        self.assertEqual(code, 3)
+        self.assertEqual(code, 2)                            # 3 before 0.10.6 (see the test above)
         self.assertEqual(out, main(caesar())[1])
 
     def test_an_invalid_record_exits_2_with_the_path(self):

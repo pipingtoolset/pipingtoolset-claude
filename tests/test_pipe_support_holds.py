@@ -183,7 +183,7 @@ class AnchorLayout(unittest.TestCase):
         doc = run(spec)
         self.assertEqual(doc["envelope"]["status"], "fail")
         st = stage(doc, "Anchorage")
-        self.assertEqual((st["status"], st["ratio"]), ("fail", 1.1356))
+        self.assertEqual((st["status"], st["ratio"]), ("fail", 3.5008))   # 1.1356 before 0.10.6
         self.assertIn("anchor-layout", st["holds"])
         code, line = cli(spec)
         self.assertEqual(code, 2)

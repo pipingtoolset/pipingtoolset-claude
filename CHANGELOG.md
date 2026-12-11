@@ -8,6 +8,30 @@ keep a defect until the plugin is updated, so each such entry names the skill, t
 affected inputs and the release that fixed it. GitHub Releases carry the same
 label and are the recall channel.
 
+## [0.10.6] — 2026-12-11
+
+**UNCONSERVATIVE-FIX: pipe-support overstated the anchor breakout capacity when only one anchor row was in tension, and the J8 concrete bearing capacity of a rectangular plate on a differently proportioned pier.** Skill: `pipe-support` (base plate and anchorage stage, and every support assembly that runs it: t-post, cantilever, multi-tier, goalpost columns). Affected: 0.10.5 and earlier. Ruled on 2026-12-11 by the owner (licensed P.E.). The port mirrors the PiperSTR engine fix of the same date line for line, so results match pipingtoolset.com once that fix is live there. No other skill is touched. Every change goes the conservative way.
+
+**Who should re-run saved pipe-support checks:**
+- anyone whose result had anchor tension from a moment while the plate still bore on the grout (eccentricity beyond N/6, so one anchor row in tension and the other not): the breakout capacity drops, often by half, and the 17.8.3 interaction rises faster still. This covers most moment-loaded supports; on the CSA standard base geometry the anchorage ratio doubles;
+- anyone with a rectangular base plate on a pier of different proportions (plate N/B not equal to pier length/width, and the pier less than twice the plate in either direction): the J8 bearing capacity drops by up to a few per cent.
+
+Square plates on square piers keep their bearing value. Anchorage with no tension, and net uplift small enough that every row stays in tension, is unchanged apart from the new psi_ec,N term below.
+
+### Fixed
+- **ACI CODE-318-25 / 318-19 17.6.2.3.2: tension breakout used every anchor even when only one row was in tension.** Only the anchors in tension form the Ncbg group. When the plate bears, or when the moment couple exceeds half the net uplift, the breakout now uses the tension row alone: its own projected area ANc (outer side to its pier face, inner side to the far pier face, clipped by the pier and capped at n·ANco with n = the rods in that row) and its own 17.6.2.1.2 reduced hef. With every row in tension (net uplift with abs(M)/s ≤ T/2) the full group is used with psi_ec,N = 1/(1 + e'N/1.5hef), e'N = abs(M)/T (17.6.2.3.1). The demand stays T + abs(M)/s, which is not less than the code's group resultant. Pryout (17.7.3) still uses the full group. The breakout row's clause now says "tension row only (n of N anchors, 17.6.2.3.2)" with ANc and ANco when the row group applies, and names psi_ec,N when it is below 1.
+  - Hand check, 14 x 14 plate, four 3/4 in cast-in rods at 10 x 10, hef 5.5 in, 28 x 30 pier, f'c 4000 psi, P 20 kip, M 300 kip-in, V 8 kip, 318-25: tension breakout 0.4527 → 0.7270; 17.8.3 interaction 0.836 (pass) → 1.157 (FAIL).
+  - CSA Type 1 preset at the PiperSTR default loads (LRFD): anchorage 0.4497 → 0.8995 (now governs; pass), 0.2506 → 0.5011 under 318-19. At 8 / 10 kip the anchorage goes 1.6101 → 5.0842 and no longer passes at ESR Category 1 (2.8507).
+  - `ps-201-caesar.json` as shipped: anchorage 1.1356 → 3.5008 (FAIL, exit 2, as before). With Category 1 it now fails at 1.9803 (it read 0.7423 and was held). Entered as detailed (18 in plate, tau_uncr, no pipe-axis load) it passes at 0.8666. `ps-101-factored.json` is unchanged in its verdict (PASS 0.8314, arm weld; anchorage 0.6823 on the group bond row).
+- **AISC 360-22 J8: A2 was not geometrically similar to the plate.** A2 is the largest support area geometrically similar to and concentric with A1; it is now A1 x min(pier length/N, pier width/B)², with the plate centred and N along the pier length, and sqrt(A2/A1) ≤ 2 as before. It was min(pier area, 4·A1). Hand check, 16 x 14 plate on a 30 x 28 pier, f'c 4000 psi: A2 840 → 787.5 in², phi·Pp 958.64 → 928.20 kip (3.3 % lower); at P = 950 kip bearing goes 0.991 (pass) → 1.024 (FAIL).
+
+### Tests
+- Parity: `tests/fixtures/calc-core/structural.baseplate-anchorage.json` and the `baseplate` and `assembly` goldens are regenerated from the fixed engine. They were generated from the engine the earlier goldens came from with only the fixed `baseplate-anchorage` module laid over it (`overlay` in `MANIFEST.json` and `SOURCE.json`), so no unrelated engine change enters this release.
+- `tests/fixtures/hand/structural.baseplate-anchorage.json`: the five hand-derived cases of the fix (row breakout pass and FAIL under 318-25, the 318-19 trilinear FAIL, the J8 A2 pass and FAIL), run by `tests/test_pipe_support_connections.py`.
+- `tests/fixtures/ps-101-design-summary.json`: the breakout and concrete-interaction rows, the anchorage ratio and the governing stage are re-baselined (anchorage 0.450 → 0.8995 now governs; verdict PASS unchanged).
+- Tests that pinned the old anchorage numbers are re-pinned. The ASD wind-guard and result-status scenarios built on ps-201 now scale its loads by 0.55 so that their anchorage again passes on its ratio and the guard or hold stays the subject; the old preset scenario "fails at Category 3, passes at Category 1" now runs at 3 / 4 kip (1.7453 / 0.9822).
+- `references/code-basis.md`: new item 18, items 2 and 13 updated.
+
 ## [0.10.5] — 2026-12-10
 
 **Directory edition manifest only.** The plugin installed from GitHub, Cowork or Codex is unchanged apart from the version number. This is not an UNCONSERVATIVE-FIX release.

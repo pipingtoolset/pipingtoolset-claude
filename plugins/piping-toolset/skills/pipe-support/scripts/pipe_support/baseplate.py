@@ -187,8 +187,15 @@ def base_plate_anchorage(input):
         return phi * nominal if method == "LRFD" else (phi * nominal) / _ASD_ANCHOR_FACTOR
 
     # --- concrete bearing, AISC J8 ---------------------------------------------
+    # A2 is the largest area of the supporting surface that is geometrically similar to and
+    # concentric with A1 (J8). With the plate centred on the pier, N along the pier length and
+    # B along the pier width, that is A1 scaled by the smaller of the two side ratios, squared;
+    # sqrt(A2/A1) is capped at 2 (J8-2).
+    # UNCONSERVATIVE-FIX 0.10.6: A2 was min(pier area, 4*A1), which is not similar to A1 when
+    # the plate and the pier have different proportions (CHANGELOG.md).
     A1 = N * B
-    A2 = jmin(pierLength * pierWidth, 4 * A1)  # geometrically similar frustum
+    similarScale = jmin(div(pierLength, N), div(pierWidth, B))
+    A2 = A1 * similarScale * similarScale
     bearingRatio = jmin(2.0, sqrt(div(A2, A1)))
     Pp = 0.85 * fcKsi * A1 * bearingRatio  # J8-2
     bearingCapacity = _design(Pp, method, 0.65, 2.31)  # phi_c = 0.65
@@ -320,10 +327,56 @@ def base_plate_anchorage(input):
 
     caEdgeN = (pierLength - sL) / 2
     caEdgeB = (pierWidth - sW) / 2
-    closeEdges = (2 if caEdgeN < 1.5 * hef else 0) + (2 if caEdgeB < 1.5 * hef else 0)
-    sMax = jmax(sL, sW)
-    caMax = jmax(caEdgeN, caEdgeB)
-    hefEff = jmax(caMax / 1.5, sMax / 3) if closeEdges >= 3 else hef
+    sN = sL
+
+    # Which anchors resist tension (17.6.2.3.2, same clause in 318-19). The bearing model above
+    # puts the moment couple on ONE row (the row away from the bearing block) whenever the plate
+    # bears, or when the moment couple exceeds half the net uplift; only that row then forms the
+    # Ncbg group. Every row is in tension only in net uplift with |M|/s <= T_net/2 (both rows
+    # keep a positive share), and then the resultant sits e'N = |M|/T_net from the group
+    # centroid (17.6.2.3.1).
+    # UNCONSERVATIVE-FIX 0.10.6: the tension breakout used the full four-rod projected area
+    # even when only one row was in tension (CHANGELOG.md).
+    Tnet = jmax(0, uplift - P)
+    allRowsInTension = (not (sN > 0)) or (
+        bearingLength == 0 and Tnet > 1e-9 and abs(M) / sN <= Tnet / 2)
+    tensionRowOnly = anchorsInTension and Tanchor > 0 and not allRowsInTension
+
+    # One breakout group: 17.6.2.1.2 reduced hef, ANco, the projected area clipped by the pier
+    # and capped at n*ANco (17.6.2.1.1), and psi_ed,N (17.6.2.4.1).
+    #   edges          - distance from the group's outer anchor line to each of its 4 sides;
+    #                    a side with no free edge inside 1.5*hef is not an influencing edge
+    #   extentN/extentB - anchor extent of the group along N and B
+    def breakout_group(edges, extentN, extentB, nAnchors):
+        close = [c for c in edges if c < 1.5 * hef]
+        sMaxG = jmax(extentN, extentB)
+        hefG = jmax(jmax(*close) / 1.5, sMaxG / 3) if len(close) >= 3 else hef
+        ANcoG = 9 * hefG * hefG  # 17.6.2.1.4
+
+        def proj(c):
+            return jmin(1.5 * hefG, c)
+
+        ANcGeomG = (extentN + proj(edges[0]) + proj(edges[1])) * (extentB + proj(edges[2]) + proj(edges[3]))
+        ANcG = jmin(ANcGeomG, nAnchors * ANcoG)
+        NbG = (kc * lam_c * sqrt(fc) * pow_(hefG, 1.5)) / 1000  # 17.6.2.2.1, kip
+        psiEdG = 1.0 if ca1 >= 1.5 * hefG else 0.7 + div(0.3 * ca1, 1.5 * hefG)  # 17.6.2.4.1
+        return {"closeEdges": len(close), "hefEff": hefG, "ANco": ANcoG, "ANcGeom": ANcGeomG,
+                "ANc": ANcG, "Nb": NbG, "psiEdN": psiEdG}
+
+    # Full group (all anchors): pryout, 17.7.3, keeps it.
+    fullGroup = breakout_group([caEdgeN, caEdgeN, caEdgeB, caEdgeB], sN, sW, anchorCount)
+    # Tension row: the outer row at caEdgeN from its edge; on the inner side the nearest free
+    # edge is the far pier face, sN + caEdgeN away.
+    rowExtentB = sW if nTensionAnchors > 1 else 0
+    tensionGroup = (breakout_group([caEdgeN, sN + caEdgeN, caEdgeB, caEdgeB], 0, rowExtentB, nTensionAnchors)
+                    if tensionRowOnly else fullGroup)
+    hefEff = tensionGroup["hefEff"]
+    ANco = tensionGroup["ANco"]
+    ANcGeom = tensionGroup["ANcGeom"]
+    ANc = tensionGroup["ANc"]
+    Nb = tensionGroup["Nb"]
+    psiEdN = tensionGroup["psiEdN"]
+    closeEdges = tensionGroup["closeEdges"]
     if closeEdges >= 3 and hefEff < hef:
         warnings.append(
             f"{ACI} 17.6.2.1.2 applies — anchors are within 1.5·hef of {js_num(closeEdges)} edges, so the breakout calculation uses a reduced "
@@ -331,14 +384,11 @@ def base_plate_anchorage(input):
             "Deeper embedment will not raise breakout capacity on a pier this size; widen the pier or add supplementary reinforcement."
         )
 
-    Nb = (kc * lam_c * sqrt(fc) * pow_(hefEff, 1.5)) / 1000  # 17.6.2.2.1, kip
-    ANco = 9 * hefEff * hefEff  # 17.6.2.1.4
-    # Projected area of the anchor GROUP, clipped by the pier edges, and not more than n*ANco (17.6.2.1.1).
-    spanN = sL + 2 * jmin(1.5 * hefEff, caEdgeN)
-    spanB = sW + 2 * jmin(1.5 * hefEff, caEdgeB)
-    ANcGeom = jmin(spanN, pierLength) * jmin(spanB, pierWidth)
-    ANc = jmin(ANcGeom, anchorCount * ANco)
-    psiEdN = 1.0 if ca1 >= 1.5 * hefEff else 0.7 + div(0.3 * ca1, 1.5 * hefEff)  # 17.6.2.4.1
+    # 17.6.2.3.1 psi_ec,N. The tension row is loaded symmetrically (e'N = 0). With every row in
+    # tension, e'N = |M|/T_net. The demand stays the engine's T_net + |M|/s, which is not less
+    # than the group resultant, so the check is never less conservative than the code.
+    eN = abs(M) / Tnet if (not tensionRowOnly and anchorsInTension and Tnet > 1e-9) else 0
+    psiEcN = jmin(1.0, 1 / (1 + eN / (1.5 * hefEff))) if eN > 0 else 1.0
     # 17.6.2.5.1: uncracked 1.25 cast-in, 1.4 post-installed with the generic kc = 17.
     psiCN = 1.0 if cracked else (1.25 if castIn else 1.4)
     # 17.6.2.6 splitting, post-installed anchors in UNCRACKED concrete (no supplementary
@@ -394,12 +444,19 @@ def base_plate_anchorage(input):
         warnings.append("psi_cm,N (ACI CODE-318-25 17.6.2.7 breakout compression field) taken as 1.0 — always conservative "
                         "(R17.6.2.7.2). Opt in to evaluate the credit.")
 
-    NcbgNoCm = div(ANc, ANco) * psiAT * psiEdN * psiCN * psiCpN * Nb  # 17.6.2.1b without psi_cm,N
-    Ncbg = NcbgNoCm * psiCmN
+    Ncbg = div(ANc, ANco) * psiAT * psiEcN * psiEdN * psiCN * psiCpN * psiCmN * Nb  # 17.6.2.1b
     phiNcbg = aci_design(Ncbg, phi["concreteTension"])
+    group_note = (f", tension row only ({js_num(nTensionAnchors)} of {js_num(anchorCount)} anchors, 17.6.2.3.2): "
+                  f"ANc = {js_num(round_half_up(ANc, 2))} in², ANco = {js_num(round_half_up(ANco, 2))} in²"
+                  if tensionRowOnly else "")
+    ec_note = (f", psi_ec,N = {js_num(round_half_up(psiEcN, 4))} (17.6.2.3.1, e'N = {js_num(round_half_up(eN, 3))} in)"
+               if psiEcN < 1 else "")
     anc_note = ", ANc = n·ANco (17.6.2.1.1)" if ANcGeom > ANc else ""
     checks.append(_row("Concrete breakout (tension)", Tanchor, phiNcbg,
-                       f"{ACI} 17.6.2.1b{psiANote}{cp_note}{cm_note}{anc_note}{phi_note(phi['concreteTension'])}"))
+                       f"{ACI} 17.6.2.1b{group_note}{ec_note}{psiANote}{cp_note}{cm_note}{anc_note}{phi_note(phi['concreteTension'])}"))
+    # Pryout (17.7.3) uses the breakout of the WHOLE group, without psi_ec,N or psi_cm,N.
+    NcbgNoCm = (div(fullGroup["ANc"], fullGroup["ANco"]) * psiAT * fullGroup["psiEdN"] * psiCN * psiCpN
+                * fullGroup["Nb"])
 
     # --- pullout, ACI 17.6.3 ---------------------------------------------------
     if castIn:

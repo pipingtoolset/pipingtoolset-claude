@@ -51,11 +51,14 @@ class PresetResults(unittest.TestCase):
     def test_csa_type_1(self):
         r = preset("csa-type-1")
         self.assertEqual(r["status"], "pass")
-        self.assertEqual(r["output"]["governingRatio"], 0.8314)                     # arm weld J4-1, unchanged
+        # 0.10.6 UNCONSERVATIVE-FIX (17.6.2.3.2): only the tension row forms the breakout group, so
+        # the anchorage (0.4497 -> 0.8995) now governs over the arm weld J4-1 (0.8314, unchanged).
+        self.assertEqual(r["output"]["governingRatio"], 0.8995)
         self.assertEqual(stage(r, "Arm 1 to column weld")["ratio"], 0.8314)
         base = stage(r, "Column to base plate weld")
         self.assertEqual((base["ratio"], base["governing"]), (0.2996, "Fillet weld stress"))  # 0.1997 x 1.5
-        self.assertEqual(stage(r, "Anchorage")["ratio"], 0.4497)                    # 0.2506 x 0.70/0.65 / 0.60
+        a = stage(r, "Anchorage")
+        self.assertEqual((a["ratio"], a["governing"]), (0.8995, "Concrete breakout (tension)"))  # 0.5011 x 0.70/0.65 / 0.60
 
     def test_csa_type_2_still_fails_at_its_default_loads(self):
         r = preset("csa-type-2")
@@ -65,19 +68,33 @@ class PresetResults(unittest.TestCase):
         self.assertEqual((weld["ratio"], weld["governing"]), (1.2341, "Fillet weld stress"))
         self.assertEqual(stage(r, "Arm 1 @")["ratio"], 0.9436)                     # F10.2 principal-axis LTB
         self.assertEqual(stage(r, "Column to base plate weld")["ratio"], 0.2996)
-        self.assertEqual(stage(r, "Anchorage")["ratio"], 0.4497)
+        self.assertEqual(stage(r, "Anchorage")["ratio"], 0.8995)                    # 0.4497 before 0.10.6
 
     def test_318_19_reproduces_the_legacy_anchorage(self):
-        self.assertEqual(stage(preset("csa-type-1", aciEdition="318-19"), "Anchorage")["ratio"], 0.2506)
+        # 0.2506 before 0.10.6; the tension-row group (17.6.2.3.2) is in 318-19 too
+        a = stage(preset("csa-type-1", aciEdition="318-19"), "Anchorage")
+        self.assertEqual(a["ratio"], 0.5011)
+        breakout = [c for c in a["checks"] if c["label"] == "Concrete breakout (tension)"][0]
+        self.assertIn("tension row only (2 of 4 anchors, 17.6.2.3.2): ANc = 288 in², ANco = 225 in²",
+                      breakout["clause"])
 
-    def test_heavy_8_10_kip_fails_at_category_3_and_passes_at_category_1(self):
+    def test_heavy_8_10_kip_fails_at_every_category(self):
+        # Before 0.10.6 (four-rod breakout area) this case failed at Category 3 (1.6101) and
+        # passed at Category 1; with the tension-row group it fails at both.
         r = preset("csa-type-1", verticals=(8, 10))
         a = stage(r, "Anchorage")
         self.assertEqual((a["status"], a["ratio"], a["governing"]),
-                         ("fail", 1.6101, "Tension-shear interaction (concrete)"))
+                         ("fail", 5.0842, "Tension-shear interaction (concrete)"))
         self.assertEqual(stage(r, "Column to base plate weld")["ratio"], 1.0783)
-        self.assertEqual(stage(preset("csa-type-1", verticals=(8, 10), anchorCategory=1), "Anchorage")["status"],
-                         "pass")
+        cat1 = stage(preset("csa-type-1", verticals=(8, 10), anchorCategory=1), "Anchorage")
+        self.assertEqual((cat1["status"], cat1["ratio"]), ("fail", 2.8507))
+
+    def test_3_4_kip_fails_at_category_3_and_passes_at_category_1(self):
+        a = stage(preset("csa-type-1", verticals=(3, 4)), "Anchorage")
+        self.assertEqual((a["status"], a["ratio"], a["governing"]),
+                         ("fail", 1.7453, "Tension-shear interaction (concrete)"))
+        cat1 = stage(preset("csa-type-1", verticals=(3, 4), anchorCategory=1), "Anchorage")
+        self.assertEqual((cat1["status"], cat1["ratio"]), ("pass", 0.9822))
 
 
 class EditionFactors(unittest.TestCase):
@@ -165,7 +182,7 @@ class AnchorCategoryFinding(unittest.TestCase):
         doc = support_calc.run(_ps201(), optimize=False)
         st = [s for s in doc["envelope"]["stages"] if s["component"] == "anchorage"][0]
         self.assertEqual((st["status"], st["ratio"], st["governing"]),
-                         ("fail", 1.1356, "Tension-shear interaction (concrete)"))
+                         ("fail", 3.5008, "Tension-shear interaction (concrete)"))   # 1.1356 before 0.10.6
         f = _category_findings(doc)
         self.assertEqual([x["severity"] for x in f], ["major"])
         self.assertIn("Category 3", f[0]["detail"])
@@ -181,9 +198,10 @@ class AnchorCategoryFinding(unittest.TestCase):
         doc = support_calc.run(s, optimize=False)
         self.assertEqual(_category_findings(doc), [])
         st = [x for x in doc["envelope"]["stages"] if x["component"] == "anchorage"][0]
-        # the engine's word and ratio; the stage itself is held on the preset layout and tau_uncr (0.10.3)
-        self.assertEqual((st["engineStatus"], st["ratio"]), ("pass", 0.7423))
-        self.assertEqual(st["status"], "manual check required")
+        # 0.10.6: with only the tension row in the breakout group (17.6.2.3.2) Category 1 no longer
+        # passes (0.7423 before); a failing stage is a fail, not held (0.10.3)
+        self.assertEqual((st["engineStatus"], st["ratio"]), ("fail", 1.9803))
+        self.assertEqual(st["status"], "fail")
 
     def test_passing_anchorage_gives_an_info_finding(self):
         with open(os.path.join(SCRIPTS, "examples", "ps-101-factored.json"), encoding="utf-8") as fh:

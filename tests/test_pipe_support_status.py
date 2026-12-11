@@ -35,17 +35,29 @@ WORDS = ("calculated", "screening", "manual check required", "assumed", "pointer
 NEW_ENVELOPE_KEYS = ("result_status", "checks")
 
 
+# 0.10.6: with only the tension row in the breakout group (ACI 17.6.2.3.2) ps-201's anchorage fails
+# at Category 1 (1.9803) and every held-but-passing scenario below would print FAIL instead; its
+# loads are scaled so the anchorage passes on its ratio again (0.8121) and the holds stay the subject.
+LOAD_SCALE = 0.55
+
+
 def load(name):
     with open(os.path.join(EX, name), encoding="utf-8") as fh:
         s = json.load(fh)
     s["optimize"] = False
+    if name == "ps-201-caesar.json":
+        for p in s["pipes"]:
+            c = p["loads"]["cases"]
+            for k in list(c):
+                c[k] = [x * LOAD_SCALE for x in c[k]]
     return _esr_category(s, name)
 
 
 def _esr_category(s, name):
     """ps-201 leaves the ACI 355.2/355.4 Anchor Category unset, so at the ACI CODE-318-25 default
-    the engine takes Category 3 (psi_a 0.60) and the anchorage FAILS (1.1356 LRFD; 0.9.0). Tests whose
-    subject is not the anchorage enter Category 1, as an engineer would from the anchor's ESR;
+    the engine takes Category 3 (psi_a 0.60) and the anchorage FAILS (3.5008 LRFD at the shipped
+    loads since 0.10.6; 1.1356 in 0.9.0). Tests whose subject is not the anchorage enter Category 1,
+    as an engineer would from the anchor's ESR (and run at LOAD_SCALE, above);
     PS201Category3 in test_pipe_support_skill.py runs the example as shipped."""
     if name == "ps-201-caesar.json":
         s.setdefault("design", {}).setdefault("baseplate", {})["anchorCategory"] = 1
@@ -297,8 +309,11 @@ class PresetAndAssumedInputs(unittest.TestCase):
         self.assertEqual(clean["result_status"], "calculated")
         self.assertTrue(clean["_status"]["banner_allowed"])
         self.assertEqual(cli(ps201(clean=True))[0], 0)
-        self.assertEqual(doc["envelope"]["governingRatio"], run(ps201())["envelope"]["governingRatio"])
-        self.assertEqual(clean["envelope"]["governingRatio"], run(ps201())["envelope"]["governingRatio"])
+        # confirming the inputs changes the words, not the numbers (since 0.10.6 the held ps201() is
+        # governed by its anchorage on the preset 12 in plate, so it is no longer the reference)
+        self.assertEqual(doc["envelope"]["governingRatio"], clean["envelope"]["governingRatio"])
+        weld = lambda d: [s["ratio"] for s in d["envelope"]["stages"] if s["stage"].startswith("Arm 1 to column weld")]  # noqa: E731
+        self.assertEqual(weld(doc), weld(run(ps201())))
 
 
 class ManualCheckRequired(unittest.TestCase):

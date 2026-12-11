@@ -1,6 +1,7 @@
 {
   "source": "pipecalcpro packages/calc-core/fixtures",
   "calc_core_commit": "0c20972130395732597d55e73562c718dadc6988",
+  "overlay": "piperstr-baseplate.json from dbcd4d53689ea2da0889dcee48ed43d728266746 (claude/correctness-anchorage, 2026-12-11 UNCONSERVATIVE-FIX); every other module is unchanged at calc_core_commit",
   "modules": {
     "aux.app2-flange-integral": {
       "skill": "bolted-flange",
@@ -67,7 +68,7 @@
     "structural.baseplate-anchorage": {
       "skill": "pipe-support",
       "source_file": "piperstr-baseplate.json",
-      "source_sha256": "939ec7998e1eeb6738bedee393978ac256a558ff63b13e9c8efd4e191c6ba495",
+      "source_sha256": "456f9faf0b259456c1528d03191115f4b21e6c6795aacd3a60847bba8fa9c279",
       "cases": 8
     },
     "structural.fillet-weld": {
