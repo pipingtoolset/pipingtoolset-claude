@@ -258,6 +258,15 @@ class SkillCompatibility(unittest.TestCase):
             self.assertEqual(fm["compatibility"], "Requires Python 3.9+ (standard library only)", path)
             self.assertLessEqual(len(fm["compatibility"]), 500)
 
+    def test_every_skill_links_to_the_site_with_the_plugin_tag(self):
+        for path in SKILLS:
+            with self.subTest(path):
+                with open(path, encoding="utf-8") as fh:
+                    links = re.findall(r"\]\((https://pipingtoolset\.com[^)]*)\)", fh.read())
+                self.assertTrue(links, "no site link")
+                for link in links:
+                    self.assertTrue(link.endswith("/?utm_source=claude-plugin&utm_medium=skill"), link)
+
     def test_skill_bodies_name_no_single_provider_as_the_actor(self):
         # Host names (Claude Code, Claude Cowork, Codex CLI, the ChatGPT desktop app) are fine;
         # "Claude never computes" is not, because the same text runs under ChatGPT.
