@@ -205,7 +205,8 @@ span. E is at operating temperature; w includes contents, insulation, cladding a
 S and the allowable sag are user-supplied with their basis stated (a Process Industry Practices PNC00004 project sets
 the sag limit). Include `L_actual_ft` to test a proposed span. Concentrated loads, spans next
 to a change of direction, natural frequency near machinery and hydrotest on vapour lines are
-not covered and are called out. Calculate the span; never read a table span back from memory.
+not covered and are called out.
+Calculate the span; never read a table span back from memory.
 [exemption-and-spans.md](references/exemption-and-spans.md).
 
 ---
