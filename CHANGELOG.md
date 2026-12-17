@@ -8,6 +8,17 @@ keep a defect until the plugin is updated, so each such entry names the skill, t
 affected inputs and the release that fixed it. GitHub Releases carry the same
 label and are the recall channel.
 
+## [0.10.7] — 2026-12-16
+
+**Links only.** No calculation, verdict or script changes. This is not an UNCONSERVATIVE-FIX release.
+
+### Changed
+- `pipe-support` and `stress-import` gain a short "Related tools" section, and Step 7 of `pipe-stress-check` links the support spacing calculator. All three now link to pipingtoolset.com as the other three skills already did, with the same `utm_source=claude-plugin` tag, so a visit that starts from a skill can be counted. A link sends nothing unless the user opens it.
+- The directory edition still ships without web links.
+
+### Tests
+- `tests/test_manifests.py`: every skill must link to pipingtoolset.com at least once, and every such link must carry the tag.
+
 ## [0.10.6] — 2026-12-11
 
 **UNCONSERVATIVE-FIX: pipe-support overstated the anchor breakout capacity when only one anchor row was in tension, and the J8 concrete bearing capacity of a rectangular plate on a differently proportioned pier.** Skill: `pipe-support` (base plate and anchorage stage, and every support assembly that runs it: t-post, cantilever, multi-tier, goalpost columns). Affected: 0.10.5 and earlier. Ruled on 2026-12-11 by the owner (licensed P.E.). The port mirrors the PiperSTR engine fix of the same date line for line, so the base plate and anchorage stage matches pipingtoolset.com once that fix is live there (other recent site engine changes are not in this port). No other skill is touched. Every change goes the conservative way.
