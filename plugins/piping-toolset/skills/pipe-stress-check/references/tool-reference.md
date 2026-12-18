@@ -6,27 +6,6 @@ Relocated verbatim from the "Running the tool" section of `SKILL.md`. The body k
 
 - A pre-flight check runs before the engine. It stops physically impossible inputs with exit code 2 (negative pressure, wall of D/2 or more, `f` above 1.2, `k` outside 1.0 to 1.33, an unrecognised sustained `method`, no fatigue `equation`) and adds warnings for implausible ones (`f` above 1.0, an unusual `k`, a spring `limit` below 1 that looks like a fraction). Quote those warnings in the findings.
 
-## Module table
-
-| Module id | What it does |
-|---|---|
-| `piping.displacement-stress` | `S_b`, `S_t = it·Mt/(2Z)` (`it` optional, default 1.0, warned when `Mt` ≠ 0), `S_E`, `S_A`, ratio (Eq. 17) |
-| `piping.sustained-stress` | `S_Lp`, `S_L`, occasional stress, both ratios (sqrt or additive form) |
-| `piping.fatigue-factor` | `N_E` and f for either edition form; output names the equation used |
-| `supports.spring-variability` | cold load, load change, variability % vs a limit |
-| `supports.max-spring-rate` | stiffest spring meeting a variability fraction |
-| `noncode.pipe-section` | ID, A, I, Z, radius of gyration from OD and wall |
-| `screen.support-span` | bending span, deflection span, governing span; a pass/fail verdict on a proposed span when `L_actual_ft` is given |
-| `screen.flexibility-exemption` | `D·y/(L−U)²`, K1, ratio, disqualifiers; `na` when the disqualifier inputs are not all confirmed |
-
-## Output envelope
-
-Each call prints a JSON envelope `{module, status, output, warnings, citation, inputs, user_supplied}` plus the fields described under Result status below; `user_supplied` lists the inputs that are code or project values the user must be able to cite. Exit code 2 means bad input. Illustrative call (every number below is a placeholder, not a code value):
-
-_This edition leaves out a command or program listing of the full plugin; see the edition notice._
-
-Present the output with its citation and warnings, and carry the `equation` string and any warning into the calc sheet. A `status` of `na` means the module reports a value with no pass/fail. The tool does not read tables and does not compute SIFs; every allowable, modulus and `i` in the inputs comes from the user's licensed copy.
-
 ## Connector-supplied values (`code_values`)
 
 Every module except `basis` accepts an optional top-level `code_values` block: the route for a value the Engineering Data connector returned, or a value the user read, together with its citation. Shape (a template, not a code value):
@@ -105,16 +84,4 @@ An ASSUMED item in a project basis record is an unconfirmed input: it adds one `
 
 Pointer only does not occur in this skill. A pointer reply from the connector carries no value and is never passed to the script; the value stays a user-read input (see the connector section of `SKILL.md`). Screening never carries an unresolved reconstructed factor here: the span coefficients are derived in the tool source and every other factor is an input.
 
-## Project basis fill map
-
-`project-basis` option or a top-level `project_basis` object (the schema and the conflict rule are in [project-basis.md](project-basis.md)). A job file may hold `project_basis` beside its module sections. An input that is absent is filled; one that is present and different stops the run with exit code 2 and `project_basis.<path> conflicts with input <name>`.
-
-| Input | Taken from the record | Notes |
-|---|---|---|
-| `equation` (`piping.fatigue-factor`) | `code.standard` and `code.edition`, resolved as `basis` does | skipped for a standard other than B31.1 and B31.3 |
-| `N` (`piping.fatigue-factor`) | `cycles` of the one state that carries it | not filled when `sets` is given, or when several states carry cycles (a warning says so) |
-| `code`, `edition` (`screen.flexibility-exemption`) | `code.standard` (B31.1 or B31.3 only), `code.edition` | an edition typed as a number stays a number |
-| `code` option, `edition` option (`basis`) | `code.standard`, `code.edition` | |
-| none (sheet only) | `states`, `installation_T_F`, `owner_practice`, `code`, `units.system` | listed as noted in `project_basis_applied` |
-
-A record with `units.system` SI stops the run: the modules take psi, in, ft and lb. The envelope gains `project_basis_applied` and `basis_section` (markdown for section 1 of the sheet, ASSUMED items first). The `basis` command prints both too. Without a record nothing changes.
+_This edition leaves out the sections of this file that describe the input file, the output envelope and the example calls of the full plugin's script (Module table; Output envelope; Project basis fill map). The inputs a hand check needs are listed in this skill's main file._

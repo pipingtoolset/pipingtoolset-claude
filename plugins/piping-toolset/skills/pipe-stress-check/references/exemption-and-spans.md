@@ -6,9 +6,7 @@ Relocated verbatim from `SKILL.md` (Step 6 and Step 7). The body of `SKILL.md` c
 
 Both codes (B31.3 ¶319.4.1(c); B31.1 ¶119.7.1, 2016 and later) allow a line to skip formal analysis when
 
-```
-D·y / (L − U)²  ≤  K1 = 30·S_A / E_a
-```
+- D·y / (L − U)² ≤ K1 = 30·S_A / E_a
 
 Unit basis (the 30 is a US-units constant): `D` pipe OD in **inches**, `y` resultant of the total displacement strains to be absorbed in **inches**, `L` developed length and `U` anchor-to-anchor straight-line distance in **feet**, `S_A` and `E_a` in psi. `E_a` is the code's reference (room-temperature) modulus; read it from the code table.
 
@@ -26,12 +24,10 @@ Users over-read this exemption, so state these every time it comes up:
 
 Compute both criteria and take the smaller span. For equal spans under uniform load w on level rigid supports:
 
-```
-bending:     M = w·L²/C1    →  L = sqrt(C1·Z·S / w)
-deflection:  δ = C2·w·L⁴/(E·I)   →  L = (δ·E·I / (C2·w))^(1/4)
-units:       w lb/ft, Z in³, I in⁴, E psi, S psi, δ in, L ft
-             (w is converted to lb/in and L solved in inches, then divided by 12)
-```
+- bending: M = w·L²/C1; → L = sqrt(C1·Z·S / w)
+- deflection: δ = C2·w·L⁴/(E·I); → L = (δ·E·I / (C2·w))^(1/4)
+- units: w lb/ft, Z in³, I in⁴, E psi, S psi, δ in, L ft
+- (w is converted to lb/in and L solved in inches, then divided by 12)
 
 | End condition | C1 | C2 |
 |---|---|---|

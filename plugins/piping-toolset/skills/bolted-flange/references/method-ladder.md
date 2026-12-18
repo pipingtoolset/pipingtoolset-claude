@@ -33,9 +33,7 @@ A `screening` result carries the banner `SCREENING / RECONSTRUCTED FACTORS` and 
 
 The moment M on a gasket circle of diameter G is replaced by an axial force 4M/G acting at the gasket circle. Adding the axial force F and dividing by the area enclosed by the gasket circle, pi G² / 4:
 
-```
-Pe = P + 4 (F + 4abs(M)/G) / (pi G²)  =  P + 16abs(M)/(pi G³) + 4F/(pi G²)
-```
+- Pe = P + 4 (F + 4abs(M)/G) / (pi G²) = P + 16abs(M)/(pi G³) + 4F/(pi G²)
 
 - M is a magnitude. Its sign is an artefact of the analysis frame and can never relieve the joint.
 - F is signed, tension positive. VIII-2 4.16.13 defines FA as the external tensile net-section force and neglects a compressive net-section force (FA = 0). The screen therefore uses F = max(F, 0) unless the owner agrees to credit compression (`creditCompression` true, which still draws a warning); if compression is credited, run the tensile case separately and report both. For the detailed analysis, run `aux.app2-flange-integral` with `Fax` set to max(F, 0) on the same rule, and say which was done.

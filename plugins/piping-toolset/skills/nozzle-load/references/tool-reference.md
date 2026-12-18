@@ -2,48 +2,9 @@
 
 Detail for the "Running the tool" section of `SKILL.md`. The script is the nozzle_load script; run the script for the exact field names (case-sensitive) before writing a job file.
 
-## Module table
-
-| Module id | Origin | Inputs the user reads (never defaulted) | Status |
-|---|---|---|---|
-| `connections.nozzle-load-check` | the Piping Toolset website calculation engine | `allowable` (six components) | `status` pass or fail |
-| `connections.nema-sm23` | the Piping Toolset website calculation engine | `coefficient` (when entered) | `status` pass or fail |
-| `connections.api610-annexf` | the Piping Toolset website calculation engine | `annexF` (the method constants), `suctionAllowable`, `dischargeAllowable`, and for vertical in-line pumps `suctionBore`, `dischargeBore` | `status` pass or fail |
-| `equipment.nozzle-load-sum` | new in this pack | `limits` (six components), `multiplier` for a bay | `status` pass or fail |
-| `equipment.api650-annexp-ordinates` | new in this pack | `YF`, `YL`, `YC` from the figures | always `na` |
-| `equipment.pvp2011-allowables` | new in this pack | the table row (`row`, or `lowerRow` and `upperRow`), `S_vessel`, `S_nozzle`, the table | always `na` |
-
-The first three reproduce the engine's published fixture cases exactly (same input and output names, status strings, rounding and thrown-error conditions). The new modules are checked against hand-derived cases.
-
 ## Load sets
 
 Every load set is an object with the six keys `Fx`, `Fy`, `Fz`, `Mx`, `My`, `Mz`, in the equipment's nozzle axes and one consistent unit system. USC modules expect lbf and ft-lbf; the Annex F `units` field selects USC or SI for the unit system of the `annexF` stress constants and for the arm conversion (12 or 1000).
-
-## The `annexF` block
-
-`connections.api610-annexf` requires `annexF`, an object the user fills from the Annex F equations of the edition of record. No key has a default and each must be a number above zero. Horizontal pumps need the first five keys; vertical in-line pumps need the last three, in the `units` system given.
-
-| Key | Where the user reads it |
-|---|---|
-| `componentMultiple` | F.1.2 a) |
-| `resultantDenominator` | Eq. F.1 / F.2 |
-| `interactionLimit` | the sum limit of Eq. F.1 / F.2 |
-| `centreForceFactor` | Eq. F.3 / F.5 |
-| `centreMyFactor` | Eq. F.4 |
-| `sigmaPLimit` | Eq. F.6 (SI) or F.9 (USC) |
-| `kSigma` | Eq. F.7 (SI) or F.10 (USC) |
-| `kTau` | Eq. F.8 (SI) or F.11 (USC) |
-
-A vertical in-line run may also carry `componentMultiple`; without it the informational per-component screen is skipped and a warning says so. The block is echoed in `inputs` and listed in `user_supplied`.
-
-## Per-module outputs
-
-- `connections.nozzle-load-check`: `FR`, `MR` (resultants), `ratios` per component (`abs(applied) / allowable`), `maxRatio`, `governing`. Pass needs every ratio at or below 1. A warning appears when `maxRatio` exceeds 0.5 as a reminder of Process Industry Practices RECE002 design-stage limits; it never changes the status.
-- `connections.nema-sm23`: `basis` (the report label of the selected basis), `coefficient` (applied), `coefficientSource` (`API 617 eq. (E.1b) 927 (default)`, `API 617 eq. (E.1b) 927`, `user-entered (differs from API 617 eq. (E.1b) 927)` or `user-entered`), `De`, `Fr`, `Mr`, `index` (`3·Fr + Mr`), `allowable` (`coefficient · De`), `ratio`. `De` is the NPS up to 8, otherwise `(NPS + 16)/3`. A defaulted coefficient adds a warning to confirm it on the edition of record; with `ownerFactor` the source line says the default was scaled.
-- `connections.api610-annexf`: per-component ratios against the `componentMultiple` times the Table 5 range; for `horizontal`, the resultants, Eq. F.1 and F.2 values and ratios, the resolved loads `FXCA` to `MRCA`, and the ratios of Eq. F.3, F.4 and F.5; for `vertical-inline`, the stresses `SigmaL`, `Tau`, `SigmaP` and ratios against the principal stress limit. `checks` lists every equation evaluated; `governingRatio` and `governingEquation` name the controlling one. For a vertical in-line pump the per-component screen is advisory.
-- `equipment.nozzle-load-sum`: `sum` (signed), `absoluteSum` (informational, signs aligned), `effectiveLimit` (limit times multiplier), `ratios`, `maxRatio`, `governing`, `FR`, `MR`, `perNozzle`.
-- `equipment.api650-annexp-ordinates`: `lambda`, `FP`, `XA_over_sqrtRt`, `XB_over_sqrtRt`, `XC_over_sqrtRt`, `abscissa`, `ordinateP5a`, `ordinateP5b`, and the per-unit-load scale factors `abscissaPerFR`, `ordinateP5aPerML`, `ordinateP5bPerMC`. The status is `na`: plot the points on the printed nomograms.
-- `equipment.pvp2011-allowables`: `base` (the row used, after interpolation), `proportionalBound` (interpolation only: the eq. (1) / eq. (2) proportional estimate from each row, lower taken), `thicknessFactor`, `stressRatioVessel`, `stressRatioNozzle`, `stressRatio` (applied), `ownerFactor`, `totalFactor`, `derived` (the six-component allowable set), `log` (one line per factor applied) and `units`.
 
 ## Owner factor
 
@@ -62,41 +23,6 @@ A pre-flight check runs before the engine and stops with exit code 2 on:
 - a PVP2011 `table` outside 1A, 1B and 2, a `material` outside the listed values, a non-positive thickness or stress, a `row` given together with an interpolation set, an interpolation NPS outside the two rows, an incomplete interpolation set.
 
 It adds warnings for implausible inputs and for every scope limit: a bay multiplier below 1; a single nozzle in a sum; λ outside 0.1 to 30; T below the table basis; design temperature above 650 F or not stated; a material other than killed carbon steel; aluminium; D/T above 320 or not given; the character of the loads not stated. Quote every warning in the findings.
-
-## Illustrative call
-
-Every number below is a placeholder, not a code value. The row is a flat set of 1000 lbf and 1000 ft-lbf, the vessel thickness 0.1875 in is below the 0.25 in basis of Table 1A, and the stress for the shell is half of the paper's reference value.
-
-_This edition leaves out a command or program listing of the full plugin; see the edition notice._
-
-with `job.json`:
-
-```
-{
-  "table": "1A", "NPS": 6,
-  "row": {"Fx": 1000, "Fy": 1000, "Fz": 1000, "Mx": 1000, "My": 1000, "Mz": 1000},
-  "T": 0.1875, "S_vessel": 9400, "S_nozzle": 17100,
-  "designTempF": 400, "material": "killed-carbon-steel", "D": 48, "loadsPrimary": false
-}
-```
-
-The run returns the derived set (the table row times 0.5625 for thickness times 0.5 for the stress ratio, here 281.25 for every component) and a log of each factor. Chain it into the check by copying `derived` into `allowable`:
-
-_This edition leaves out a command or program listing of the full plugin; see the edition notice._
-
-with `check.json` holding `"standard": "PVP2011-57100 Table 1A, derived"`, the `applied` set from the piping run, and `allowable` set to the derived values. Pass `"derivedSetStatus"` (accepted only on `connections.nozzle-load-check` and `equipment.nozzle-load-sum`; one of the six status words, otherwise exit 2) with the derivation run's `result_status` so the check inherits it. A `standard` label containing "derived" or "PVP2011" without it is manual check required, because the derivation's scope limits are then unknown: a derived set is at least screening, and a derivation that tripped a scope limit makes the check manual check required. Quote the log, the warnings and the citation in the calc sheet.
-
-## Project basis record
-
-Every module accepts the optional top-level object `project_basis` (schema `pipingtoolset.project-basis/1`, fields in [project-basis.md](project-basis.md)) or `project-basis` option; both given and different exits 2 with `project_basis conflicts with project-basis file`. The record is removed before validation, so it never reaches the engine and fixture parity is untouched. An input absent from the main input is filled from the record; one that is present must agree, otherwise exit 2 with `project_basis.<path> conflicts with input <name>`. This skill's slots:
-
-| Input | Module | Taken from the record |
-|---|---|---|
-| `units` | `connections.api610-annexf` | `units.system` |
-| `designTempF` | `equipment.pvp2011-allowables` | the design state `T_F` (`states[role=design]`, else the first state) |
-| `ownerFactorBasis` | `equipment.pvp2011-allowables` | `owner_practice` document and edition; a label the user already wrote is kept |
-
-Read for the sheet only (`noted` in `project_basis_applied.fields_used`): `units.system`, `equipment_axes.nozzle_axis_map` and `owner_practice`. An SI record stops `connections.nema-sm23` and `equipment.pvp2011-allowables` (USC only, exit 2). The `ownerFactor` value is never taken from the record: read it from the owner document and enter it. A numeric owner item with no `ownerFactor` in the run only adds a warning. The envelope gains `project_basis_applied` (`schema`, `fields_used`, `assumptions` copied verbatim, `conflicts`) and `project_basis_section`, the sheet's section 1 with every ASSUMED item first.
 
 ## Result status and checks
 
@@ -162,3 +88,5 @@ Currently the connector serves four equipment load tables as cited values at the
 | `api560-terminal-loads` | `table` (`7` to `10`), `sizeNps`, `component` (`Tubes` or `Manifolds`), `orientation` where the table has it, `line` | the same six columns as 660; not the movement columns of Tables 8 and 10, which this skill does not check |
 
 The table lists the datasets' structure (`describe_dataset` states it in each session), not table values. `line` addresses a row by position when the key fields match more than one. On a `mode` of `pointer`, a reply naming a plan the account is not on, a daily-limit message or any other error, the value is not available through the connector: say in one line what the reply said, do not press the user toward a plan, and use the interview, where the user reads the row from their copy or the vendor datasheet.
+
+_This edition leaves out the sections of this file that describe the input file, the output envelope and the example calls of the full plugin's script (Module table; The annexF block; Per-module outputs; Illustrative call; Project basis record). The inputs a hand check needs are listed in this skill's main file._

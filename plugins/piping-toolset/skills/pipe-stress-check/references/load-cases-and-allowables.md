@@ -8,14 +8,12 @@ A calc that omits a load case is incomplete however good the other two are. If o
 
 **Sustained (SUS)** — pressure + weight + other sustained mechanical loads.
 
-```
-S_Lp = P·D / (4t)
-sqrt form (B31.3 ¶320.2 Eq. 23a, 2016–2024; B31.1 Fig. 104.8-1 from 2020):
-                           S_L = sqrt[(S_Lp + S_b)² + (2·S_t)²]   (B31.1 writes the torsion term as I_t·M_t/Z)
-additive form (B31.1-2016 / 2018 only):
-                           S_L = P·D_o/(4·t_n) + 0.75·i·M_A/Z,  0.75·i ≥ 1.0
-limit:                     S_L ≤ S_h
-```
+- S_Lp = P·D / (4t)
+- sqrt form (B31.3 ¶320.2 Eq. 23a, 2016–2024; B31.1 Fig. 104.8-1 from 2020):
+- S_L = sqrt[(S_Lp + S_b)² + (2·S_t)²]; (B31.1 writes the torsion term as I_t·M_t/Z)
+- additive form (B31.1-2016 / 2018 only):
+- S_L = P·D_o/(4·t_n) + 0.75·i·M_A/Z, 0.75·i ≥ 1.0
+- limit: S_L ≤ S_h
 
 Use the **sustained** stress index, not the expansion SIF, and the section basis for the code (see 'Section properties for the sustained check' at the end of this file). Which factor multiplies the sustained moment is edition-specific (a 0.75·i form in earlier editions, B31J-derived sustained indices in the 2024 editions): read the printed equation for the edition and enter the resulting `S_b` — the tool takes `S_b` and `S_t` already computed.
 
@@ -30,11 +28,9 @@ The B31.3 1.33 is a different clause from the ¶302.2.4(f) pressure/temperature 
 
 **Expansion (EXP)** — computed from the **range** between the two governing thermal states, never from either state alone, and checked against `S_A`. Use the expansion SIFs. Confirm the range brackets the true extremes: a line that goes both above and below ambient has a range larger than either excursion.
 
-```
-S_b = sqrt[(i_i·M_i)² + (i_o·M_o)²] / Z          S_t = i_t·M_t / (2Z)
-S_E = sqrt[(abs(S_a) + S_b)² + (2·S_t)²]            B31.3 ¶319.4.4 Eq. (17)
-i_t = torsional SIF of the ¶319.4.4 nomenclature (B31J Table 1-1), an input like i_i and i_o
-```
+- S_b = sqrt[(i_i·M_i)² + (i_o·M_o)²] / Z; S_t = i_t·M_t / (2Z)
+- S_E = sqrt[(abs(S_a) + S_b)² + (2·S_t)²]; B31.3 ¶319.4.4 Eq. (17)
+- i_t = torsional SIF of the ¶319.4.4 nomenclature (B31J Table 1-1), an input like i_i and i_o
 
 `S_a` (axial stress range) is the extra term in the B31.3 form; for B31.1 leave it at 0 and confirm the printed equation of the edition. Seismic anchor movement and settlement are displacement loads: they belong in this check, not in the occasional check.
 
@@ -44,10 +40,8 @@ Also run, and say whether you ran: the **as-built (cold)** case for support lift
 
 ## Step 4 — Allowable range S_A and the f factor
 
-```
-S_A = f·(1.25·S_c + 0.25·S_h)                     base form
-S_A = f·[1.25·(S_c + S_h) − S_L]                  liberal form, only where the spec permits and S_h > S_L
-```
+- S_A = f·(1.25·S_c + 0.25·S_h); base form
+- S_A = f·[1.25·(S_c + S_h) − S_L]; liberal form, only where the spec permits and S_h > S_L
 
 `S_c` and `S_h` are read from the code's allowable stress table for the actual material, form and temperature; interpolate linearly between adjacent tabulated temperatures where the code permits it, and show the interpolation. The tool computes the **base** form only. A line that passes only with the liberal form has no margin — say so.
 

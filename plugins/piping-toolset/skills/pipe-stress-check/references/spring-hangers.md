@@ -4,10 +4,8 @@ Relocated verbatim from `SKILL.md` (Step 8). The body keeps the limits and the r
 
 ## Step 8 — Spring hangers
 
-```
-cold load   = hot load + rate·travel
-variability = |rate·travel| / hot load
-```
+- cold load = hot load + rate·travel
+- variability = |rate·travel| / hot load
 
 - **Variable springs: variability ≤ 25 %** (MSS SP-58 §7.7.1.2, Eq. 1). **Constant supports: deviation ≤ 6 %** (§7.7.1.3). B31.3-2022 and 2024 reference the 2018 edition of SP-58, so say so if you use a provision that exists only in a later edition.
 - In the tool, `supports.spring-variability` takes `limit` in **percent** (25), but `supports.max-spring-rate` takes `variabilityLimit` as a **fraction** (0.25). Do not mix them.

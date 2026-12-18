@@ -31,18 +31,14 @@ The tool applies the rules in this order and writes each to the `log` of the res
 
 1. **Interpolation (optional, intermediate NPS).** The user reads the two adjacent table rows and gives `lowerNPS`, `lowerRow`, `upperNPS`, `upperRow`. The paper prints eq. (1) `Force = constant x d` and eq. (2) `Moment = constant x d²`, and says its intermediate sizes came from them with the constants derived from each FEA analysis (NPS 2, 6, 12, 18 and 24). That is proportional scaling through the origin from a fitted constant. Between two rows the user has read, the tool uses the straight-line form in d (forces) and in d² (moments):
 
-   ```
-   F(d) = F1 + (F2 - F1) (d - d1) / (d2 - d1)
-   M(d) = M1 + (M2 - M1) (d² - d1²) / (d2² - d1²)
-   ```
+- F(d) = F1 + (F2 - F1) (d - d1) / (d2 - d1)
+- M(d) = M1 + (M2 - M1) (d² - d1²) / (d2² - d1²)
 
    The straight-line form between two user-read rows is the skill's own choice; eq. (1) and eq. (2) themselves are printed in the paper. For comparison the tool also reports `proportionalBound`: the eq. (1) / eq. (2) proportional estimate from each row (force x d / d_row, moment x d² / d_row²), lower of the two per component, and warns where the affine value is above it. The bound is the conservative set. It never extrapolates, and when an intermediate size matters to the verdict, say so and have the vessel engineer confirm.
 
 2. **Thickness, eq. (4).** For a vessel thickness T below the table's basis thickness the paper gives, for Table 1A and thicknesses below 1/4 in, `M(T) = M(1/4) x (T / 0.25)²` for any force or moment. The tool applies the same form to the table's own basis thickness:
 
-   ```
-   value(T) = value(basis) x (T / basis)²      (T below the basis)
-   ```
+- value(T) = value(basis) x (T / basis)²; (T below the basis)
 
    The reasoning in the paper: for a fixed reaction load, local membrane stress goes inversely with thickness and local bending stress inversely with thickness squared, so the squared form is conservative when the stresses are primary. The paper reports FEA validation for the form where the applied pressure is below the maximum allowed by the ratio (T / 0.25)². The tool warns whenever T is below the basis, and warns that the extension to Table 1B and Table 2 is not the paper's own statement. For a Class 150 vessel with 0.25 in <= T < 0.375 in, use Table 1A (basis 0.25 in, no thickness factor) rather than Table 1B scaled by the square law; the paper wrote eq. (4) only for T below 1/4 in against Table 1A. Thickness above the basis earns **no credit**: the table is a floor, not a slope. Use T without the corrosion allowance.
 

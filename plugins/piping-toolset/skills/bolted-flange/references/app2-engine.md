@@ -31,109 +31,87 @@ Module `aux.app2-flange-integral`, a port of the Piping Toolset calculation engi
 
 **0. External loads as an equivalent pressure.** The moment is a magnitude.
 
-```
-momentTerm = 16 abs(M_in_lbf) / (pi G³)        M_in_lbf = 12 Mext
-forceTerm  = 4 Fax / (pi G²)
-Peq        = P + momentTerm + forceTerm       (must be > 0)
-```
+- momentTerm = 16 abs(M_in_lbf) / (pi G³); M_in_lbf = 12 Mext
+- forceTerm = 4 Fax / (pi G²)
+- Peq = P + momentTerm + forceTerm; (must be > 0)
 
 This is the same expression as the screen. VIII-2 4.16.13 defines FA as the external tensile net-section force and neglects compression (FA = 0), whereas the engine keeps F signed, so a negative `Fax` lowers Peq and draws a warning. To follow the Code, pass `Fax` = max(F, 0) unless the owner agrees to credit compression, and state the choice on the sheet. This is a documentation point; the engine's parity behaviour is unchanged. It is the common practice but it is **not** the Code's own external-moment construction, which uses the flange ring properties. Both P-only and Peq results are visible in the output so the effect of the external loads is not buried.
 
 **1. Gasket.**
 
-```
-b0 = N/2
-b  = b0 if b0 <= 0.25 in, else 0.5 sqrt(b0)         (or the supplied b)
-```
+- b0 = N/2
+- b = b0 if b0 <= 0.25 in, else 0.5 sqrt(b0); (or the supplied b)
 
 The 0.25 in is the 6 mm limit of Eq. 4.16.1 versus 4.16.2 and 4.16.3. For a ring joint, or any facing other than the flat rule, derive b with `connections.flange-derive` or read it from the effective-width table and supply `b`. G is an input.
 
 **2. Bolt loads.**
 
-```
-H   = (pi/4) G² Peq                  pi/4, not the rounded 0.785 (0.05 percent difference)
-Hp  = 2 b pi G m Peq
-Wm1 = H + Hp                          operating
-Wm2 = pi b G y                        seating minimum
-Am  = max(Wm1 / Sb, Wm2 / Sa)
-Ab  = n aRoot
-Wg  = ((Am + Ab)/2) Sa                seating design load
-```
+- H = (pi/4) G² Peq; pi/4, not the rounded 0.785 (0.05 percent difference)
+- Hp = 2 b pi G m Peq
+- Wm1 = H + Hp; operating
+- Wm2 = pi b G y; seating minimum
+- Am = max(Wm1 / Sb, Wm2 / Sa)
+- Ab = n aRoot
+- Wg = ((Am + Ab)/2) Sa; seating design load
 
 `Ab >= Am` is required. Note that Wg grows with Ab: oversized bolting raises the seating moment.
 
 **3. Terms involving K (Table 4.16.4).** K = A/B, K must exceed 1.
 
-```
-T = (K² (1 + 8.55246 log10 K) - 1) / ((1.0472 + 1.9448 K²)(K - 1))
-Z = (K² + 1) / (K² - 1)
-Y = (1/(K - 1)) (0.66845 + 5.7169 K² log10 K / (K² - 1))
-U = (K² (1 + 8.55246 log10 K) - 1) / (1.36136 (K² - 1)(K - 1))
-```
+- T = (K² (1 + 8.55246 log10 K) - 1) / ((1.0472 + 1.9448 K²)(K - 1))
+- Z = (K² + 1) / (K² - 1)
+- Y = (1/(K - 1)) (0.66845 + 5.7169 K² log10 K / (K² - 1))
+- U = (K² (1 + 8.55246 log10 K) - 1) / (1.36136 (K² - 1)(K - 1))
 
 **4. Hub terms (integral only).**
 
-```
-ho = sqrt(B g0)               (loose: sqrt(B t))
-X_g = g1/g0    X_h = h/ho
-F, V, f  from the hub factor method (below)
-e = F/ho
-d = (U/V) ho g0²
-L = (t e + 1)/T + t³/d       (loose: L = 1)
-```
+- ho = sqrt(B g0); (loose: sqrt(B t))
+- X_g = g1/g0; X_h = h/ho
+- F, V, f from the hub factor method (below)
+- e = F/ho
+- d = (U/V) ho g0²
+- L = (t e + 1)/T + t³/d; (loose: L = 1)
 
 **5. Moment arms (Table 4.16.6).**
 
-```
-hG = (C - G)/2
-integral:  R = (C - B)/2 - g1     hD = R + g1/2     hT = (R + g1 + hG)/2
-loose:     hD = (C - B)/2         hT = (hD + hG)/2
-```
+- hG = (C - G)/2
+- integral: R = (C - B)/2 - g1; hD = R + g1/2; hT = (R + g1 + hG)/2
+- loose: hD = (C - B)/2; hT = (hD + hG)/2
 
 A non-positive R draws a warning: check the bolt circle against the hub.
 
 **6. Forces.**
 
-```
-HD = (pi/4) B² Peq        HT = H - HD        HG = Wm1 - H  (= Hp)
-```
+- HD = (pi/4) B² Peq; HT = H - HD; HG = Wm1 - H (= Hp)
 
 **7. Bolt-spacing correction (Table 4.16.11) and moments.**
 
-```
-Bs      = pi C / n
-limit   = 2 d_bolt + t          (d_bolt = boltDia, or 2 sqrt(aRoot/pi) when omitted)
-Bsc     = max(1, sqrt(Bs / limit))        (1 when applyBoltSpacing is false)
-Mo_bare = HD hD + HT hT + HG hG           Mo = Bsc Mo_bare
-Mg_bare = Wg hG                           Mg = Bsc Mg_bare
-```
+- Bs = pi C / n
+- limit = 2 d_bolt + t; (d_bolt = boltDia, or 2 sqrt(aRoot/pi) when omitted)
+- Bsc = max(1, sqrt(Bs / limit)); (1 when applyBoltSpacing is false)
+- Mo_bare = HD hD + HT hT + HG hG; Mo = Bsc Mo_bare
+- Mg_bare = Wg hG; Mg = Bsc Mg_bare
 
 The output field `boltSpacingMax` is the 2 d_bolt + t threshold above which the correction starts. Confirm the maximum-spacing and correction expressions in Table 4.16.11 on the printed page; the tool does not check a separate maximum spacing. The correction is on by default (conservative); VIII-2 applies it when specified by the user or designated agent, so state on the sheet whether it was required. **Bsc scales the stress moments only; the rigidity moment is the uncorrected one.** Applying Bsc to both puts J high by the same factor as Bsc.
 
 **8. Stresses (Table 4.16.8).** Operating case: Mo, Sf, Sn. Seating case: Mg, SfAmbient, SnAmbient.
 
-```
-SH = f M / (L g1² B)                       (0 for a loose ring)
-SR = (1.33 t e + 1) M / (L t² B)           (0 for a loose ring)
-ST = Y M / (t² B) - Z SR
-```
+- SH = f M / (L g1² B); (0 for a loose ring)
+- SR = (1.33 t e + 1) M / (L t² B); (0 for a loose ring)
+- ST = Y M / (t² B) - Z SR
 
 **9. Acceptance (Table 4.16.9).** Five checks per case; the case utilization is the largest ratio.
 
-```
-SH <= min(1.5 Sf, 2.5 Sn)      (hub welded to pipe: the 2-8(a) cap)
-SR <= Sf     ST <= Sf     (SH + SR)/2 <= Sf     (SH + ST)/2 <= Sf
-```
+- SH <= min(1.5 Sf, 2.5 Sn); (hub welded to pipe: the 2-8(a) cap)
+- SR <= Sf; ST <= Sf; (SH + SR)/2 <= Sf; (SH + ST)/2 <= Sf
 
 If Sn is not supplied the cap is 1.5 Sf alone and the tool says the 2.5 Sn cap is unchecked. The 1.5 and 2.5 multipliers are named constants in the script. Sn must come from the same table line basis as Sf (B31.3 304.5.1(b): the product S x E x W).
 
 **10. Rigidity (Table 4.16.10).** Uses the uncorrected moments. E at design temperature for the operating case, at ambient for seating.
 
-```
-integral:  J = 52.14 V M_bare / (L E g0² KI ho)
-loose:     J = 109.4 M_bare / (E t³ KI ln K)
-KI = 0.3 integral, 0.2 loose, unless the user specifies otherwise
-```
+- integral: J = 52.14 V M_bare / (L E g0² KI ho)
+- loose: J = 109.4 M_bare / (E t³ KI ln K)
+- KI = 0.3 integral, 0.2 loose, unless the user specifies otherwise
 
 J is the ratio of the flange's rotation under the moment to the rotation the rigidity criterion allows. J <= 1 is required. A flange can meet every stress limit and still have J above 1: it is too flexible to hold the gasket load, so leakage and seating are at risk. Do not ignore J.
 

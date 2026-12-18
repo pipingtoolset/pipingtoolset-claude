@@ -6,11 +6,9 @@ Relocated verbatim from the load-case-builder SKILL.md (Steps 6 and 7).
 
 **Wind.** Three input paths: a built-in regional code (ASCE 7 among others), **Wind Pressure vs Elevation**, or **Wind Velocity vs Elevation**. CAESAR II's documentation does not state which ASCE 7 *edition* the built-in module implements — confirm it in your build before relying on it, and prefer the pressure-vs-elevation table when the project edition is unconfirmed, because it puts q_z in the calc as a reviewable number.
 
-```
-F = P_eq · S · A          P_eq averaged at the two element ends, applied uniformly
-A = L · D_o · cos(α)      α = angle between element axis and wind direction
-P = ½ · ρ · V²            if a velocity-vs-elevation table is entered
-```
+- F = P_eq · S · A; P_eq averaged at the two element ends, applied uniformly
+- A = L · D_o · cos(α); α = angle between element axis and wind direction
+- P = ½ · ρ · V²; if a velocity-vs-elevation table is entered
 
 - `S` is the **Wind Shape Factor** entered in piping input. When you compose it from ASCE 7 (`G·C_f`, or `K_d·G·C_f` under 7-22), it is a derived value — show the derivation, with C_f read from the ASCE 7 figure for the actual h/D and roughness.
 - **The shape factor is distributive**: it carries forward element to element until changed or zeroed. Forgetting to zero it where the line enters a building loads wind on indoor pipe.
