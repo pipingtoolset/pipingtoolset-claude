@@ -8,6 +8,20 @@ keep a defect until the plugin is updated, so each such entry names the skill, t
 affected inputs and the release that fixed it. GitHub Releases carry the same
 label and are the recall channel.
 
+## [0.10.8] — 2026-12-18
+
+**Directory edition only.** No calculation, verdict, script or skill-text changes in the full plugin. This is not an UNCONSERVATIVE-FIX release.
+
+The plugin directory's automatic check refused the v0.10.7 edition: it could not finish searching the edition's text (498,535 bytes; the 498,107 bytes of v0.10.6 had passed), and it named the two `bolted-flange` reference files that hold fenced formula blocks.
+
+### Changed
+- Directory edition: a fenced block of formulas is written as a plain list, so a line such as "name = expression" no longer sits in a code block. The equations are unchanged.
+- Directory edition: in the three `spec-format.md` and three `tool-reference.md` files, the sections that describe a script's input file, output envelope and example calls are left out and named in a closing note. The pre-flight, connector value, result status and scope sections stay. The edition has no scripts, so those sections described nothing it can run.
+- Directory edition: the whole tree is held under 450,000 bytes (it is about 446,000, down from 498,535). `tools/build_directory_edition.py --check` fails above that.
+
+### Tests
+- `tests/test_directory_policy_guard.py`: no formula fence is left in the edition, the trimmed files keep their hand-check sections, and the edition stays inside the text budget.
+
 ## [0.10.7] — 2026-12-16
 
 **Links only.** No calculation, verdict or script changes. This is not an UNCONSERVATIVE-FIX release.

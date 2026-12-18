@@ -149,6 +149,14 @@ class DirectoryPolicyGuard(unittest.TestCase):
 class PolicyPass(unittest.TestCase):
     """The rewrites keep the engineering meaning (spot checks of each rule)."""
 
+    @classmethod
+    def setUpClass(cls):
+        cls._tmp = tempfile.TemporaryDirectory()
+
+    @classmethod
+    def tearDownClass(cls):
+        cls._tmp.cleanup()
+
     def test_terms_of_art(self):
         p = edition.policy_text
         self.assertEqual(p("PIP PNC00004 3.2.10"), "Process Industry Practices PNC00004 3.2.10")
@@ -170,8 +178,46 @@ class PolicyPass(unittest.TestCase):
         self.assertEqual(p("the [wind calculator](https://pipingtoolset.com/x/?utm=1)"), "the wind calculator")
         self.assertEqual(p("`validate_pcf.py --skeys`"), "the validate_pcf script")
         self.assertEqual(p("```bash\npdftoppm -r 300 iso.pdf s\n```"), edition.CODE_STUB)
-        kept = "```\nH = (pi/4) G^2 Peq\n```"
-        self.assertEqual(p(kept), "```\nH = (pi/4) G² Peq\n```")
+
+    def test_formula_block_loses_its_fence(self):
+        # v0.10.7 was refused 2026-12-18 naming the two bolted-flange files with fenced formulas:
+        # "name = expression" in a code block reads as a shell assignment.
+        p = edition.policy_text
+        self.assertEqual(p("```\nH = (pi/4) G^2 Peq\n```"), "- H = (pi/4) G² Peq")
+        self.assertEqual(
+            p("```\nH   = (pi/4) G^2 Peq        operating\nlimit:      S_L <= S_h\n```"),
+            "- H = (pi/4) G² Peq; operating\n- limit: S_L <= S_h",
+        )
+        for kept in ('```\n{ "module", "status" }\n```', "```\n# Sheet title\nP = [value]\n```", "```\nPTS-BASE 1\n```"):
+            self.assertEqual(p(kept), kept)
+
+    def test_no_formula_fence_is_left_in_the_edition(self):
+        out = Path(self._tmp.name) / "edition"
+        edition.build(out)
+        left = []
+        for path in sorted((out / edition.PLUGIN_REL / "skills").rglob("*.md")):
+            lines = path.read_text(encoding="utf-8").split("\n")
+            marks = [i for i, ln in enumerate(lines) if ln.lstrip().startswith("```")]
+            for start, end in zip(marks[0::2], marks[1::2]):
+                if edition._is_formula_block(lines[start + 1 : end]):
+                    left.append("%s:%d" % (path.name, start + 1))
+        self.assertEqual(left, [])
+
+    def test_script_interface_files_keep_only_hand_check_sections(self):
+        text = "# Spec\n\nintro\n\n## Top level\nkeys\n\n## Pre-flight check\nkeep me\n\n## `project_basis`\nrecord\n"
+        out = edition.trim_sections(text)
+        self.assertIn("## Pre-flight check\nkeep me", out)
+        self.assertNotIn("keys", out)
+        self.assertIn("(Top level; project_basis)", out)
+        self.assertEqual(edition.trim_sections("# A\n\n## Pre-flight\nx\n"), "# A\n\n## Pre-flight\nx\n")
+
+    def test_edition_stays_inside_the_text_budget(self):
+        # The directory could not finish searching 498,535 bytes (v0.10.7); 498,107 had passed.
+        out = Path(self._tmp.name) / "edition"
+        files = edition.build(out)
+        total = sum(f.stat().st_size for f in files)
+        self.assertLessEqual(total, edition.MAX_TOTAL_BYTES, "trim the edition, or it will be refused again")
+        self.assertEqual([v for v in edition.violations(out) if "budget" in v], [])
 
     def test_run_section_is_stubbed_up_to_the_next_heading(self):
         text = "## Running the tool\n\n```\n## not a heading\n```\nrun it\n\n## Output\nkeep"

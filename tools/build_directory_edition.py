@@ -99,6 +99,13 @@ COMPATIBILITY = "compatibility: Method and review guidance only; this edition ha
 #   5. TERMS: engineering terms that collide with the matcher get a same-meaning wording.
 #   6. An absolute value |M| (a shell pipe to a word matcher) becomes abs(M), a caret square or
 #      cube becomes the superscript, and any other escaped pipe in a table cell becomes " or ".
+#   7. A fenced block of formulas (equations or inequalities, no JSON or template) loses
+#      its fence and becomes a list: "name = expression" inside a code block reads as a shell
+#      assignment (v0.10.7 refused 2026-12-18 naming the two bolted-flange files that had them).
+#   8. Text budget: the same refusal said the directory "couldn't finish searching this plugin's
+#      text" at 498 KB. In the files that document a script's input file and output envelope
+#      (TRIM_FILES) only the sections a hand check uses are kept (TRIM_KEEP); the rest are named
+#      in TRIM_STUB. MAX_TOTAL_BYTES holds the whole tree under the size that was refused.
 # tests/test_directory_policy_guard.py scans the built edition for every category.
 # ---------------------------------------------------------------------------------------------
 
@@ -109,6 +116,18 @@ RUN_STUB = (
     "and present the result as this skill's output section describes."
 )
 CODE_STUB = "_This edition leaves out a command or program listing of the full plugin; see the edition notice._"
+TRIM_FILES = {"spec-format.md", "tool-reference.md"}
+TRIM_KEEP = re.compile(
+    r"^## .*(Pre-flight|Connector|code_values|Result status|does not do|Owner factor|Load sets"
+    r"|Directions|Default SKEYs|Continuation sheets|Thermal state|Occasional|Equipment load tables)"
+)
+TRIM_STUB = (
+    "_This edition leaves out the sections of this file that describe the input file, the output "
+    "envelope and the example calls of the full plugin's script (%s). The inputs a hand check "
+    "needs are listed in this skill's main file._"
+)
+MAX_TOTAL_BYTES = 450 * 1000
+_FORMULA = re.compile(r"=|\u2264|\u2265")
 _SHELL_LANGS = {"bash", "sh", "shell", "console", "powershell", "pwsh", "ps1", "cmd", "bat", "zsh", "python", "py"}
 _COMMAND = re.compile(
     r"^\s*(python3?|py|pdftotext|pdftoppm|pdfimages|mutool|node|npx|pip3?|uv|curl|wget)\b(\s|$)",
@@ -197,6 +216,8 @@ def policy_text(text: str) -> str:
             lang = line.strip().strip("`").strip().lower()
             if lang in _SHELL_LANGS or any(_COMMAND.match(b) or _OPTION.search(b) for b in block):
                 out.append(CODE_STUB)
+            elif lang == "" and _is_formula_block(block):
+                out += ["- " + _formula_line(b) for b in block if b.strip()]
             else:
                 out += [line] + [_words(b) for b in block] + lines[end : end + 1]
             i = end + 1
@@ -205,6 +226,40 @@ def policy_text(text: str) -> str:
         i += 1
     flush()
     return "\n".join(out)
+
+
+_GAP = re.compile(r"(?<![: ]) {3,}")  # column padding between a formula and its note
+_ALIGN = re.compile(r" {2,}=")  # the padding that lines the equals signs up in a fenced block
+
+
+def _formula_line(line: str) -> str:
+    """One line of a formula block as list text: the column padding becomes "; " or one space."""
+    line = _GAP.sub("; ", _ALIGN.sub(" =", _words(line).strip()))
+    return re.sub(r" {2,}", " ", line)
+
+
+def _is_formula_block(block: List[str]) -> bool:
+    """True when a fenced block is equations or inequalities (no JSON, no template, no file listing)."""
+    body = [b.strip() for b in block if b.strip()]
+    if not body or any(b[0] in '{}"#[' for b in body) or not _FORMULA.search(body[0]):
+        return False
+    return 2 * sum(1 for b in body if _FORMULA.search(b)) >= len(body)
+
+
+def trim_sections(text: str) -> str:
+    """Rule 8: keep the title block and the TRIM_KEEP sections of a script-interface file."""
+    parts = re.split(r"(?m)^(?=## )", text)
+    kept, dropped = [parts[0]], []
+    for part in parts[1:]:
+        heading = part.split("\n", 1)[0]
+        if TRIM_KEEP.match(heading):
+            kept.append(part)
+        else:
+            dropped.append(heading[3:].replace("`", "").strip())
+    if not dropped:
+        return text
+    body = "".join(kept).rstrip("\n")
+    return body + "\n\n" + TRIM_STUB % "; ".join(dropped) + "\n"
 
 
 def _in_fence(lines: List[str], index: int) -> bool:
@@ -340,7 +395,10 @@ def build(out: Path) -> List[Path]:
             (dst / "references").mkdir()
             for ref in sorted(refs.iterdir()):
                 if ref.is_file() and ref.suffix.lower() == ".md":
-                    _write(dst / "references" / ref.name, policy_text(ref.read_text(encoding="utf-8")))
+                    body = ref.read_text(encoding="utf-8")
+                    if ref.name in TRIM_FILES:
+                        body = trim_sections(body)
+                    _write(dst / "references" / ref.name, policy_text(body))
 
     readme = _readme(manifest["version"], skills)
     for folder in (out, dest):
@@ -374,6 +432,10 @@ def violations(out: Path) -> List[str]:
                 found.append("%s: is not UTF-8" % rel)
         if "scripts" in path.relative_to(out).parts:
             found.append("%s: is under a scripts folder" % rel)
+
+    total = sum(p.stat().st_size for p in files)
+    if total > MAX_TOTAL_BYTES:
+        found.append("the tree is %d bytes, over the %d text budget" % (total, MAX_TOTAL_BYTES))
 
     dest = out / PLUGIN_REL
     manifest_path = dest / ".claude-plugin" / "plugin.json"
