@@ -8,6 +8,17 @@ keep a defect until the plugin is updated, so each such entry names the skill, t
 affected inputs and the release that fixed it. GitHub Releases carry the same
 label and are the recall channel.
 
+## [Unreleased]
+
+Merged to `main` and not yet released. No calculation, verdict, script or skill-text changes. The next release PR moves these lines under its version heading.
+
+### Added
+- Release assets: `piping-toolset-verification.zip` (the plugin as released, all of `tests/` with the parity fixtures, hand-calculation fixtures and goldens, `tools/`, and `VERIFICATION.json` naming the version and the SHA-256 of every file) and `SHA256SUMS.txt` for the four archives. Unpack the bundle and run `python -m unittest discover -s tests` to repeat the checks a release was built from. Both are attached from the next release on.
+
+### Tests
+- `tests/test_cli_fixture_replay.py`: every vendored calculation-engine fixture case is replayed through the skill command lines. A case either runs and matches the fixture, or stops with the named missing input recorded in `tests/fixtures/cli-replay.json`.
+- `tests/test_release_verification.py`: the verification bundle lists every file with its SHA-256, matches the working tree, rebuilds byte for byte, and fails its check when a file is changed.
+
 ## [0.10.8] — 2026-12-18
 
 **Directory edition only.** No calculation, verdict, script or skill-text changes in the full plugin. This is not an UNCONSERVATIVE-FIX release.
