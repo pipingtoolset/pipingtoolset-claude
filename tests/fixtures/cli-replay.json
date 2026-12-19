@@ -1,0 +1,21 @@
+{
+  "about": "Which vendored calculation fixtures the skill command lines replay as they stand, and which stop first at a required input. Read by tests/test_cli_fixture_replay.py; edit by hand. A case listed under stops_at carries no value for that input on purpose: the command line refuses to default it, and the reader supplies it from their own copy of the standard or from the project basis.",
+  "module_cli": {
+    "bolted-flange": "bolted-flange/scripts/bolted_flange.py",
+    "nozzle-load": "nozzle-load/scripts/nozzle_load.py",
+    "pipe-stress-check": "pipe-stress-check/scripts/pipe_stress_check.py"
+  },
+  "no_module_cli": {
+    "pipe-support": "support_calc.py takes one assembly spec, not a module id; its modules are replayed through the Python registry (tests/test_pipe_support_aisc.py and the other pipe-support parity tests)."
+  },
+  "stops_at": {
+    "aux.app2-flange-integral": { "1": "Edesign", "2": "Edesign", "3": "Edesign" },
+    "connections.api610-annexf": {
+      "0": "annexF.componentMultiple",
+      "1": "annexF.componentMultiple",
+      "2": "annexF.componentMultiple",
+      "3": "annexF.sigmaPLimit"
+    },
+    "piping.fatigue-factor": { "0": "equation", "1": "equation" }
+  }
+}
