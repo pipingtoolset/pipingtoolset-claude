@@ -36,4 +36,4 @@ Walk each sheet in its own spec, or chain them in one. Either way, put the `CONT
 coordinate in as a `check` at each hand-off, so both sheets are tied to the same stated
 point.
 
-_This edition leaves out the sections of this file that describe the input file, the output envelope and the example calls of the full plugin's script (Top level; Points; Items; BOM keys; Errors the builder raises (exit 1); skeyOverrides; Project basis and result status). The inputs a hand check needs are listed in this skill's main file._
+_This edition leaves out the sections of this file that describe the input file, the output envelope, the example calls and the engine history of the full plugin's script (Top level; Points; Items; BOM keys; Errors the builder raises (exit 1); skeyOverrides; Project basis and result status). The inputs a hand check needs are listed in this skill's main file._

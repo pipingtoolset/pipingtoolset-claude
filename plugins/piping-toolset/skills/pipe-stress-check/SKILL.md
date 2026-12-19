@@ -152,8 +152,8 @@ specification permits and S_h > S_L, and a line within the allowable only with i
 S_c and S_h come from the allowable-stress table for the actual material and temperature (show
 the interpolation); the tool computes the base form only.
 
-- **The f equation changed.** B31.3-2022 and later use `f = 20 N^-0.333`; earlier B31.3 and every
-  B31.1 edition use `f = 6.0 N^-0.2`. Set `equation` to `"legacy"` or `"b313-2022"` in the
+- **The f equation changed.** B31.3-2022 and later use f = 20 N^-0.333; earlier B31.3 and every
+  B31.1 edition use f = 6.0 N^-0.2. Set `equation` to `"legacy"` or `"b313-2022"` in the
   `piping.fatigue-factor` input (run `basis` to resolve it) and carry the output's `equation`
   string into the report.
 - **The cap differs by code.** B31.1: f at most 1.0, no exceptions. B31.3: f at most f_m, 1.2
@@ -175,10 +175,10 @@ Resolve the governing document with `basis` (Step 1). Then:
 - **`i` is always an input.** Ask the user to read it from B31J or Appendix D for the specific
   component, name the table or sketch, and record it. Do not estimate or recall a SIF, and do
   not reproduce a closed-form SIF equation or table row.
-- **In-plane and out-of-plane are routinely transposed at tees.** For elbows `i_i > i_o`; for
-  tees `i_o > i_i`. Every leg of a tee gets its own SIF; reducing tees differ run to branch.
+- **In-plane and out-of-plane are routinely transposed at tees.** For elbows i_i > i_o; for
+  tees i_o > i_i. Every leg of a tee gets its own SIF; reducing tees differ run to branch.
 - A SIF is never below 1.0 (the tool rejects `ii`, `io` or `it` below 1). `it` (default 1.0,
-  warned when `Mt` is not zero) scales `S_t = it Mt / (2Z)`.
+  warned when `Mt` is not zero) scales S_t = it Mt / (2Z).
 - Software still offering a legacy Appendix D toggle under B31.3-2020 or later, or B31.1-2024 or
   later, is not code-compliant for that edition; B31.1-2020 and 2022 104.8 already take ii, io,
   it from B31J.
@@ -188,7 +188,7 @@ Resolve the governing document with `basis` (Step 1). Then:
 ## Step 6: the formal-analysis exemption
 
 Both codes (B31.3 319.4.1(c); B31.1 119.7.1, 2016 and later) allow a line to skip formal
-analysis when `D y / (L - U)² <= K1 = 30 S_A / E_a`. Users over-read it, so state every time:
+analysis when D y / (L - U)² <= K1 = 30 S_A / E_a. Users over-read it, so state every time:
 no general proof of accuracy exists; no assurance of low terminal reactions; it is disqualified
 by more than two fixation points, any intermediate restraint or non-uniform size (give
 `fixation_points`, `intermediate_restraints`, `uniform_size`; if one is omitted the tool returns
@@ -308,7 +308,7 @@ read the specific value they need. A value returned by the connector carries its
 recorded as connector-supplied; it is still verified against your copy before issue.
 
 Equations, clause numbers, symbol definitions and numeric limits stated in running text (1.33,
-k = 1.15 / 1.20, the spring limits, the f floor and cap conditions) are usable.
+k equals 1.15 / 1.20, the spring limits, the f floor and cap conditions) are usable.
 
 ---
 

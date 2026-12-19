@@ -32,7 +32,7 @@ apply 0.6 to wind and 0.7 to earthquake. The piping codes differ:
 - 7-16: qz = 0.00256 Kz Kzt Kd Ke V²; (26.10-1); w = qz G Cf D_eff
 - 7-22: qz = 0.00256 Kz Kzt Ke V²; (26.10-1); w = qz Kd G Cf D_eff; (from F = qz Kd G Cf Af, 29.4-1)
 - qz psf, V mph (Risk Category map), G = 0.85 rigid, D_eff = OD over insulation or jacket in ft,
-- Cf = round-section force coefficient (7-16 / 7-22 Fig. 29.4-1; 7-10 Fig. 29.5-1) by h/D, D sqrt(qz) and roughness
+- Cf equals round-section force coefficient (7-16 / 7-22 Fig. 29.4-1; 7-10 Fig. 29.5-1) by h/D, D sqrt(qz) and roughness
 
 **Kd moved out of qz in 7-22.** A calc ported between editions without moving Kd drops it or
 counts it twice. Ke did not exist before 7-16. Evaluate qz at the line's elevation, or split the
@@ -59,8 +59,8 @@ If required, the horizontal coefficient Fp/Wp:
 
 - 7-10 / 7-16: Fp = 0.4 ap SDS Wp (1 + 2 z/h) / (Rp/Ip); (13.3-1)
 - 7-22: Fp = 0.4 SDS Ip Wp (Hf/R_mu) (CAR/Rpo); (13.3-1)
-- Hf = 1 + a1 (z/h) + a2 (z/h)^10, or 1 + 2.5 (z/h) if Ta is unknown; Hf = 1.0 at grade
-- R_mu = [1.1 R / (Ie Omega0)]^0.5 >= 1.3, using the SUPPORTING structure's R and Omega0; 1.0 at grade
+- Hf equals 1 + a1 (z/h) + a2 (z/h)^10, or 1 + 2.5 (z/h) if Ta is unknown; Hf = 1.0 at grade
+- R_mu equals [1.1 R / (Ie Omega0)]^0.5 >= 1.3, using the SUPPORTING structure's R and Omega0; 1.0 at grade
 - all editions: 0.3 SDS Ip Wp <= Fp <= 1.6 SDS Ip Wp
 
 ap/Rp (7-10, 7-16) and CAR/Rpo (7-22) come from Table 13.6-1 by component row: ask for the row
@@ -76,7 +76,7 @@ B31.1 101.5.3 names ASME B31E as an alternate seismic method. B31E-2008 as amend
 B31Ea-2010: Table 1 triages each line into no analysis, design by rule or design by analysis
 from criticality, size and acceleration. Design by analysis checks
 
-- S = P D / (4 t) + 0.75 i (M_sustained + M_seismic) / Z <= min[2.4 S, 1.5 Sy, 60 ksi]; (B31E 3.4)
+- S equals P D / (4 t) + 0.75 i (M_sustained + M_seismic) / Z <= min[2.4 S, 1.5 Sy, 60 ksi]; (B31E 3.4)
 
 plus a separate seismic anchor motion check. The 2010 addenda changed the design-by-rule span
 coefficient and Table 2, and set ap = 2.5, Rp <= 3.5 when forces come from ASCE 7 13.3.1; those

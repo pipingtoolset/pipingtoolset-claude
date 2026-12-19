@@ -116,16 +116,16 @@ Build in this order. The order is what makes every reference point backward.
 | 4 | Operating + occasional | OPE | every occasional riding its base state × friction |
 | 4a | Unreduced | OPE | scaled occasionals at full magnitude, for loads and movements |
 | 5 | Sustained | SUS | `W+P+H` per state × friction |
-| 6 | Expansion | EXP | Algebraic `OPE − SUS`, plus inter-state ranges per friction |
-| 7 | Pure occasional | OCC | Algebraic `(OPE+occ) − OPE` — **Suppress output** |
-| 8 | Occasional code stress | OCC | Scalar `SUS + pure occ` |
+| 6 | Expansion | EXP | Algebraic OPE − SUS, plus inter-state ranges per friction |
+| 7 | Pure occasional | OCC | Algebraic (OPE+occ) − OPE — **Suppress output** |
+| 8 | Occasional code stress | OCC | Scalar SUS + pure occ |
 | 9 | Envelopes | OPE / OCC | Max of the above |
 
 **Blocks 1 and 2 come first because the spring must be sized before any As-Designed case is meaningful.** `H` first appears in the cases after block 1: the hydrotest and every As-Designed operating and sustained case. With pre-set (non-designed) springs, drop block 1 but keep `H` in the operating and sustained cases.
 
 ### Why blocks 4, 7 and 8 exist instead of `W+P1+U1`
 
-A standalone "pure wind" case solves from the modelled position, but the real system meets the wind from its operating position. So solve the occasional with the operating state (block 4), isolate its effect by Algebraic subtraction (block 7, Suppress output), and scalar-add that to sustained (block 8). The `SUS + pure occasional` shortcut is valid only for a fully linear model.
+A standalone "pure wind" case solves from the modelled position, but the real system meets the wind from its operating position. So solve the occasional with the operating state (block 4), isolate its effect by Algebraic subtraction (block 7, Suppress output), and scalar-add that to sustained (block 8). The SUS + pure occasional shortcut is valid only for a fully linear model.
 
 Full explanation and the worked L3/L5/L8 pattern: [references/combination-rationale.md](references/combination-rationale.md).
 
@@ -152,7 +152,7 @@ Getting this wrong changes the answer silently. The distinction that matters: **
 | SignMax | max(x_i) | max(σ_i) | Paired with SignMin for restraint-load and movement range |
 | SignMin | min(x_i) | min(σ_i) | **No stress output** |
 
-Expansion must be Algebraic — you need the displacement range first, then the stress from it. Occasional code stress must be Scalar (or ABS) — you are summing two separately computed stresses in the form `S_L + S_L,occ ≤ k·S_h`. Algebraic there quietly produces a different number.
+Expansion must be Algebraic — you need the displacement range first, then the stress from it. Occasional code stress must be Scalar (or ABS) — you are summing two separately computed stresses in the form S_L + S_L,occ ≤ k·S_h. Algebraic there quietly produces a different number.
 
 **Friction is a multiplier, not μ**: 1.0 is as modelled, 0.0 is frictionless, and bracketing several multipliers in one run is legitimate. Where Process Industry Practices PNC00004 is invoked, run with and without friction, take the governing result and document both; frictionless alone is valid only if the whole system is spring- or rod-hung. **Hot modulus** is legitimate for nozzle qualification but not for the code stress check.
 

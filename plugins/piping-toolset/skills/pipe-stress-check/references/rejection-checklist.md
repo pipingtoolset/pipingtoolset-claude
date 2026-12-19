@@ -13,7 +13,7 @@ Each is a five-second check that prevents a re-issue.
 5. Expansion range that does not bracket as-built-to-operating, or ignores a below-ambient state.
 6. SIFs transposed in-plane/out-of-plane at a tee, or a tee leg sharing another leg's SIF.
 7. Wrong SIF document for the edition (Appendix D under an edition that deleted it).
-8. f = 1.0 assumed with no cycle count; f = 1.2 applied under B31.1; f cap given with no reason under B31.3.
+8. f equals 1.0 assumed with no cycle count; f = 1.2 applied under B31.1; f cap given with no reason under B31.3.
 9. Cold spring credited in `S_E`.
 10. Liberal allowance used without spec permission, or without stating that it consumes the margin.
 11. B31.1 k with no stated duration; B31.3 1.33 confused with the ¶302.2.4(f) variation allowance.

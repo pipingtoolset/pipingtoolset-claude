@@ -25,7 +25,7 @@ Write the mapping as a short table (equipment axis, global direction, sign) and 
 | Steam turbine | Exhaust flange (exhaust connection centreline) | Process Industry Practices RECE002 4.1.2.1; API 611 I.5, API 612 D.5 |
 | Exchanger, heater, vessel, tank | The nozzle itself: the allowables are per nozzle (a sum for API 661 headers, in one common system) | API 660, 661, 560 |
 
-Moments transfer as `M' = M + r x F`. For pump Annex F the tool does the transfer (Eq. F.5.1.1 to F.5.1.3) from the nozzle coordinates relative to C, with 12 converting inches to feet in USC and 1000 converting mm to m in SI. For all other uses, resolve the loads yourself first and state the point in the calc sheet; the sum module and the SM-23 module take what they are given.
+Moments transfer as M' = M + r x F. For pump Annex F the tool does the transfer (Eq. F.5.1.1 to F.5.1.3) from the nozzle coordinates relative to C, with 12 converting inches to feet in USC and 1000 converting mm to m in SI. For all other uses, resolve the loads yourself first and state the point in the calc sheet; the sum module and the SM-23 module take what they are given.
 
 ## 3. Which load case meets which allowable
 

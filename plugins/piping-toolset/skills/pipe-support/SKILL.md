@@ -81,7 +81,7 @@ the support_calc script run.
    - **Fabrication**: is the arm-to-column joint a shop weld, a field weld or bolted? This
      drives the optimizer's field-work score. A bolted end-plate alternative is always sized.
 2. **Confirm the load mapping** before running: D = SUS, T = OPE − SUS, W = pure wind,
-   Eh = pure seismic, HYD on its own. Say it back to the user. The T factor defaults to 1.0
+   Eh equals pure seismic, HYD on its own. Say it back to the user. The T factor defaults to 1.0
    for both methods. LRFD may not go lower (2.3.4); ASD may be reduced to 0.75 (2.4.4) if the
    engineer accepts it. Every combination also runs without T.
 3. **Write the spec** (`references/spec-format.md`) to `spec.json` in the working directory and run:

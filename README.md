@@ -1,7 +1,7 @@
 # PipingToolset (directory edition)
 
 Method, review and checklist guidance for ASME B31.1 / B31.3 piping stress work, by
-pipingtoolset.com. Version 0.10.8.
+pipingtoolset.com. Version 0.10.9.
 
 ## What this edition is
 
@@ -15,6 +15,8 @@ Six skills that teach Claude how a piping stress engineer and a reviewer approac
 - `stress-import`
 
 Each skill carries its procedure, its code paragraph references and its rejection checklists.
+The directory limits how much text a plugin may hold, so some of the longer reference files
+are left out here. Each one says what it covers, and the full plugin carries all of them.
 
 ## What it does not include
 

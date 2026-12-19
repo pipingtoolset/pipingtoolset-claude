@@ -6,8 +6,8 @@ B31E Table 1 sorts each line by three things **together** — peak spectral acce
 
 Design-by-rule span (as revised by B31Ea-2010), US units:
 
-- L_max = min[ 1.94·L_T / a^0.25 , 0.0123·L_T·sqrt(S_y / a) ]
-- L_T = the reference span from B31E Table 2 — the user reads it from their copy
+- L_max equals min[ 1.94·L_T / a^0.25 , 0.0123·L_T·sqrt(S_y / a) ]
+- L_T equals the reference span from B31E Table 2 — the user reads it from their copy
 
 Reduce for threaded, brazed or soldered joints per §3.3.2, and restrain long straight runs longitudinally per §3.3.3.
 

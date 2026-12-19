@@ -18,9 +18,9 @@ No table value appears in this file. Equations and the numeric constants in runn
 |---|---|
 | F.1.1 | Loads within Table 5 limit casing distortion to the fraction of the vendor design criterion stated there (6.2.4) and keep shaft displacement under the limit stated there |
 | F.1.2 a) | Each component force and moment at each nozzle flange does not exceed the Table 5 range by more than the multiplier of F.1.2 a). Displacement limit under F.1.2: the value stated there |
-| F.1.2 b), Eq. F.1, F.2 | Suction: `FRSA/(d·FRST4) + MRSA/(d·MRST4) < L`, with `d` the resultant denominator and `L` the sum limit of Eq. F.1. Discharge: the same with D and Eq. F.2. FRSA is the resultant of the applied suction components; FRST4 comes from Table 5 at the suction size |
-| F.1.2 c), Eq. F.3 to F.5 | Loads resolved to the pump centre C: `FRCA < kF(FRST4 + FRDT4)`, `MYCA < kM(MYST4 + MYDT4)`, `MRCA < kF(MRST4 + MRDT4)`, with `kF` the factor of Eq. F.3 / F.5 and `kM` the factor of Eq. F.4 |
-| F.3.1, F.5.1 | Resolution arithmetic: `FXCA = FXSA + FXDA` and so on; the moment terms add the force-times-arm contributions, with a constant of 12 in USC (in to ft) and 1000 in SI (mm to m) |
+| F.1.2 b), Eq. F.1, F.2 | Suction: FRSA/(d·FRST4) + MRSA/(d·MRST4) < L, with `d` the resultant denominator and `L` the sum limit of Eq. F.1. Discharge: the same with D and Eq. F.2. FRSA is the resultant of the applied suction components; FRST4 comes from Table 5 at the suction size |
+| F.1.2 c), Eq. F.3 to F.5 | Loads resolved to the pump centre C: FRCA < kF(FRST4 + FRDT4), MYCA < kM(MYST4 + MYDT4), MRCA < kF(MRST4 + MRDT4), with `kF` the factor of Eq. F.3 / F.5 and `kM` the factor of Eq. F.4 |
+| F.3.1, F.5.1 | Resolution arithmetic: FXCA = FXSA + FXDA and so on; the moment terms add the force-times-arm contributions, with a constant of 12 in USC (in to ft) and 1000 in SI (mm to m) |
 | F.1.3 | Loads beyond F.1.2 need purchaser and vendor approval; check actual distortion by the alignment checks of API 686 Chapter 6, which allow only a small fraction of what Annex F permits |
 
 The sign convention and the pump-type centre definitions are in Figures 23 to 27 (**image**; not verified here). The user supplies nozzle coordinates relative to C in those axes.
@@ -43,12 +43,12 @@ All three standards share a combined form for each connection, and the tool carr
 
 | Standard | Per-connection equation (USC) | Coefficient |
 |---|---|---|
-| API 617 Part 2, Annex E (E.1b) | `3·Fr + Mr ≤ a·De` | `basis` `api617`: `a` defaults to the 927 printed in eq. (E.1b) of the 9th edition (E.1.1: the compressor adaptation, "1.85 times NEMA"); confirm it on the edition of record, or enter it |
-| API 611 Annex I (I.1b) steam turbines | `3·FR + MR ≤ a·De` | `basis` `api611`: read `a` from I.1b (required) |
-| API 612 Annex D (D.1b) steam turbines | `3·FR + MR ≤ a·De` | `basis` `api612`: read `a` from D.1b (required) |
+| API 617 Part 2, Annex E (E.1b) | 3·Fr + Mr ≤ a·De | `basis` `api617`: `a` defaults to the 927 printed in eq. (E.1b) of the 9th edition (E.1.1: the compressor adaptation, "1.85 times NEMA"); confirm it on the edition of record, or enter it |
+| API 611 Annex I (I.1b) steam turbines | 3·FR + MR ≤ a·De | `basis` `api611`: read `a` from I.1b (required) |
+| API 612 Annex D (D.1b) steam turbines | 3·FR + MR ≤ a·De | `basis` `api612`: read `a` from D.1b (required) |
 | NEMA SM-23, legacy form | same shape; coefficient from the owner's copy | `basis` `nema-sm23`: read it (required) |
 
-Forces in lbf, moments in ft-lbf, `De` in inches. `Fr = sqrt(Fx² + Fy² + Fz²)` and `Mr = sqrt(Mx² + My² + Mz²)` (E.2, E.3; I.3, I.4; D.3, D.4). `De` equals the nominal size for connections up to NPS 8 and, above that, `(NPS + 16)/3`; the printed layout of this equation is partly **image** in some editions, and the tool's value for a 12 in nozzle (9.333) is the check. The SI forms carry different coefficients and a different arrangement of the terms; the tool does not convert, so run SM-23 in USC only.
+Forces in lbf, moments in ft-lbf, `De` in inches. Fr = sqrt(Fx² + Fy² + Fz²) and Mr = sqrt(Mx² + My² + Mz²) (E.2, E.3; I.3, I.4; D.3, D.4). `De` equals the nominal size for connections up to NPS 8 and, above that, (NPS + 16)/3; the printed layout of this equation is partly **image** in some editions, and the tool's value for a 12 in nozzle (9.333) is the check. The SI forms carry different coefficients and a different arrangement of the terms; the tool does not convert, so run SM-23 in USC only.
 
 **Applies to** each connection of the machine. API 617 Annex E covers the inlet, side stream and discharge connections of cast axially or radially split centrifugal compressors and overhung single-stage compressors with inlet pressure above 50 psig (E.1). Extraction and exhaust connections belong to the steam turbine standards, API 611 Annex I and API 612 Annex D. For low-pressure machinery (axial, low-pressure overhung, open-impeller) the vendor states the limits (E.1.2). The limits apply to the machine structure, not to the connecting pipe, flange or bolting.
 
@@ -108,7 +108,7 @@ All six components are limited in the header sum, not only the forces or only th
 - YF and YL from Figure P.4a and YC from Figure P.4b, by λ = a/(R·t)^0.5. The curves are image only and never reproduced here. Verify on the printed page: some editions print YL in P.2.7.2.3 for the MC point, while P.2.7.2.1 and the nomenclature give YC from Figure P.4b. The tool uses YC for the MC ordinate; read the figure your edition's text names and enter that value.
 - The acceptance boundary of the opening on the nomograms of Figures P.3a/b and P.5a/b. The construction recipe (P.2.7.1) uses the positions XA, XB, XC over (R·t)^0.5 that the tool returns; the boundary itself is read from the printed figures.
 
-**What the tool computes (P.2.7.2).** `λ = a/(R·t)^0.5`, `FP = π·a²·P` (pressure end load, P.2.3), the abscissa `(λ/2YF)(FR/FP)`, the Figure P.5a ordinate `(λ/(a·YL))(ML/FP)`, the Figure P.5b ordinate `(λ/(a·YC))(MC/FP)`, and the per-unit-load scale factors. P is the product-head pressure at the opening centreline, so FP is the pressure end load for the nozzle at that elevation. Acceptance (P.2.7.2.4): the piping loads are acceptable if **both** plotted points lie within the nomogram boundaries for the opening-tank configuration. The quadrant labels on the figures say whether tension or compression controls; they are image content and the user reads them. The status is always `na`.
+**What the tool computes (P.2.7.2).** λ = a/(R·t)^0.5, FP = π·a²·P (pressure end load, P.2.3), the abscissa (λ/2YF)(FR/FP), the Figure P.5a ordinate (λ/(a·YL))(ML/FP), the Figure P.5b ordinate (λ/(a·YC))(MC/FP), and the per-unit-load scale factors. P is the product-head pressure at the opening centreline, so FP is the pressure end load for the nozzle at that elevation. Acceptance (P.2.7.2.4): the piping loads are acceptable if **both** plotted points lie within the nomogram boundaries for the opening-tank configuration. The quadrant labels on the figures say whether tension or compression controls; they are image content and the user reads them. The status is always `na`.
 
 **Responsibilities (P.2.8).** The manufacturer furnishes the stiffness coefficients and the unrestrained shell deflection and rotation; the purchaser furnishes the shell-opening loads from the piping flexibility analysis; the manufacturer determines acceptability. If the loads are excessive the piping is modified, or, by mutual agreement only, the opening elevation or shell thickness is changed.
 
