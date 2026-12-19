@@ -13,6 +13,12 @@ label and are the recall channel.
 Merged to `main` and not yet released. The next release PR moves these lines under its version heading.
 
 ### Changed
+- Directory edition README: the policy check accepted the reworded `app2-engine.md` and refused the README again (install). The README now holds no web address, no pointer to the full plugin, spells out Process Industry Practices (the check reads the short form as the Python package manager, as it does in skill text) and drops the sentences about scripts, the engine and the connector.
+
+### Tests
+- `tests/test_directory_edition.py` and `tests/test_directory_policy_guard.py`: the README is scanned like every other edition file and holds no address, no package-manager look-alike and no install or download wording.
+
+### Changed
 - Directory edition: the plugin directory read the v0.10.9 edition in full (the size refusal is gone) and its policy check then refused two files. `bolted-flange/references/app2-engine.md` (shell command, variable, or character code) is now words only: the symbols table and the engine's symbol names are gone, and the twelve steps name each quantity in plain words and send the reader to the printed 4.16.6 and 4.16.7. The edition README (install) loses the sentence added in 0.10.9 about left-out reference files and reads as it did in 0.10.6, which the check accepted. The full plugin is unchanged.
 
 ### Tests

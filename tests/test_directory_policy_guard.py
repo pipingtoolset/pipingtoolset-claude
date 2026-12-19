@@ -70,15 +70,16 @@ CATEGORIES = {
     "non-plain link": re.compile(r"<https?://|\[[^\]]+\]\[[^\]]*\]|^\s*\[[^\]]+\]:\s|<a\s", re.IGNORECASE | re.MULTILINE),
 }
 
-# Files the policy review exempts: the top-level README and the licence (the edition has no
-# changelog). Everything else in the edition is scanned.
-EXEMPT = {"README.md", "LICENSE", "NOTICE"}
+# Files the policy review exempts: the licence (the edition has no changelog). Everything else
+# in the edition is scanned, the README included: the review of v0.10.9 refused it by name.
+EXEMPT = {"LICENSE", "NOTICE"}
 
 
 def scan(out: Path):
     """Every (category, file:line, phrase) hit in the skill files of the edition at ``out``."""
     hits = []
-    for path in sorted((out / edition.PLUGIN_REL / "skills").rglob("*")):
+    plugin = out / edition.PLUGIN_REL
+    for path in sorted((plugin / "skills").rglob("*")) + [plugin / "README.md"]:
         if not path.is_file() or path.name in EXEMPT:
             continue
         rel = path.relative_to(out).as_posix()
