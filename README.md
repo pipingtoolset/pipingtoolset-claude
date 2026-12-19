@@ -15,8 +15,6 @@ Six skills that teach Claude how a piping stress engineer and a reviewer approac
 - `stress-import`
 
 Each skill carries its procedure, its code paragraph references and its rejection checklists.
-The directory limits how much text a plugin may hold, so some of the longer reference files
-are left out here. Each one says what it covers, and the full plugin carries all of them.
 
 ## What it does not include
 

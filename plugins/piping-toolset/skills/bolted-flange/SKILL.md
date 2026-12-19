@@ -87,7 +87,7 @@ Run `aux.app2-flange-integral`, the BPVC VIII-2 Part 4.16 (formerly VIII-1 Manda
 - The moment `Mext` is in **ft-lbf** in this module (use `Mext_in_lbf` for in-lbf). The bolt-spacing correction scales the stress moments, not the rigidity moment.
 - Relay `report_word`, never the machine `status`. Report all of a failing result. Every envelope carries `result_status` (calculated / screening / manual check required / assumed / pointer only / not checked) and `checks[]`; write no PASS or issue-grade wording at `manual check required`, `assumed`, `pointer only`, or `screening` with series factors: give ratios and "within" or "exceeds", banner first, then the `Result status:` line. The Step 2 screen is always `screening`.
 
-The analysis sequence, symbols and the loose/integral differences: [references/app2-engine.md](references/app2-engine.md).
+The analysis sequence and the loose/integral differences: [references/app2-engine.md](references/app2-engine.md).
 
 ## Step 4 - What is not computed, and where it lives
 
