@@ -12,7 +12,7 @@ second tree that meets both rules:
         .claude-plugin/plugin.json       edition description, same version as the full plugin
         .mcp.json, README.md, LICENSE    no ``icon`` key, no ``assets`` folder
         skills/<name>/SKILL.md           with the edition notice after the frontmatter
-        skills/<name>/references/*.md    unchanged
+        skills/<name>/references/*.md    same file names; see the policy pass and the text budget
 
 Every ``scripts/`` folder, both icon files and the Agent Plugins manifest are left out. The
 tree is committed to the ``directory`` branch by the release job; ``main`` is never changed
@@ -104,8 +104,27 @@ COMPATIBILITY = "compatibility: Method and review guidance only; this edition ha
 #      assignment (v0.10.7 refused 2026-12-18 naming the two bolted-flange files that had them).
 #   8. Text budget: the same refusal said the directory "couldn't finish searching this plugin's
 #      text" at 498 KB. In the files that document a script's input file and output envelope
-#      (TRIM_FILES) only the sections a hand check uses are kept (TRIM_KEEP); the rest are named
-#      in TRIM_STUB. MAX_TOTAL_BYTES holds the whole tree under the size that was refused.
+#      only the sections a hand check uses are kept (SECTION_KEEP); the rest are named in
+#      TRIM_STUB. Rule 9 replaced the 450,000-byte budget this rule set.
+#   9. v0.10.8 was refused 2026-12-18 with the same "Too much text to check" message at 445,735
+#      bytes, naming the same two bolted-flange files. So the limit is not the 498 KB that rule 8
+#      assumed (v0.10.6 passed at 498,107 bytes on 2026-12-11, before the check existed or under
+#      a different one), and the directory does not publish it. Four changes, edition only:
+#      a. SECTION_KEEP: in a reference that documents the script (the project basis record, the
+#         tool references, the spec formats, the pipe-support engine history) only the sections
+#         a hand check or a review uses are kept.
+#      b. OVERRIDES: the bolted-flange engine file is replaced by tools/directory_edition/..., a
+#         hand-written edition text that gives the order of the 4.16 analysis and its checks
+#         and leaves each equation body to the printed Code. A test pins the source file's hash,
+#         so a change to the full plugin's file forces a fresh look at the override.
+#      c. A line that opens "name = expression" reads as a shell variable assignment whether it
+#         is fenced or a list item, so the first equals sign of such a line becomes the word
+#         "equals"; and inline code that holds a formula loses its backticks.
+#      d. MAX_PLUGIN_BYTES: the plugin folder, which is all the directory reads, is held under
+#         240,000 bytes, inside the 256 KiB the directory documents as the most it reads of one
+#         file. After a to c the references in SHED_ORDER are replaced, first to last, by a short
+#         note that lists what the file covers, until the folder fits. Raise the budget and the
+#         files come back in reverse order; nothing else has to change.
 # tests/test_directory_policy_guard.py scans the built edition for every category.
 # ---------------------------------------------------------------------------------------------
 
@@ -116,17 +135,63 @@ RUN_STUB = (
     "and present the result as this skill's output section describes."
 )
 CODE_STUB = "_This edition leaves out a command or program listing of the full plugin; see the edition notice._"
-TRIM_FILES = {"spec-format.md", "tool-reference.md"}
-TRIM_KEEP = re.compile(
-    r"^## .*(Pre-flight|Connector|code_values|Result status|does not do|Owner factor|Load sets"
-    r"|Directions|Default SKEYs|Continuation sheets|Thermal state|Occasional|Equipment load tables)"
-)
+# Rule 9a. File name, or "<skill>/<file name>", to the "## " headings the edition keeps.
+SECTION_KEEP = {
+    "spec-format.md": re.compile(r"^## .*(Directions|Default SKEYs|Continuation sheets|Thermal state|Occasional)"),
+    "tool-reference.md": re.compile(
+        r"^## .*(Pre-flight|Connector lookups|Result status|does not do|Owner factor|Load sets|Equipment load tables)"
+    ),
+    "project-basis.md": re.compile(r"^## .*(Hand-off between skills|Result status words)"),
+    "pipe-support/code-basis.md": re.compile(r"^## .*(Editions|What is embedded|Verification|Not generated)"),
+}
 TRIM_STUB = (
     "_This edition leaves out the sections of this file that describe the input file, the output "
-    "envelope and the example calls of the full plugin's script (%s). The inputs a hand check "
-    "needs are listed in this skill's main file._"
+    "envelope, the example calls and the engine history of the full plugin's script (%s). The "
+    "inputs a hand check needs are listed in this skill's main file._"
 )
-MAX_TOTAL_BYTES = 450 * 1000
+# Rule 9b. "<skill>/<file name>" to the edition text that replaces it, under OVERRIDE_DIR.
+OVERRIDE_DIR = ROOT / "tools" / "directory_edition"
+OVERRIDES = {"bolted-flange/app2-engine.md": "bolted-flange/references/app2-engine.md"}
+# Sentences of a SKILL.md that describe a replaced file, reworded to match the edition text.
+EDITION_WORDING = [
+    (
+        "Equations in engine order, symbols and the loose/integral differences:",
+        "The analysis sequence, symbols and the loose/integral differences:",
+    ),
+]
+# Rule 9d. The plugin folder's size limit, and the order in which references give way to it.
+MAX_PLUGIN_BYTES = 240 * 1000
+SHED_ORDER = [
+    "stress-import/caesar-apcf.md",
+    "stress-import/autopipe-translator.md",
+    "stress-import/bim-models.md",
+    "stress-import/revit-pcf.md",
+    "stress-import/caesar-import.md",
+    "pipe-support/code-basis.md",
+    "nozzle-load/pvp2011-method.md",
+    "nozzle-load/owner-practices.md",
+    "pipe-stress-check/owner-practices.md",
+    "load-case-builder/combination-rationale.md",
+    "bolted-flange/inputs-from-tables.md",
+    "nozzle-load/tool-reference.md",
+    "pipe-stress-check/tool-reference.md",
+    "bolted-flange/tool-reference.md",
+    "stress-import/project-basis.md",
+    "pipe-support/project-basis.md",
+    "load-case-builder/project-basis.md",
+    "nozzle-load/project-basis.md",
+    "bolted-flange/project-basis.md",
+    "pipe-stress-check/project-basis.md",
+    "bolted-flange/method-ladder.md",
+    "nozzle-load/equipment-criteria.md",
+    "pipe-stress-check/review-protocol.md",
+    "pipe-support/review-protocol.md",
+]
+SHED_STUB = (
+    "_This edition leaves this reference out to keep the plugin inside the directory's text limit. "
+    "It covers: %s. The full Piping Toolset plugin on GitHub carries the whole file; work from this "
+    "skill's main file and its other references here._"
+)
 _FORMULA = re.compile(r"=|\u2264|\u2265")
 _SHELL_LANGS = {"bash", "sh", "shell", "console", "powershell", "pwsh", "ps1", "cmd", "bat", "zsh", "python", "py"}
 _COMMAND = re.compile(
@@ -235,7 +300,7 @@ _ALIGN = re.compile(r" {2,}=")  # the padding that lines the equals signs up in 
 def _formula_line(line: str) -> str:
     """One line of a formula block as list text: the column padding becomes "; " or one space."""
     line = _GAP.sub("; ", _ALIGN.sub(" =", _words(line).strip()))
-    return re.sub(r" {2,}", " ", line)
+    return _equals(re.sub(r" {2,}", " ", line))
 
 
 def _is_formula_block(block: List[str]) -> bool:
@@ -246,13 +311,19 @@ def _is_formula_block(block: List[str]) -> bool:
     return 2 * sum(1 for b in body if _FORMULA.search(b)) >= len(body)
 
 
-def trim_sections(text: str) -> str:
-    """Rule 8: keep the title block and the TRIM_KEEP sections of a script-interface file."""
+def section_keep(skill: str, name: str):
+    """The SECTION_KEEP pattern for one reference file, or None when the whole file is kept."""
+    return SECTION_KEEP.get("%s/%s" % (skill, name)) or SECTION_KEEP.get(name)
+
+
+def trim_sections(text: str, keep: "re.Pattern" = None) -> str:
+    """Rules 8 and 9a: keep the title block and the sections whose "## " heading matches ``keep``."""
+    keep = keep or SECTION_KEEP["tool-reference.md"]
     parts = re.split(r"(?m)^(?=## )", text)
     kept, dropped = [parts[0]], []
     for part in parts[1:]:
         heading = part.split("\n", 1)[0]
-        if TRIM_KEEP.match(heading):
+        if keep.match(heading):
             kept.append(part)
         else:
             dropped.append(heading[3:].replace("`", "").strip())
@@ -262,13 +333,51 @@ def trim_sections(text: str) -> str:
     return body + "\n\n" + TRIM_STUB % "; ".join(dropped) + "\n"
 
 
+def shed_stub(text: str) -> str:
+    """Rule 9d: the title of a reference and one note that lists the sections it covers."""
+    lines = text.replace("\r\n", "\n").split("\n")
+    title = next((ln for ln in lines if ln.startswith("# ")), "# Reference")
+    heads = [
+        ln[3:].replace("`", "").strip()
+        for i, ln in enumerate(lines)
+        if ln.startswith("## ") and not _in_fence(lines, i)
+    ]
+    covers = "; ".join(heads) if heads else title[2:].strip()
+    return "%s\n\n%s\n" % (title, SHED_STUB % covers)
+
+
 def _in_fence(lines: List[str], index: int) -> bool:
     return sum(1 for ln in lines[:index] if ln.lstrip().startswith("```")) % 2 == 1
+
+
+# Rule 9c. A line that opens "name = expression", after an optional list marker.
+_ASSIGN = re.compile(r"^(\s*(?:[-*] |\d+\. )?[A-Za-z][\w,'.()/]{0,20}(?: [\w,'.()/]{1,20})?) = ")
+_ABS_TERM = re.compile(r"(?<![|\w\\])\|([^\s|]{1,30})\|(?![|\w])")  # |rate.travel| outside a table
+_OPERATOR = re.compile(
+    r"\s(=|<=|>=|<|>|\u2264|\u2265|\+|\u2212)\s|[\u00b7\u03c0\u03bb\u03a3\u03b4\u00bd]|sqrt\("
+)
+_KEEP_SPAN = re.compile(r"<[A-Za-z_]|\"")  # a placeholder or a quoted literal stays code
+
+
+def _formula_span(match: "re.Match") -> str:
+    body = match.group(1)
+    if _OPERATOR.search(body) and not _KEEP_SPAN.search(body):
+        return body
+    return match.group(0)
+
+
+def _equals(line: str) -> str:
+    """Rule 9c for one line: table rows are left alone."""
+    if line.lstrip().startswith("|"):
+        return line
+    return _ASSIGN.sub(r"\1 equals ", _ABS_TERM.sub(r"abs(\1)", line), count=1)
 
 
 def _policy_prose(line: str) -> str:
     line = _SCRIPT_SPAN.sub(r"the \1 script", line)
     line = _CODE_SPAN.sub(_span, line)
+    line = _CODE_SPAN.sub(_formula_span, line)
+    line = "\n".join(_equals(ln) for ln in line.split("\n"))
     line = _OPTION.sub(r"\1", line)
     line = _SCRIPT_FILE.sub(r"the \1 script", line)
     line = _PROGRAM_FILE.sub(r"\1", line)
@@ -329,6 +438,8 @@ def _readme(version: str, skills: List[str]) -> str:
         rows,
         "",
         "Each skill carries its procedure, its code paragraph references and its rejection checklists.",
+        "The directory limits how much text a plugin may hold, so some of the longer reference files",
+        "are left out here. Each one says what it covers, and the full plugin carries all of them.",
         "",
         "## What it does not include",
         "",
@@ -386,18 +497,27 @@ def build(out: Path) -> List[Path]:
     shutil.copyfile(SOURCE / ".mcp.json", dest / ".mcp.json")
 
     skills = _skill_names()
+    sheddable = {}
     for name in skills:
         src, dst = SOURCE / "skills" / name, dest / "skills" / name
         dst.mkdir(parents=True)
-        _write(dst / "SKILL.md", policy_text(_with_notice((src / "SKILL.md").read_text(encoding="utf-8"))))
+        skill_text = _with_notice((src / "SKILL.md").read_text(encoding="utf-8"))
+        for full_wording, edition_wording in EDITION_WORDING:
+            skill_text = skill_text.replace(full_wording, edition_wording)
+        _write(dst / "SKILL.md", policy_text(skill_text))
         refs = src / "references"
         if refs.is_dir():
             (dst / "references").mkdir()
             for ref in sorted(refs.iterdir()):
                 if ref.is_file() and ref.suffix.lower() == ".md":
+                    key = "%s/%s" % (name, ref.name)
                     body = ref.read_text(encoding="utf-8")
-                    if ref.name in TRIM_FILES:
-                        body = trim_sections(body)
+                    sheddable[key] = (dst / "references" / ref.name, policy_text(shed_stub(body)))
+                    if key in OVERRIDES:
+                        body = (OVERRIDE_DIR / OVERRIDES[key]).read_text(encoding="utf-8")
+                    keep = section_keep(name, ref.name)
+                    if keep is not None:
+                        body = trim_sections(body, keep)
                     _write(dst / "references" / ref.name, policy_text(body))
 
     readme = _readme(manifest["version"], skills)
@@ -405,7 +525,29 @@ def build(out: Path) -> List[Path]:
         _write(folder / "README.md", readme)
         shutil.copyfile(ROOT / "LICENSE", folder / "LICENSE")
     shutil.copyfile(ROOT / "NOTICE", out / "NOTICE")
+
+    # Rule 9d: references give way, in SHED_ORDER, until the plugin folder fits the budget.
+    for key in SHED_ORDER:
+        if plugin_bytes(out) <= MAX_PLUGIN_BYTES:
+            break
+        path, stub = sheddable[key]
+        _write(path, stub)
     return sorted(p for p in out.rglob("*") if p.is_file() and ".git" not in p.relative_to(out).parts)
+
+
+def plugin_bytes(out: Path) -> int:
+    """Size of the plugin folder of the tree at ``out``: the text the directory reads."""
+    return sum(p.stat().st_size for p in (Path(out) / PLUGIN_REL).rglob("*") if p.is_file())
+
+
+def shed_files(out: Path) -> List[str]:
+    """The references of the tree at ``out`` that rule 9d replaced by a note, as "<skill>/<file>"."""
+    marker = SHED_STUB.split("%s")[0].strip("_ ")
+    found = []
+    for path in sorted((Path(out) / PLUGIN_REL / "skills").glob("*/references/*.md")):
+        if marker in path.read_text(encoding="utf-8"):
+            found.append("%s/%s" % (path.parent.parent.name, path.name))
+    return found
 
 
 def violations(out: Path) -> List[str]:
@@ -433,9 +575,9 @@ def violations(out: Path) -> List[str]:
         if "scripts" in path.relative_to(out).parts:
             found.append("%s: is under a scripts folder" % rel)
 
-    total = sum(p.stat().st_size for p in files)
-    if total > MAX_TOTAL_BYTES:
-        found.append("the tree is %d bytes, over the %d text budget" % (total, MAX_TOTAL_BYTES))
+    total = plugin_bytes(out)
+    if total > MAX_PLUGIN_BYTES:
+        found.append("the plugin folder is %d bytes, over the %d text budget" % (total, MAX_PLUGIN_BYTES))
 
     dest = out / PLUGIN_REL
     manifest_path = dest / ".claude-plugin" / "plugin.json"
@@ -471,7 +613,10 @@ def main(argv: List[str] = None) -> int:
     ap.add_argument("--check", action="store_true", help="verify the tree against the directory rule")
     args = ap.parse_args(argv)
     files = build(Path(args.out))
-    print("directory edition: %d files -> %s" % (len(files), args.out))
+    print("directory edition: %d files, plugin folder %d bytes (budget %d) -> %s"
+          % (len(files), plugin_bytes(Path(args.out)), MAX_PLUGIN_BYTES, args.out))
+    for key in shed_files(Path(args.out)):
+        print("  left out for the text budget: " + key)
     if args.check:
         bad = violations(Path(args.out))
         for line in bad:
