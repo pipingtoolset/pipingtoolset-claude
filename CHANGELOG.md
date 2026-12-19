@@ -14,6 +14,7 @@ Merged to `main` and not yet released. No calculation, verdict or script changes
 
 ### Added
 - Release assets: `piping-toolset-verification.zip` (the plugin as released, all of `tests/` with the parity fixtures, hand-calculation fixtures and goldens, `tools/`, and `VERIFICATION.json` naming the version and the SHA-256 of every file) and `SHA256SUMS.txt` for the four archives. Unpack the bundle and run `python -m unittest discover -s tests` to repeat the checks a release was built from. Both are attached from the next release on.
+- README: a "Which skill asks for what" table under the Engineering Data connector section, one line per skill, linking the full coverage matrix on the connector docs page (dataset ids, editions, plan and whether a value or a location comes back). Documentation only.
 
 ### Changed
 - `pipe-support`: the connector table names the anchor product pointer by its current id, `aci318-25-ch17-anchor-product` (it cites ACI CODE-318-25; the old id named the 2019 edition), and lists `anchorCategory`, `anchorFya` and `bondStrengthUncracked` among the values to read from the product's evaluation report. The pointer is found by standard and quantity, so no call changes; the row is the location only, as before.
