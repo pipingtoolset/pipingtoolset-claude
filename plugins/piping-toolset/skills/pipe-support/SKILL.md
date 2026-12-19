@@ -145,7 +145,7 @@ The Engineering Data connector is optional and separate from this plugin; this s
 | AISC label (`columnShape`, `arms[].shape`) | `get_aisc_shape` | `designation`, for example W8X31, HSS6X6X3/8, PIPE4STD | dimensions and section properties. The engine reads its own embedded index and never calls the connector, so this is a cross-check of the label |
 | `material.Fy`, `material.Fu` | `get_pointer`: `aisc360-22-fy-fu` | `specification`, `grade` | the location only |
 | `SDS` | `get_pointer`: `asce7-22-sds` | `latitude`, `longitude`, `siteClass`, `riskCategory` | the location only (the ASCE Hazard Tool) |
-| Anchor product values (`bondStrength`, `cac`, kc, spacing and edge limits) | `get_pointer`: `aci318-19-ch17-anchor-product` | `product`, `diameter`, `embedment`, `concrete` | the location only (the ESR) |
+| Anchor product values (`anchorCategory`, `anchorFya`, `bondStrength`, `bondStrengthUncracked`, `cac`, kc, spacing and edge limits) | `get_pointer`: `aci318-25-ch17-anchor-product` | `product`, `diameter`, `embedment`, `concrete` | the location only (the ESR) |
 
 Soil values and the slip-critical pretension have no dataset; they stay with the geotech report and the bolt specification.
 
