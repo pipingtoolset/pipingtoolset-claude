@@ -14,7 +14,7 @@ Merged to `main` and not yet released. The next release PR moves these lines und
 
 ## [0.10.9] — 2026-12-19
 
-**Directory edition, plus two release assets.** No calculation, verdict, script or skill-text changes in the full plugin. This is not an UNCONSERVATIVE-FIX release.
+**Directory edition, plus two release assets.** No calculation, verdict or script changes in the full plugin; one connector table row in `pipe-support` is corrected. This is not an UNCONSERVATIVE-FIX release.
 
 The plugin directory's automatic check refused the v0.10.8 edition with the same message as v0.10.7: it could not finish searching the edition's text, and it named the same two `bolted-flange` reference files. v0.10.8 was 445,735 bytes, so the limit is not the 498,000 bytes that release assumed; the directory does not publish it. This release cuts the edition to about half of that size and takes the equation text out of the two named files.
 
@@ -25,9 +25,11 @@ The plugin directory's automatic check refused the v0.10.8 edition with the same
 - Directory edition: 21 of the longer reference files are replaced by a short note that lists what the file covers and says the full plugin carries it. They give way in a fixed order, least needed for a hand check first, until the folder fits; `--check` lists them. Every `SKILL.md`, every rejection checklist and the load case QC gate stay whole. Raising the one budget number brings the files back in reverse order.
 - Directory edition: a line that opened "name = expression" now reads "name equals expression", and inline code that held a formula is plain text. The equations are unchanged.
 - Directory edition README: says that some reference files are left out and where they are.
+- `pipe-support`: the connector table names the anchor product pointer by its current id, `aci318-25-ch17-anchor-product` (it cites ACI CODE-318-25; the old id named the 2019 edition), and lists `anchorCategory`, `anchorFya` and `bondStrengthUncracked` among the values to read from the product's evaluation report. The pointer is found by standard and quantity, so no call changes; the row is the location only, as before.
 
 ### Added
 - Release assets: `piping-toolset-verification.zip` (the plugin as released, all of `tests/` with the parity fixtures, hand-calculation fixtures and goldens, `tools/`, and `VERIFICATION.json` naming the version and the SHA-256 of every file) and `SHA256SUMS.txt` for the four archives. Unpack the bundle and run `python -m unittest discover -s tests` to repeat the checks a release was built from. Both are attached from this release on.
+- README: a "Which skill asks for what" table under the Engineering Data connector section, one line per skill, linking the full coverage matrix on the connector docs page (dataset ids, editions, plan and whether a value or a location comes back). Documentation only.
 
 ### Tests
 - `tests/test_directory_policy_guard.py`: the plugin folder stays inside the budget; no line opens with an assignment and no inline code holds a formula; the two files the directory named hold no equation; the shed order names real files, spares the checklists and stops as soon as the folder fits; a larger budget brings every reference back; the hand-written edition text is pinned to the hash of the file it was written from, so a change to that file fails the test until the edition text is looked at again.
