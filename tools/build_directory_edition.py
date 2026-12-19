@@ -156,7 +156,7 @@ OVERRIDES = {"bolted-flange/app2-engine.md": "bolted-flange/references/app2-engi
 EDITION_WORDING = [
     (
         "Equations in engine order, symbols and the loose/integral differences:",
-        "The analysis sequence, symbols and the loose/integral differences:",
+        "The analysis sequence and the loose/integral differences:",
     ),
 ]
 # Rule 9d. The plugin folder's size limit, and the order in which references give way to it.
@@ -438,8 +438,6 @@ def _readme(version: str, skills: List[str]) -> str:
         rows,
         "",
         "Each skill carries its procedure, its code paragraph references and its rejection checklists.",
-        "The directory limits how much text a plugin may hold, so some of the longer reference files",
-        "are left out here. Each one says what it covers, and the full plugin carries all of them.",
         "",
         "## What it does not include",
         "",

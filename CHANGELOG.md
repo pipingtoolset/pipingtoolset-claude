@@ -12,6 +12,12 @@ label and are the recall channel.
 
 Merged to `main` and not yet released. The next release PR moves these lines under its version heading.
 
+### Changed
+- Directory edition: the plugin directory read the v0.10.9 edition in full (the size refusal is gone) and its policy check then refused two files. `bolted-flange/references/app2-engine.md` (shell command, variable, or character code) is now words only: the symbols table and the engine's symbol names are gone, and the twelve steps name each quantity in plain words and send the reader to the printed 4.16.6 and 4.16.7. The edition README (install) loses the sentence added in 0.10.9 about left-out reference files and reads as it did in 0.10.6, which the check accepted. The full plugin is unchanged.
+
+### Tests
+- `tests/test_directory_policy_guard.py`: the edition text of `app2-engine.md` holds no table, no mixed-case engine name and no character outside ASCII.
+
 ## [0.10.9] — 2026-12-19
 
 **Directory edition, plus two release assets.** No calculation, verdict or script changes in the full plugin; one connector table row in `pipe-support` is corrected. This is not an UNCONSERVATIVE-FIX release.
