@@ -184,6 +184,27 @@ move between served and pointer-only (the four API tables currently serve values
 return to pointer-only); each result states the tier it needed and whether it is a
 value or a pointer. The docs page above has the current list of every dataset.
 
+### Which skill asks for what
+
+One line per skill; the full matrix, one row per input with the dataset ids, editions, plan and
+whether a value or a location comes back, is on the docs page at
+[pipingtoolset.com/docs/connector/#coverage](https://pipingtoolset.com/docs/connector/#coverage).
+That page is built from the connector's own catalog, so it is the current list; this table is a
+summary as of plugin 0.10.8.
+
+| Skill | Value lookups (`lookup_value`, paid plan) | Location only (`get_pointer`) or open tool | Never served |
+|---|---|---|---|
+| `pipe-stress-check` | Sc and Sh from the B31.3 or B31.1 allowable stress tables; B31.1 suggested spans as a cross-check; the B31J component row text as a citation | None | Stress intensification factors: you supply them from the governing code |
+| `bolted-flange` | B16.5 rating and flange dimensions; B16.20 spiral-wound gasket diameters; gasket factors m and y; bolting, flange and nozzle allowables with the B31.3 quality and weld strength factors | None | `B`, `Edesign`, `Eambient` and the F, V, f overrides: you supply them |
+| `nozzle-load` | API 610, 660, 661 and 560 equipment load tables, one component per call; S_vessel and S_nozzle from the allowable stress tables | PVP2011-57100 table rows; API 617, 611, 612 and NEMA SM-23 combined-load coefficients; API 650 Annex P coefficients | None |
+| `pipe-support` | None | AISC shape properties (`get_aisc_shape`, a cross-check of the label); Fy and Fu; SDS; anchor product values from the product's evaluation report | Soil values and slip-critical bolt pretension |
+| `load-case-builder` | None | Worked cases to compare a run against (`get_fixture_example`) | Not applicable: the skill needs no code-table value |
+| `stress-import` | None | SKEY mappings (`get_skey_map`); a SKEY from your own PCFs wins | Not applicable |
+
+A location-only answer names the standard, edition, table, row and column and carries no value. The
+edition of a served table is in its dataset id and in every citation, so check it against your
+project's edition basis.
+
 ### What a result looks like
 
 Every answer from `lookup_value` is one envelope: the value and its unit, the column, a citation
