@@ -282,8 +282,14 @@ class PolicyPass(unittest.TestCase):
         for kept in ("## The sequence", "Table 4.16.9", "Table 4.16.10", "rigidity moment is the uncorrected one",
                      "## Known limits", "printed 4.16.6 and 4.16.7"):
             self.assertIn(kept, engine)
+        # The v0.10.9 refusal named this file again (shell command, variable, or character code)
+        # with its symbols table and its engine names in it. The edition text is words only:
+        # no table, no mixed-case engine name, no character outside ASCII.
+        self.assertNotIn("|", engine)
+        self.assertIsNone(re.search(r"\b[a-z]+[A-Z][A-Za-z]*\b", engine))
+        self.assertTrue(engine.isascii())
         skill = (refs.parent / "SKILL.md").read_text(encoding="utf-8")
-        self.assertIn("The analysis sequence, symbols", skill)
+        self.assertIn("The analysis sequence and the loose", skill)
         self.assertNotIn("Equations in engine order", skill)
 
     def test_an_override_is_looked_at_again_when_its_source_changes(self):
