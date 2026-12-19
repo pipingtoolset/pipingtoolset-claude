@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import sys
 import tempfile
 import unittest
@@ -82,7 +83,11 @@ class DirectoryEdition(unittest.TestCase):
         for folder in (self.out, self.plugin):
             text = (folder / "README.md").read_text(encoding="utf-8")
             self.assertIn("no calculation scripts", text)
-            self.assertIn(edition.REPO_URL, text)
+            # The v0.10.9 refusals named README.md (install). It holds no web address, no
+            # pointer to another copy of the plugin and no package-manager look-alike.
+            self.assertNotIn("http", text)
+            self.assertNotIn("github", text.lower())
+            self.assertIsNone(re.search(r"\b(pip|npm|install\w*|download\w*|python)\b", text, re.IGNORECASE))
             self.assertGreaterEqual(len(text.split()), 40)
 
     def test_edition_text_clears_the_scanner_guard(self):
