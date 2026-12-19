@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the three distributable archives of the ``piping-toolset`` plugin.
+"""Build the distributable archives of the ``piping-toolset`` plugin.
 
 ``piping-toolset.plugin`` is the Cowork install file: a ZIP whose root holds
 ``.claude-plugin/plugin.json`` directly (no wrapping folder) plus everything else in
@@ -21,7 +21,18 @@ for hosts that take a bare Agent Skills upload: Manus, Perplexity and the like. 
 no manifest, no connector declaration and no logo, so it is not the file to submit to a plugin
 directory, and installing it adds no remote server.
 
-All three are built reproducibly: sorted entries, a fixed 1980-01-01 timestamp, fixed
+``piping-toolset-verification.zip`` is the verification bundle: the plugin as released, the
+whole ``tests/`` tree (unit tests, the calculation-engine parity fixtures, the hand-calculation
+fixtures and the golden outputs), ``tools/`` (the golden generators and the shared blocks) and
+the few root files the suite reads. Unpacked, ``python -m unittest discover -s tests`` runs the
+same suite the release was built from. ``VERIFICATION.json`` at its root names the plugin
+version and the SHA-256 of every file in the bundle, so a reader can tell which fixtures and
+goldens a given release was checked against. It is not an install file.
+
+``SHA256SUMS.txt`` lists the SHA-256 of the four archives, in the ``sha256sum`` format
+(``sha256sum -c SHA256SUMS.txt`` or ``Get-FileHash`` checks a download against it).
+
+All four archives are built reproducibly: sorted entries, a fixed 1980-01-01 timestamp, fixed
 permissions, so a rebuild of the same tree is byte-identical.
 
 Usage:
@@ -34,6 +45,7 @@ from __future__ import annotations
 
 import argparse
 import fnmatch
+import hashlib
 import json
 import re
 import shutil
@@ -55,6 +67,19 @@ FIXED_DATE = (1980, 1, 1, 0, 0, 0)
 EXCLUDE_DIRS = {"__pycache__"}
 EXCLUDE_PATTERNS = ("*.pyc", ".DS_Store")
 KEBAB = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
+# The verification bundle: what `python -m unittest discover -s tests` needs to run from an
+# unpacked copy. Folders are taken whole; root files are named one by one so a stray file in a
+# working copy (a built archive, an editor backup) never rides along.
+VERIFICATION_DIRS = (".agents", ".claude-plugin", ".github", "plugins", "tests", "tools")
+VERIFICATION_FILES = ("CHANGELOG.md", "LICENSE", "NOTICE", "README.md", "ROADMAP.md", "server.json")
+VERIFICATION_MANIFEST = "VERIFICATION.json"
+VERIFICATION_RUN = "python -m unittest discover -s tests -v"
+# What a reader expects to find in it; `check_verification` fails when one is missing.
+VERIFICATION_REQUIRED_PREFIXES = (
+    "tests/fixtures/calc-core/", "tests/fixtures/hand/", "tests/golden/", "tools/goldens/",
+    "plugins/piping-toolset/skills/",
+)
+SUMS_NAME = "SHA256SUMS.txt"
 
 
 def _excluded(path: Path, base: Path) -> bool:
@@ -107,6 +132,121 @@ def build(plugin_dir: Path, out_file: Path) -> int:
 def build_skills(plugin_dir: Path, out_file: Path) -> int:
     """The skills-only archive: ``skills/<name>/...`` at the root, no manifests."""
     return _write_zip(plugin_dir, plugin_dir / SKILLS_REL, out_file)
+
+
+def read_version(plugin_dir: Path) -> str:
+    """The plugin version from plugin.json (the release job tags `v<version>` from the same field)."""
+    data = json.loads((plugin_dir / MANIFEST_REL).read_text(encoding="utf-8"))
+    return str(data["version"])
+
+
+def _sha256(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
+def _zip_entry(zf: zipfile.ZipFile, name: str, data: bytes) -> None:
+    info = zipfile.ZipInfo(name, date_time=FIXED_DATE)
+    info.compress_type = zipfile.ZIP_DEFLATED
+    info.create_system = 3
+    info.external_attr = 0o644 << 16
+    zf.writestr(info, data)
+
+
+def verification_files(repo_root: Path):
+    """Sorted (archive name, path) pairs of the verification bundle. Raises if a named part is absent."""
+    pairs = []
+    for rel in VERIFICATION_DIRS:
+        folder = repo_root / rel
+        if not folder.is_dir():
+            raise FileNotFoundError("verification bundle: folder %s not found" % rel)
+        pairs.extend(
+            (p.relative_to(repo_root).as_posix(), p)
+            for p in folder.rglob("*") if p.is_file() and not _excluded(p, repo_root)
+        )
+    for rel in VERIFICATION_FILES:
+        path = repo_root / rel
+        if not path.is_file():
+            raise FileNotFoundError("verification bundle: file %s not found" % rel)
+        pairs.append((rel, path))
+    return sorted(pairs)
+
+
+def build_verification(repo_root: Path, plugin_dir: Path, out_file: Path) -> int:
+    """The verification bundle, with ``VERIFICATION.json`` (version and per-file SHA-256) at its root."""
+    name = read_name(plugin_dir)
+    entries = [(rel, path.read_bytes()) for rel, path in verification_files(repo_root)]
+    manifest = {
+        "plugin": name,
+        "version": read_version(plugin_dir),
+        "run": VERIFICATION_RUN,
+        "python": "3.9 or later, standard library only",
+        "hash": "sha256",
+        "files": {rel: _sha256(data) for rel, data in entries},
+    }
+    text = json.dumps(manifest, indent=2, sort_keys=True, ensure_ascii=True) + "\n"
+    out_file.parent.mkdir(parents=True, exist_ok=True)
+    with zipfile.ZipFile(out_file, "w", zipfile.ZIP_DEFLATED) as zf:
+        _zip_entry(zf, VERIFICATION_MANIFEST, text.encode("utf-8"))
+        for rel, data in entries:
+            _zip_entry(zf, rel, data)
+    return len(entries) + 1
+
+
+def write_sums(files, out_file: Path) -> None:
+    """``SHA256SUMS.txt`` in the sha256sum binary-mode format: ``<hex> *<file name>`` per line."""
+    lines = ["%s *%s" % (_sha256(f.read_bytes()), f.name) for f in sorted(files, key=lambda f: f.name)]
+    out_file.write_bytes(("\n".join(lines) + "\n").encode("ascii"))
+
+
+def check_verification(out_file: Path, plugin_dir: Path) -> bool:
+    names = _names(out_file)
+    if names is None:
+        return False
+    ok = True
+    if VERIFICATION_MANIFEST not in names:
+        print("check failed: %s not at the root of %s" % (VERIFICATION_MANIFEST, out_file.name), file=sys.stderr)
+        return False
+    with zipfile.ZipFile(out_file) as zf:
+        manifest = json.loads(zf.read(VERIFICATION_MANIFEST).decode("utf-8"))
+        listed = manifest.get("files", {})
+        if manifest.get("version") != read_version(plugin_dir):
+            print("check failed: %s names version %r, plugin.json says %r"
+                  % (VERIFICATION_MANIFEST, manifest.get("version"), read_version(plugin_dir)), file=sys.stderr)
+            ok = False
+        if sorted(listed) != sorted(n for n in names if n != VERIFICATION_MANIFEST):
+            print("check failed: %s does not list exactly the files in the bundle" % VERIFICATION_MANIFEST,
+                  file=sys.stderr)
+            ok = False
+        else:
+            wrong = [n for n in listed if _sha256(zf.read(n)) != listed[n]]
+            if wrong:
+                print("check failed: SHA-256 mismatch for %s" % wrong[:5], file=sys.stderr)
+                ok = False
+    for prefix in VERIFICATION_REQUIRED_PREFIXES:
+        if not any(n.startswith(prefix) for n in names):
+            print("check failed: nothing under %s in the verification bundle" % prefix, file=sys.stderr)
+            ok = False
+    stray = [n for n in names if n.endswith((".pyc", ".zip", ".plugin")) or "__pycache__" in n]
+    if stray:
+        print("check failed: build leftovers in the verification bundle: %s" % stray[:5], file=sys.stderr)
+        ok = False
+    if ok:
+        print("check ok: verification bundle for %s, %d files, every SHA-256 matches %s"
+              % (manifest["version"], len(listed), VERIFICATION_MANIFEST))
+    return ok
+
+
+def check_sums(sums_file: Path, files) -> bool:
+    want = {f.name: _sha256(f.read_bytes()) for f in files}
+    have = {}
+    for line in sums_file.read_text(encoding="ascii").splitlines():
+        digest, _, name = line.partition(" *")
+        have[name] = digest
+    if have != want:
+        print("check failed: %s does not match the archives beside it" % sums_file.name, file=sys.stderr)
+        return False
+    print("check ok: %s lists %d archive(s)" % (sums_file.name, len(want)))
+    return True
 
 
 def _names(out_file: Path):
@@ -223,7 +363,8 @@ def check_skills(out_file: Path) -> bool:
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(
         description="Package piping-toolset.plugin (Cowork / Agent Plugins), piping-toolset.zip "
-                    "(the same archive for the OpenAI plugin portal) and piping-toolset-skills.zip.")
+                    "(the same archive for the OpenAI plugin portal), piping-toolset-skills.zip, "
+                    "piping-toolset-verification.zip (tests, fixtures, goldens) and SHA256SUMS.txt.")
     parser.add_argument("--out", default=str(REPO_ROOT), help="output directory (default: repo root)")
     parser.add_argument("--check", action="store_true", help="verify the produced archive layouts")
     args = parser.parse_args(argv)
@@ -241,7 +382,20 @@ def main(argv=None) -> int:
     print("%s  (same bytes as the .plugin, for upload dialogs that require .zip)" % zip_file)
     count = build_skills(PLUGIN_DIR, skills_file)
     print("%s  entries=%d  size=%d bytes" % (skills_file, count, skills_file.stat().st_size))
-    if args.check and not (check(plugin_file) and check(zip_file) and check_skills(skills_file)):
+    verification_file = out_dir / (name + "-verification.zip")
+    try:
+        count = build_verification(REPO_ROOT, PLUGIN_DIR, verification_file)
+    except FileNotFoundError as exc:
+        print("error: %s" % exc, file=sys.stderr)
+        return 2
+    print("%s  entries=%d  size=%d bytes" % (verification_file, count, verification_file.stat().st_size))
+    archives = [plugin_file, zip_file, skills_file, verification_file]
+    sums_file = out_dir / SUMS_NAME
+    write_sums(archives, sums_file)
+    print("%s  (SHA-256 of the four archives)" % sums_file)
+    if args.check and not (check(plugin_file) and check(zip_file) and check_skills(skills_file)
+                           and check_verification(verification_file, PLUGIN_DIR)
+                           and check_sums(sums_file, archives)):
         return 1
     return 0
 

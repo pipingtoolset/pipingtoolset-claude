@@ -45,7 +45,7 @@ jobs:
           for d in plugins/piping-toolset/skills/*/; do
             python -m skills_ref.cli validate "$d"
           done
-      - name: Build .plugin, .zip and skills zip
+      - name: Build .plugin, .zip, skills zip, verification bundle and SHA256SUMS
         run: python tools/package_plugin.py --out dist --check
       - uses: actions/upload-artifact@v4
         with:
@@ -54,6 +54,8 @@ jobs:
             dist/piping-toolset.plugin
             dist/piping-toolset.zip
             dist/piping-toolset-skills.zip
+            dist/piping-toolset-verification.zip
+            dist/SHA256SUMS.txt
           if-no-files-found: error
 
   release:
@@ -126,7 +128,10 @@ jobs:
           with open('dist/RELEASE-NOTES.md', 'w', encoding='utf-8') as fh:
               print(text, file=fh)
           PY
-      - name: Create the GitHub Release and attach .plugin, .zip and skills zip
+      # Verification bundle (2026-12): the release also carries the tests, fixtures and goldens
+      # it was built from (piping-toolset-verification.zip, per-file SHA-256 in VERIFICATION.json)
+      # and SHA256SUMS.txt for the four archives.
+      - name: Create the GitHub Release and attach the packages, the verification bundle and SHA256SUMS
         if: env.skip != 'true'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -135,7 +140,7 @@ jobs:
           if ! gh release view "$TAG" >/dev/null 2>&1; then
             gh release create "$TAG" --verify-tag --title "$TAG" --notes-file dist/RELEASE-NOTES.md
           fi
-          gh release upload "$TAG" dist/piping-toolset.plugin dist/piping-toolset.zip dist/piping-toolset-skills.zip --clobber
+          gh release upload "$TAG" dist/piping-toolset.plugin dist/piping-toolset.zip dist/piping-toolset-skills.zip dist/piping-toolset-verification.zip dist/SHA256SUMS.txt --clobber
       # Directory edition (owner, 2026-11-11): the Anthropic plugin directory accepts scripts
       # only from Verified organizations, so it follows the `directory` branch, a generated tree
       # with the method text and no scripts (tools/build_directory_edition.py). It is rebuilt

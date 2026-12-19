@@ -369,6 +369,12 @@ hosts), `piping-toolset.zip` (the same bytes, for the OpenAI plugin portal) and
 `piping-toolset-skills.zip` (skills-only upload) for a release, and checks that every image the
 manifests reference and the connector declaration (`.mcp.json`) travel inside the first two archives
 and stay out of the skills-only one, and that no Agent Plugins connector file has come back.
+It also builds `piping-toolset-verification.zip`, the verification bundle: the plugin as released,
+all of `tests/` (unit tests, the parity and hand-calculation fixtures, the goldens), `tools/` and
+the root files the suite reads. Unpack it and run `python -m unittest discover -s tests` (Python
+3.9 or later, standard library only) to repeat the checks a release was built from. Its
+`VERIFICATION.json` names the plugin version and the SHA-256 of every file in the bundle, and
+`SHA256SUMS.txt` lists the SHA-256 of the four archives. Both are attached to each GitHub Release.
 `tests/test_manifests.py` keeps the Claude and Agent Plugins manifests in step and holds the OpenAI
 listing block to the portal's limits (30-character display name and subtitle, 4000-character
 description, square icons of at least 48 px).
@@ -395,4 +401,4 @@ OpenAI. This plugin is not affiliated with or endorsed by either.
 
 ## Releasing
 
-Nobody tags by hand. A release PR bumps the version in the four manifests (`.claude-plugin/marketplace.json`, `plugins/piping-toolset/.claude-plugin/plugin.json`, `plugins/piping-toolset/plugin.json`, `.agents/plugins/marketplace.json`) and adds the `## [x.y.z] — date` entry to `CHANGELOG.md`. When that PR merges, the `release` job in `.github/workflows/ci.yml` creates the tag `vx.y.z`, publishes the GitHub Release with that CHANGELOG section as its notes, and attaches `piping-toolset.plugin`, `piping-toolset.zip` and `piping-toolset-skills.zip`. A merge that leaves the version unchanged releases nothing.
+Nobody tags by hand. A release PR bumps the version in the four manifests (`.claude-plugin/marketplace.json`, `plugins/piping-toolset/.claude-plugin/plugin.json`, `plugins/piping-toolset/plugin.json`, `.agents/plugins/marketplace.json`) and adds the `## [x.y.z] — date` entry to `CHANGELOG.md`. When that PR merges, the `release` job in `.github/workflows/ci.yml` creates the tag `vx.y.z`, publishes the GitHub Release with that CHANGELOG section as its notes, and attaches `piping-toolset.plugin`, `piping-toolset.zip`, `piping-toolset-skills.zip`, `piping-toolset-verification.zip` and `SHA256SUMS.txt`. A merge that leaves the version unchanged releases nothing.
