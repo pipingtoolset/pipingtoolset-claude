@@ -1,4 +1,4 @@
-# Phase 2: host verification runbook (plugin 0.10.9)
+# Phase 2: host verification runbook (plugin 0.10.10)
 
 Copy-paste runbook for proving the same plugin installs, shows its mark, and runs its scripts in
 every host it claims. Sibling of `COWORK-CHECKLIST.md`. Fill the results table at the bottom as
@@ -36,10 +36,10 @@ Pass criteria, unchanged from `PROMPTS.md`:
 Run in PowerShell from any folder.
 
 ```powershell
-gh release view v0.10.9 --repo pipingtoolset/pipingtoolset-claude --json tagName,assets --jq '.tagName, (.assets[].name)'
+gh release view v0.10.10 --repo pipingtoolset/pipingtoolset-claude --json tagName,assets --jq '.tagName, (.assets[].name)'
 ```
 
-Expect `v0.10.9` and three assets: `piping-toolset.plugin`, `piping-toolset.zip`,
+Expect `v0.10.10` and five assets, among them `piping-toolset.plugin`, `piping-toolset.zip`,
 `piping-toolset-skills.zip`. If the tag or assets are missing, stop: push the tag and let CI
 attach them.
 
@@ -112,7 +112,7 @@ claude plugin install piping-toolset@pipingtoolset
 claude plugin details piping-toolset
 ```
 
-Expect `Skills (6)` listing the six names and version `0.9.3`. Then, headless, from any empty
+Expect `Skills (6)` listing the six names and the current version. Then, headless, from any empty
 folder:
 
 ```powershell
@@ -136,8 +136,8 @@ may appear. Disconnect the server in `/mcp` and repeat the allowable-stress requ
 
 ## 3. Claude Cowork (Claude desktop app, Windows)
 
-1. Download `piping-toolset.plugin` from the v0.10.9 release
-   (`https://github.com/pipingtoolset/pipingtoolset-claude/releases/download/v0.10.9/piping-toolset.plugin`).
+1. Download `piping-toolset.plugin` from the v0.10.10 release
+   (`https://github.com/pipingtoolset/pipingtoolset-claude/releases/download/v0.10.10/piping-toolset.plugin`).
 2. If an earlier version is installed, remove it first in Settings › Plugins.
 3. Drag the file into a new Cowork chat, press **Accept**.
 4. Check in the plugin list: the grid-elbow mark (not a generic icon), display name
@@ -291,8 +291,8 @@ Not automated; account settings, so done by hand.
 
 | Host | Version shown | Name shown | Mark shown | E3 script ran | E3 numbers | E4 names B31J, no SIF | E9 | Connector: open tools, no paid value signed out, refusal holds when off | Date | Notes / screenshot |
 |---|---|---|---|---|---|---|---|---|---|---|
-| Local validation (§1) | | n/a | n/a | n/a | n/a | n/a | n/a | n/a | | |
-| Claude Code (§2) | | | | | | | | | | |
+| Local validation (§1) | 0.10.9 | n/a | n/a | n/a | n/a | n/a | n/a | n/a | 2026-12-24 | Full test suite, package check and both `claude plugin validate` runs pass |
+| Claude Code (§2), headless `claude -p`, CLI 2.1.357, sonnet, `--plugin-dir` | 0.10.9, then the 0.10.10 text for the repeats | not checked (headless) | not checked (headless) | yes | pass: f 0.7392, S_A 13,122 psi | yes; the "i_o > i_i for tees" line was wrong for the B31J run leg, fixed after the run | runs; anchorage fails and the verdict holds block the optimizer, as designed; pipe moments not mentioned | signed in at Ultimate: E14 values came from cited lookups. Signed out and isolated: E4, E12 and E14 give no value; **E10 offered the 800 psi preset in 8 of 9 runs, fixed: 0 of 12 after the change** | 2026-12-24 | All 13 prompts, E3 to E15, with the connector on; refusals repeated with it off. E8 offered a hand-edited end point, fixed: 0 of 4 after. Interactive sign-in prompt not exercised |
 | Claude Cowork (§3) | | | | | | | | | | |
 | Codex CLI (§4) | 0.7.2 (cache path `plugins\cache\pipingtoolset\piping-toolset .7.2`), Codex CLI 0.166.0 | PipingToolset | not recorded | yes (`pipe_stress_check.py` run, Python 3.14.7) | t 0.13650, tm 0.19900, 0.280 adequate; P/(S·E) 0.0419, result_grade calculated | yes (named Appendix A Table A-1, no value) | pass: LRFD, governing UR 0.888 arm-to-column weld, optimizer ran; preset values flagged "NOT from the user - confirm" | connector route done 2026-10-30 in PowerShell: `codex mcp add` then `codex mcp login` ("Successfully logged in"), `codex mcp list` shows `pipingtoolset-data https://pipingtoolset.com/mcp enabled OAuth`; the before-add listing was not captured; the in-Codex open / signed-out / signed-in prompts wait for the usage reset | 2026-10-30 | Install line: "Installed PipingToolset plugin. No additional app authentication is required" - NO sign-in prompt, B3 verified. Models gpt-5.6-terra / luna. Transcript: founder Downloads `#CODEX RUNBOOK PIPINGTOOLSET 10-29-26.txt` |
 | ChatGPT desktop app (§5) | | | | | | | | | | |

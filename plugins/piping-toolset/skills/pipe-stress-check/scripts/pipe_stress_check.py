@@ -1172,7 +1172,9 @@ def resolve_basis(code: str, edition: Any) -> Dict[str, Any]:
                          "range / (b) creep range / (c) test ((a)/(b) in 2024); the pressure-design equations are "
                          "renumbered (tm eq. (3)/(4), P eq. (5)/(6), bends 104.2.1(c) eq. (7)/(8)); Appendix A "
                          "Grade 91 Type 1 lines are deleted, so confirm the material line exists before reading S.")
-    notes.append("In-plane and out-of-plane SIFs are transposed at tees more than anywhere else: for elbows i_i > i_o, for tees i_o > i_i; check each leg.")
+    notes.append("In-plane and out-of-plane SIFs are transposed at tees more than anywhere else: for elbows i_i > i_o; for tees "
+                 "Appendix D has i_o > i_i, while B31J normally has i_o > i_i on the branch leg and i_i > i_o on the run "
+                 "leg. Check each leg against its own row; do not swap values to match an expected order.")
     if c == "B31.3":
         dataset = "b313-allowable-stresses-2024"
     elif year >= 2026:

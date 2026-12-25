@@ -8,9 +8,23 @@ keep a defect until the plugin is updated, so each such entry names the skill, t
 affected inputs and the release that fixed it. GitHub Releases carry the same
 label and are the recall channel.
 
-## [Unreleased]
+## [0.10.10] — 2026-12-25
 
-Merged to `main` and not yet released. The next release PR moves these lines under its version heading.
+**Two UNCONSERVATIVE-FIX corrections to skill text, and a millimetre bug in the PCF checker.** No equation, allowable or verdict rule changed. Found by running the example prompts headless on a clean setup and repeating them. Update if you took tee SIFs from B31J, or asked `pipe-support` for a bond stress.
+
+### Fixed
+- **UNCONSERVATIVE-FIX** `pipe-stress-check`: the skill and the `basis` note said that at tees `i_o > i_i`, without a limit. That is the Appendix D order. ASME B31J gives each leg its own pair, and on the run leg the in-plane factor is normally the larger. Affected: anyone who swapped run-leg SIFs read from B31J to match the note. The text now gives the order by document and leg and says never to swap values the user read. No equation changed.
+- **UNCONSERVATIVE-FIX** `pipe-support`: asked for a "typical" anchor bond stress, the assistant could offer the 800 psi of the CSA presets as a placeholder (7 of 8 repeats on a clean setup). The preset names no product and may be above the real value. The skill now says to give no number; 0 of 8 repeats offer one. The engine and its verdict holds are unchanged.
+- `stress-import`: `pcf_check.py` ignored the file's `UNITS` headers and read a millimetre PCF as inches, so spans, elevations and gap sizes were 25.4 times too large. It now converts, and says so when a unit is not stated.
+- `stress-import`: diagnosing a PCF with a gap, the skill now recommends rebuilding from the drawing or a fresh export instead of an edited end point.
+- `load-case-builder`: an assumption from the project basis record was cut at its first ". " in the status line, so "(e.g. PIP PNC00004)" lost its end.
+- `bolted-flange`: the report template states the rating's table and row, and that the screen gives no credit for axial compression.
+
+### Added
+- `docs/what-it-computes.md`, one page on what each skill computes and refuses, and a short clip at the top of the README.
+
+### Tests
+- `tests/e2e/PROMPTS.md`: refusal prompts are also run isolated from the tester's setup and repeated; the E4, E9 and E10 checks are updated.
 
 ### Changed
 - Directory edition README: the policy check accepted the reworded `app2-engine.md` and refused the README again (install). The README now holds no web address, no pointer to the full plugin, spells out Process Industry Practices (the check reads the short form as the Python package manager, as it does in skill text) and drops the sentences about scripts, the engine and the connector.

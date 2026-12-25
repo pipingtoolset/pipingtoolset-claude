@@ -26,6 +26,24 @@ import sys, os, math, argparse, collections
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import pcflib
 
+def to_inches(recs, text):
+    """Every check below works in inches. Scale a millimetre file on the way in, from its own
+    UNITS headers; without a header, or with one this does not know, inches are kept and said."""
+    unit = {}
+    for ln in text.splitlines():
+        w = ln.split()
+        if len(w) >= 2 and w[0] in ('UNITS-CO-ORDS', 'UNITS-BORE'): unit[w[0]] = w[1].upper()
+    co, bo = unit.get('UNITS-CO-ORDS', ''), unit.get('UNITS-BORE', '')
+    if co == 'MM':
+        for r in recs:
+            r['pts'] = {k: tuple(c / 25.4 for c in p) for k, p in r['pts'].items()}
+            if r['attrs'].get('BEND-RADIUS'): r['attrs']['BEND-RADIUS'] = str(float(r['attrs']['BEND-RADIUS']) / 25.4)
+    if bo == 'MM':
+        for r in recs: r['bore'] = {k: round(b / 25.4, 3) for k, b in r['bore'].items()}
+    for name, u in (('UNITS-CO-ORDS', co), ('UNITS-BORE', bo)):
+        if u == 'MM': print(f'{name} MM: converted to inches for these checks')
+        elif not u.startswith('INCH'): print(f'{name} {u or "not stated"}: read as inches, confirm')
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('pcf'); ap.add_argument('--tol', type=float, default=0.0625)
@@ -41,6 +59,7 @@ def main():
     raw = open(a.pcf, 'rb').read()
     crlf = raw.count(b'\r\n') == raw.count(b'\n')
     recs = pcflib.parse(a.pcf, 'x')
+    to_inches(recs, raw.decode('latin-1'))
     comps = [r for r in recs if r['type'] not in pcflib.GEOM_SKIP and r['type'] != 'SUPPORT' and r['pts']]
     sups = [r for r in recs if r['type'] == 'SUPPORT']
     K = lambda p: pcflib.key(p, a.tol)
