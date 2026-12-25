@@ -157,16 +157,16 @@ Worked comparison, partial-range cycles (`N_E`), the floor and cap logic:
 
 Resolve the governing document with `basis` (Step 1). Then:
 
-- **`i` is always an input.** Ask the user to read it from B31J or Appendix D for the specific
-  component, name the table or sketch, and record it. Do not estimate or recall a SIF, and do
-  not reproduce a closed-form SIF equation or table row.
-- **In-plane and out-of-plane are routinely transposed at tees.** For elbows `i_i > i_o`; for
-  tees `i_o > i_i`. Every leg of a tee gets its own SIF; reducing tees differ run to branch.
+- **`i` is always an input.** Ask the user to read it from B31J or Appendix D for the
+  component, name the table or sketch, and record it. Do not estimate or recall a SIF, or
+  reproduce a closed-form SIF equation or table row.
+- **In-plane and out-of-plane are often transposed at tees.** Elbows: `i_i > i_o`. Tees in
+  Appendix D: `i_o > i_i`. B31J gives every leg its own: normally `i_o > i_i` on the branch,
+  `i_i > i_o` on the run. Never swap values to fit a pattern.
 - A SIF is never below 1.0 (the tool rejects `ii`, `io` or `it` below 1). `it` (default 1.0,
   warned when `Mt` is not zero) scales `S_t = it Mt / (2Z)`.
-- Software still offering a legacy Appendix D toggle under B31.3-2020 or later, or B31.1-2024 or
-  later, is not code-compliant for that edition; B31.1-2020 and 2022 104.8 already take ii, io,
-  it from B31J.
+- A legacy Appendix D toggle under B31.3-2020 or later, or B31.1-2024 or later, is not
+  code-compliant; B31.1-2020 and 2022 104.8 already take ii, io, it from B31J.
 
 ---
 

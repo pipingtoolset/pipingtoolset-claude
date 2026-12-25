@@ -171,6 +171,14 @@ class ManualCheckRequired(unittest.TestCase):
         self.assertEqual(s.result_status, "calculated")
         self.assertNotIn("ASSUMED inputs", [c["name"] for c in s.checks])
 
+    def test_a_record_item_with_an_abbreviation_is_kept_whole(self):
+        """The user's sentence was cut at the first ". ", so "(e.g. PIP PNC00004)" read "(e.g"."""
+        item = "No owner practice (e.g. PIP PNC00004) applies"
+        rec = {"schema": "pipingtoolset.project-basis/1", "assumptions": [{"item": item}]}
+        rows = [c for c in build(dict(declared(), project_basis=rec)).checks if c["name"] == "ASSUMED inputs"]
+        self.assertEqual(len(rows), 1)
+        self.assertIn(item, rows[0]["note"])
+
     def test_generator_and_record_assumptions_share_one_row(self):
         rec = {"schema": "pipingtoolset.project-basis/1",
                "assumptions": [{"item": "Seismic design category per the structural basis"}]}

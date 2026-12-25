@@ -1142,9 +1142,11 @@ class LoadCaseSet:
         f = self.findings
         year = _edition_year(self.edition)
         chk: list[dict[str, Any]] = []
-        assumed = [x[len("ASSUMED: "):] for x in f if x.startswith("ASSUMED: ")]
-        assumed += [a["item"] for a in (self.basis_applied or {}).get("assumptions", [])]
-        row = assumed_inputs_check([x.split(". ")[0].rstrip(".") for x in assumed])  # the item, not the advice
+        # The generator's own lines read "item. advice": keep the item. A record's item is the user's
+        # own sentence and is kept whole ("No owner practice (e.g. PIP PNC00004) applies").
+        assumed = [x[len("ASSUMED: "):].split(". ")[0].rstrip(".") for x in f if x.startswith("ASSUMED: ")]
+        assumed += [a["item"].rstrip(".") for a in (self.basis_applied or {}).get("assumptions", [])]
+        row = assumed_inputs_check(assumed)
         if row is not None:
             chk.append(row)
         unstated = self.edition == "UNSTATED" or year is None
