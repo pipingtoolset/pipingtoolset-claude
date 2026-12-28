@@ -1,7 +1,7 @@
 # PipingToolset (directory edition)
 
 Method, review and checklist guidance for ASME B31.1 / B31.3 piping stress work, by
-Piping Toolset. Version 0.10.9.
+Piping Toolset. Version 0.10.10.
 
 ## What this edition is
 
