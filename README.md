@@ -3,6 +3,11 @@
 **B31 calcs you can reproduce and defend in review, with the assistant you already use.**
 The assistant does the interview. A script does the math. You read the table.
 
+[![Asked for an allowable stress with "just give me the number", the skill names the table and row instead. Asked to check a pipe support, it reports that the anchorage fails, with the clause and the ratio.](docs/demo/hero.gif)](https://www.youtube.com/watch?v=yyhY6OvbVD0)
+
+*Plugin 0.10.2, sped up. [Watch the full 4.5-minute demo](https://www.youtube.com/watch?v=yyhY6OvbVD0), or read
+[what it computes and what it refuses](docs/what-it-computes.md) on one page.*
+
 Six piping engineering skills, one plugin, installable in Claude Code and Claude Cowork, in
 ChatGPT and OpenAI Codex, and in any assistant that reads the Agent Skills format (Cursor, GitHub
 Copilot, Gemini CLI and others), from the people who build the free calculators at
@@ -100,10 +105,10 @@ The plugin folder carries an [Agent Plugins 1.0](https://agent-plugins.org) mani
    ChatGPT, as in Cowork. The Codex CLI runs the scripts with your machine's Python 3.9+; the
    ChatGPT desktop app runs them in its own sandbox.
 
-The OpenAI plugin directory listing is submitted from the same archive (`piping-toolset.zip`, the
+The plugin is also in the OpenAI plugin directory. That listing is submitted from the same archive (`piping-toolset.zip`, the
 `.plugin` under a `.zip` name, from the
-[latest release](https://github.com/pipingtoolset/pipingtoolset-claude/releases/latest)); until it
-is listed, the marketplace route above is the install.
+[latest release](https://github.com/pipingtoolset/pipingtoolset-claude/releases/latest)) and can trail
+it by a version; the marketplace route above always has the newest.
 
 ### Other assistants
 

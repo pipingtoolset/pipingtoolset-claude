@@ -122,7 +122,7 @@ Rating, A B C t X Y, gasket ID/OD, m, y, Sa Sb Sf SfAmbient Sn, moduli: each wit
 table and line, edition, temperature, material, notes applied, source (user | connector).
 
 ## 4. Step 2 - Pressure-equivalent screen
-Command, Pe, rated pressure, utilization, status, warnings. State: leakage screen, not a stress check.
+Command, Pe, rated pressure (table, row), utilization, status, warnings. State: leakage screen, not a stress check; compression uncredited.
 
 ## 5. Step 3 - Detailed analysis
 Operating and gasket seating cases: Peq, Am vs Ab, moments, SH SR ST and averages vs allowables,

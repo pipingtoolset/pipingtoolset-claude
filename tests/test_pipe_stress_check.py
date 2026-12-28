@@ -228,7 +228,11 @@ class SifSourceResolver(unittest.TestCase):
 
     def test_tee_transposition_warning_always_present(self):
         for code, yr in (("B31.1", 2024), ("B31.3", 2018)):
-            self.assertTrue(any("transposed" in n for n in ss.resolve_basis(code, yr)["notes"]))
+            note = [n for n in ss.resolve_basis(code, yr)["notes"] if "transposed" in n]
+            self.assertEqual(len(note), 1)
+            # B31J gives each tee leg its own pair: the order on the run is the reverse of the branch.
+            self.assertIn("i_i > i_o on the run", note[0])
+            self.assertIn("do not swap values", note[0])
 
     def test_occasional_and_asd_positions(self):
         b3 = ss.resolve_basis("B31.3", 2022)

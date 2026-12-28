@@ -105,6 +105,12 @@ capacity, ratio or alternative itself.** Every number in a response comes from a
   edge limits) comes from the user's ESR. Soil values come from the geotech report. A value
   returned by the connector carries its citation and is recorded as connector-supplied; it is
   still verified against your copy before issue.
+- **A preset is not an answer.** Asked for a bond stress, a "typical" value or "just a number",
+  give no number at all. That includes the `bondStrength` a CSA preset or an example file carries:
+  it names no product, exists only so the example runs, and may be above or below the real value.
+  Do not offer it as a placeholder, a starting point or a sizing value. Name the ESR bond strength
+  table, say what selects the row (product, insert, diameter, embedment, temperature range, hole
+  condition) and ask the user to read tau_cr and tau_uncr.
 - **A failing result is never softened.** Report it with its clause, the combination that
   governs and the engine's remedy direction.
 - **Pipe moments.** The parametric assemblies carry pipe forces, not moments. If the

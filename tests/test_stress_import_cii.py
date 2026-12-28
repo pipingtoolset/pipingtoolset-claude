@@ -192,6 +192,38 @@ class PreImportCheckAndPlot(unittest.TestCase):
         self.assertIn("supports off node (1)", r.stdout)
         self.assertIn("<-- NO ANCHOR", r.stdout)
 
+    def test_pcf_check_reads_a_millimetre_file_in_its_own_units(self):
+        """The same line in mm must give the same spans, elevations and bores as in inches."""
+        with open(self.pcf) as fh:
+            lines = fh.read().splitlines()
+        out = ["UNITS-BORE MM", "UNITS-CO-ORDS MM"]
+        for ln in lines:
+            w = ln.split()
+            if w and w[0].startswith("UNITS-"):
+                continue
+            if w and w[0] in ("END-POINT", "CENTRE-POINT", "BRANCH1-POINT", "CO-ORDS"):
+                nums = [float(v) * 25.4 for v in w[1:5]]
+                ln = "    " + w[0] + " " + " ".join("%.4f" % v for v in nums) + "".join(" " + x for x in w[5:])
+            out.append(ln)
+        mm = os.path.join(self.tmp, "mm.pcf")
+        with open(mm, "w", newline="") as fh:
+            fh.write("\n".join(out) + "\n")
+        script = os.path.join(SCRIPTS, "pcf_check.py")
+        a, b = run(script, self.pcf, "--span-table", "6:12"), run(script, mm, "--span-table", "6:12")
+        self.assertIn("UNITS-CO-ORDS MM: converted to inches", b.stdout)
+        cut = lambda t: t[t.index("== pieces"):]  # noqa: E731
+        self.assertEqual(cut(a.stdout), cut(b.stdout))
+        self.assertEqual(a.returncode, b.returncode)
+
+    def test_pcf_check_says_when_the_units_are_not_stated(self):
+        bare = os.path.join(self.tmp, "bare.pcf")
+        with open(self.pcf) as fh:
+            text = "\n".join(ln for ln in fh.read().splitlines() if not ln.startswith("UNITS-"))
+        with open(bare, "w", newline="") as fh:
+            fh.write(text + "\n")
+        r = run(os.path.join(SCRIPTS, "pcf_check.py"), bare)
+        self.assertIn("UNITS-CO-ORDS not stated: read as inches, confirm", r.stdout)
+
     def test_plot_writes_an_svg_with_three_views_and_the_anchor_marker(self):
         svg = os.path.join(self.tmp, "line.svg")
         r = run(os.path.join(SCRIPTS, "plot_pcf.py"), self.pcf, svg, "test line", "--floors", "0,10")

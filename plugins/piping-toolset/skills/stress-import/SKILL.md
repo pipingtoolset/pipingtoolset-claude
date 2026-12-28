@@ -93,6 +93,9 @@ with dimensions exactly as printed (`"13.7/8"`, never a decimal); every stated c
 as `Fraction`, runs one cursor so adjacent components share a coordinate, computes bend
 tangents from corners, interpolates sloped runs on elevation profiles and refuses off-line
 points and zero-length elements. Never edit coordinates by hand: fix the spec and rebuild.
+Diagnosing a PCF someone else made is the same: name the gap and its cause (usually each end
+rounded on its own), then recommend rebuilding from the drawing or a fresh export. Do not offer an
+edited END-POINT as the fix.
 
 **Routes B to D.** One job JSON per analysis model, then the builder for the target. The
 non-negotiables, whatever the route: geometry is never moved (splits add nodes on the existing
